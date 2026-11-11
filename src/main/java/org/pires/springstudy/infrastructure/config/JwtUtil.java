@@ -34,7 +34,6 @@ public class JwtUtil {
 
     // token JWT com validade de 1 hora
     public String generateToken(String payload) {
-        System.out.println(secretKey);
         // gera um token JWT com as claims, tempo de expiração de uma hora e assinatura da chave secreta do construtor usando a interface q eu injetei as depedencias
         return Jwts.builder()
                 .subject(payload)

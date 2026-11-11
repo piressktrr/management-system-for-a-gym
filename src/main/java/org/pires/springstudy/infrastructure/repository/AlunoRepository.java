@@ -21,5 +21,6 @@ public interface AlunoRepository extends JpaRepository<Aluno, UUID> {
 
     boolean existsById(@NonNull UUID id);
 
+    boolean existsByEmailAndIdNot(String email, UUID id);
 
 }

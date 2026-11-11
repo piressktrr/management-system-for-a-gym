@@ -68,28 +68,28 @@ public class MatriculaService {
         var telefone = matriculaAlunoDadosRequest.telefone().replaceAll("\\D", "");
         var email = matriculaAlunoDadosRequest.email().toLowerCase();
 
+
         Matricula matricula = matriculaRepository.findById(matriculaId).orElseThrow(() ->
                 new ResourceNotFoundException("Matricula não encontrada"));
+
+        Aluno aluno = matriculaRepository.findById(matriculaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Aluno não encontrado na matricula")).getAluno();
 
         if (matricula.getStatus() != StatusMatricula.ATIVA) {
             throw new IllegalArgumentException("Uma matricula cancelada ou inativa não pode ser alterada");
         }
 
-        if(alunoRepository.existsByEmail(email) || alunoRepository.existsByTelefone(telefone)) {
+        if (!email.equals(aluno.getEmail()) && alunoRepository.existsByEmailAndIdNot(email, aluno.getId())) {
             throw new IllegalCredentialsException("Já existe um aluno com essas credenciais!!");
         }
 
+        if (!telefone.equals(aluno.getTelefone())) {
+            throw new IllegalCredentialsException("Já existe um aluno com essas credenciais!!");
+        }
 
-
-//        if (!matriculaAlunoDadosRequest.descricaoSaude().isEmpty()) {
-//            matricula.setDescricaoSaude(matriculaAlunoDadosRequest.descricaoSaude());
-//        }
-//        if (!matriculaAlunoDadosRequest.email().isBlank()) {
-//            matricula.getAluno().setEmail(matriculaAlunoDadosRequest.email());
-//        }
-//        if(!matriculaAlunoDadosRequest.telefone().isEmpty()) {
-//            matricula.getAluno().setTelefone(matriculaAlunoDadosRequest.telefone());
-//        }
+        matricula.setDescricaoSaude(matriculaAlunoDadosRequest.descricaoSaude());
+        matricula.getAluno().setEmail(email);
+        matricula.getAluno().setTelefone(telefone);
 
         matriculaRepository.save(matricula);
     }
