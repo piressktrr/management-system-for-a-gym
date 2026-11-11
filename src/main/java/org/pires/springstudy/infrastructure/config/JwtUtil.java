@@ -2,18 +2,16 @@ package org.pires.springstudy.infrastructure.config;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import org.springframework.stereotype.Component;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.io.File;
-import java.io.FileDescriptor;
-import java.security.Key;
 import java.util.Date;
 
 @Service
-public class JwtUtil {
+public class JwtUtil  {
 
 
     // interface que gera uma secretkey para a nossa aplicação no servidor, comigo passando um algoritmo de hash
@@ -22,12 +20,18 @@ public class JwtUtil {
 
 
 
-    public JwtUtil() {
+    public JwtUtil(@Value("${jwt.key}") String secret) {
         // só entendi que o Jwts é uma classe factory que implementa os algoritmos de hash, criptaçao e keys
         // mas ele vai gerar uma chave secreta para o algoritmo de assinatura HMAC usando sha-256
-        this.secretKey = Jwts.SIG.HS256.key().build();
+        // isso se eu usar esse aqui debaixo
+        // this.secretKey = Jwts.SIG.HS256.key().build();
 
-        // chave só é gerada em memoria
+        // esse aqui pega a key base64 aleatoria que eu coloquei no .env,
+        // faz o decode dela e depois passa pro algoritmo de hash pra então
+        // fazer a secret key ser hasheada
+        byte[] keyDecoded = Decoders.BASE64.decode(secret);
+        this.secretKey = Keys.hmacShaKeyFor(keyDecoded);
+
     }
 
 
