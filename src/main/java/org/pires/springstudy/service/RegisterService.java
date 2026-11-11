@@ -3,7 +3,6 @@ package org.pires.springstudy.service;
 import jakarta.transaction.Transactional;
 import org.pires.springstudy.dtos.request.alunoRegister.RegisterRequest;
 import org.pires.springstudy.dtos.response.alunoRegister.*;
-import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -66,9 +65,10 @@ public class RegisterService {
                 new MatriculaPlanoResponse(
                         matricula_plano.getDataInicio(), matricula_plano.getDataFim()
                 ),
-                new CobrancaResponse(
-                        cobranca.getId(),
-                        cobranca.getStatusCobranca()
+                new CobrancaMatriculaResponse(
+                        cobrancaMatricula.getId(),
+                        cobrancaMatricula.getTipoCobranca(),
+                        cobrancaMatricula.getStatusCobranca()
                 )
         );
     }

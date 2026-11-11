@@ -5,5 +5,5 @@ public record RegisterResponse(AlunoResponse aluno,
                                ContratoResponse contrato,
                                PlanoResponse plano,
                                MatriculaPlanoResponse matriculaPlanoResponse,
-                               CobrancaResponse cobranca) {
+                               CobrancaMatriculaResponse cobranca) {
 }

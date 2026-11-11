@@ -24,7 +24,7 @@ public class CobrancaService {
         var cobrancaPlano = new Cobranca(
                 matriculaPlano.getMatricula(),
                 matriculaPlano,
-                LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusMonths(1),
+                ancora.plusMonths(1),
                 matriculaPlano.getPlano().getValorPlano(),
                 TipoCobranca.MENSALIDADE,
                 StatusCobranca.PENDENTE);

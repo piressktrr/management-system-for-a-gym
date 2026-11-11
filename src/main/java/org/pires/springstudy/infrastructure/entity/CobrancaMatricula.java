@@ -17,10 +17,19 @@ import java.util.UUID;
 @Setter
 @Getter
 @Entity
-@Table("cobranca_matricula")
+@Table(name = "cobranca_matricula")
 public class CobrancaMatricula {
     // criei essa classe pra desacoplar tudo da cobranca,
     // acho que nao funcionar os dois tipos de taxas estarem em 1 tipo de cobranca só
+
+
+    public CobrancaMatricula(Matricula matricula, LocalDate dataDaCobranca, BigDecimal valorAPagar, TipoCobranca tipoCobranca, StatusCobranca statusCobranca) {
+        this.matricula = matricula;
+        this.dataDaCobranca = dataDaCobranca;
+        this.valorAPagar = valorAPagar;
+        this.tipoCobranca = tipoCobranca;
+        this.statusCobranca = statusCobranca;
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

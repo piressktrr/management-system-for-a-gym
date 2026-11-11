@@ -1,4 +1,55 @@
 package org.pires.springstudy.infrastructure.entity;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.pires.springstudy.infrastructure.entity.enums.StatusPagamento;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+@Entity
+@Table(name = "pagamento")
 public class Pagamento {
+
+    public Pagamento(Cobranca cobranca, CobrancaMatricula cobrancaMatricula, StatusPagamento status, BigDecimal valor, LocalDateTime dataPagamento) {
+        this.cobranca = cobranca;
+        this.cobrancaMatricula = cobrancaMatricula;
+        this.status = status;
+        this.valor = valor;
+        this.dataPagamento = dataPagamento;
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(nullable = false, name = "id_cobranca")
+    private Cobranca cobranca;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_cobranca_matricula")
+    private CobrancaMatricula cobrancaMatricula;
+
+    @Column(name = "status_pagamento", nullable = false, length = 30)
+    @Enumerated(EnumType.STRING)
+    private StatusPagamento status;
+
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    @Min(0)
+    private BigDecimal valor;
+
+    @Column(nullable = false, name = "data_pagamento")
+    private LocalDateTime dataPagamento;
 }
