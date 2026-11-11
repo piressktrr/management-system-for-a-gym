@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AlunoHasACobrancaVencida.class)
     public ResponseEntity<String>  handleCobrancaVencida(AlunoHasACobrancaVencida e) {
-        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(e.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
 
     @ExceptionHandler(InvalidMatriculaCancellationException.class)

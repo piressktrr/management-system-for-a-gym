@@ -28,7 +28,7 @@ public class PlanoController {
 
     @GetMapping("/all")
     public ResponseEntity<List<PlanoResponseSearch>> getPlanos() {
-        return new ResponseEntity<>(planoService.getPlanos(), HttpStatus.FOUND);
+        return new ResponseEntity<>(planoService.getPlanos(), HttpStatus.OK);
 
     }
 

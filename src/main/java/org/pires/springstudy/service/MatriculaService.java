@@ -37,22 +37,25 @@ public class MatriculaService {
 
     private final ContratoRepository contratoRepository;
 
-    @Autowired
-    private AlunoRepository alunoRepository;
+
+    private final AlunoRepository alunoRepository;
+
     public MatriculaService(MatriculaRepository matriculaRepository,
                             CobrancaRepository cobrancaRepository,
                             MatriculaPlanoRepository matriculaPlanoRepository,
-                            ContratoRepository contratoRepository) {
+                            ContratoRepository contratoRepository,
+                            AlunoRepository alunoRepository) {
 
         this.matriculaRepository = matriculaRepository;
         this.cobrancaRepository = cobrancaRepository;
         this.matriculaPlanoRepository = matriculaPlanoRepository;
         this.contratoRepository = contratoRepository;
+        this.alunoRepository = alunoRepository;
     }
 
     public Matricula saveMatricula(MatriculaRequest matriculaRequest, Aluno aluno) {
 
-         return matriculaRepository.save(
+        return matriculaRepository.save(
                 new Matricula(aluno,
                         matriculaRequest.descricaoSaude(),
                         LocalDateTime.now(),
@@ -138,8 +141,8 @@ public class MatriculaService {
 
         boolean existeCobrancaVencida =
                 cobrancasPendentes.stream()
-                .map(Cobranca::getDataDeVencimento)
-                .anyMatch(dataVencimento -> dataVencimento.isBefore(LocalDate.now(ZoneId.of("America/Sao_Paulo"))));
+                        .map(Cobranca::getDataDeVencimento)
+                        .anyMatch(dataVencimento -> dataVencimento.isBefore(LocalDate.now(ZoneId.of("America/Sao_Paulo"))));
 
         if (existeCobrancaVencida) {
             throw new InvalidMatriculaCancellationException(
@@ -170,24 +173,20 @@ public class MatriculaService {
 
     public List<MatriculaResponseSearch> searchAllMatriculasByAluno(UUID alunoId) {
 
-        if (alunoRepository.existsById(alunoId)) {
-            var aluno = alunoRepository.findById(alunoId).orElseThrow(() -> new AlunoNotFoundException("Aluno não encontrado!! "));
-            var lista = matriculaRepository.findAllMatriculasByAluno(aluno.getId());
 
-            return lista.stream().map(m ->
-                            new MatriculaResponseSearch(
-                                    m.getId(),
-                                    new AlunoResponseSearch(
-                                            m.getAluno().getId(),
-                                            m.getAluno().getNome(),
-                                            m.getAluno().getSobrenome(),
-                                            m.getAluno().getSexo()),
-                                    m.getDataMatricula(),
-                                    m.getStatus()))
-                    .toList();
-        } else {
-            throw new AlunoNotFoundException("ID de aluno não existe na base de dados!");
-        }
+        var aluno = alunoRepository.findById(alunoId).orElseThrow(() -> new AlunoNotFoundException("Aluno não encontrado!! "));
+        var lista = matriculaRepository.findAllMatriculasByAluno(aluno.getId());
 
+        return lista.stream().map(m ->
+                        new MatriculaResponseSearch(
+                                m.getId(),
+                                new AlunoResponseSearch(
+                                        m.getAluno().getId(),
+                                        m.getAluno().getNome(),
+                                        m.getAluno().getSobrenome(),
+                                        m.getAluno().getSexo()),
+                                m.getDataMatricula(),
+                                m.getStatus()))
+                .toList();
     }
 }

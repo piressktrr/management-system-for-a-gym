@@ -26,10 +26,7 @@ public class CobrancaService {
                 new Cobranca(
                         matriculaPlano.getMatricula(),
                         matriculaPlano,
-                        LocalDate.of(
-                                LocalDate.now().getYear(),
-                                LocalDate.now().getMonth().plus(1),
-                                LocalDate.now().getDayOfMonth()),
+                        LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusMonths(1),
                         matriculaPlano.getPlano().getValorPlano(),
                         cobranca.tipoCobranca(),
                         StatusCobranca.PENDENTE)

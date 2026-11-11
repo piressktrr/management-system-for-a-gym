@@ -24,7 +24,7 @@ public class MatriculaController {
 
     @PostMapping("/{matriculaId}/cancelar")
     public ResponseEntity<Void> cancelarMatriculaAluno(@PathVariable UUID matriculaId,
-                                                    @RequestBody @Valid @NotBlank MotivoCancelamentoRequest motivoCancelamento) {
+                                                    @RequestBody @Valid MotivoCancelamentoRequest motivoCancelamento) {
 
         matriculaService.cancelarMatricula(matriculaId, motivoCancelamento);
 
