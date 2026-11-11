@@ -1,14 +1,13 @@
 package org.pires.springstudy.service;
 
-import org.pires.springstudy.dtos.request.alunoRegister.CobrancaRequest;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
+import org.pires.springstudy.infrastructure.entity.enums.TipoCobranca;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 
 @Service
@@ -20,16 +19,18 @@ public class CobrancaService {
         this.cobrancaRepository = cobrancaRepository;
     }
 
-    public Cobranca saveCobranca(CobrancaRequest cobranca, MatriculaPlano matriculaPlano) {
+    public Cobranca saveCobrancaPlano(MatriculaPlano matriculaPlano) {
 
-        return cobrancaRepository.save( // acho que ta certo agora, mas provavelmente vou ter que passar um local date aqui mesmo
-                new Cobranca(
-                        matriculaPlano.getMatricula(),
-                        matriculaPlano,
-                        LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusMonths(1),
-                        matriculaPlano.getPlano().getValorPlano(),
-                        cobranca.tipoCobranca(),
-                        StatusCobranca.PENDENTE)
-        );
+        var cobrancaPlano = new Cobranca(
+                matriculaPlano.getMatricula(),
+                matriculaPlano,
+                LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusMonths(1),
+                matriculaPlano.getPlano().getValorPlano(),
+                TipoCobranca.MENSALIDADE,
+                StatusCobranca.PENDENTE);
+
+        return cobrancaRepository.save(cobrancaPlano);
+
+
     }
 }

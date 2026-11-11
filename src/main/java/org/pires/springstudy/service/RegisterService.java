@@ -3,6 +3,7 @@ package org.pires.springstudy.service;
 import jakarta.transaction.Transactional;
 import org.pires.springstudy.dtos.request.alunoRegister.RegisterRequest;
 import org.pires.springstudy.dtos.response.alunoRegister.*;
+import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -13,16 +14,19 @@ public class RegisterService {
     private final MatriculaPlanoService matriculaPlanoService;
     private final PlanoService planoService;
     private final CobrancaService cobrancaService;
+    private final CobrancaMatriculaService cobrancaMatriculaService;
 
     public RegisterService(MatriculaService matriculaService, AlunoService alunoService,
                            ContratoService contratoService, MatriculaPlanoService matriculaPlanoService,
-                           PlanoService planoService, CobrancaService cobrancaService) {
+                           PlanoService planoService, CobrancaService cobrancaService,
+                           CobrancaMatriculaService cobrancaMatriculaService) {
         this.matriculaService = matriculaService;
         this.alunoService = alunoService;
         this.contratoService = contratoService;
         this.matriculaPlanoService = matriculaPlanoService;
         this.planoService = planoService;
         this.cobrancaService = cobrancaService;
+        this.cobrancaMatriculaService = cobrancaMatriculaService;
     }
 
     @Transactional
@@ -36,8 +40,8 @@ public class RegisterService {
         var matricula_plano = matriculaPlanoService.saveMatriculaPlano(registerRequest.matriculaPlano(),
                 plano, matricula);
 
-        var cobranca = cobrancaService.saveCobranca(registerRequest.cobranca(), matricula_plano);
-
+        var cobrancaPlano = cobrancaService.saveCobrancaPlano(matricula_plano);
+        var cobrancaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(matricula);
 
         return new RegisterResponse(
                 new AlunoResponse(
