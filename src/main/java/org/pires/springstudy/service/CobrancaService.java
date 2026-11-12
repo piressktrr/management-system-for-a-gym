@@ -29,12 +29,13 @@ public class CobrancaService {
 
         // c1 -> 16/11 paguei: 18/11 -> a RN07 seria isso? o prox ciclo teria que ser depois do dia 18?
 
-        var total = cobrancaRepository.findAll().size();
+//        var total = cobrancaRepository.findAll().size();
+
         LocalDate dataValidada =
                 CalculadoraVencimento.calcularVencimento(
                         matriculaPlano.getDataInicio(),
                         matriculaPlano.getPlano().getDuracaoMeses(),
-                        total);
+                        1);
 
 
 

@@ -1,5 +1,7 @@
 package org.pires.springstudy.service;
 
+import org.pires.springstudy.dtos.request.PagamentoRequest;
+import org.pires.springstudy.dtos.response.PagamentoResponse;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.Pagamento;
 import org.pires.springstudy.infrastructure.entity.enums.MetodoPagamento;
@@ -10,6 +12,7 @@ import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.PagamentoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -25,14 +28,17 @@ public class PagamentoService {
         this.pagamentoRepository = pagamentoRepository;
     }
 
-    public Pagamento payCobranca(UUID idCobranca, MetodoPagamento metodoPagamento) {
+    @Transactional
+    public PagamentoResponse payCobranca(PagamentoRequest pagamentoRequest) {
 
-        Cobranca cobranca = cobrancaRepository.findById(idCobranca)
+        var cobranca = cobrancaRepository.findById(pagamentoRequest.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Cobranca não existe na base de dados!"));
 
 
-        if (cobranca.getStatusCobranca() == StatusCobranca.PAGA || cobranca.getStatusCobranca() == StatusCobranca.PENDENTE) {
+        if (cobranca.getStatusCobranca() == StatusCobranca.PAGA ) {
             throw new CobrancaHasBeenPaid("The cobranca has been paid!!");
+        } else if (cobranca.getStatusCobranca() == StatusCobranca.CANCELADA) {
+            throw new IllegalStateException("The cobranca has been cancelada!!");
         }
 
         // tambem nao pensei em como fazer o pagamento ser aprovado ou nao, no caso pra testes
@@ -40,11 +46,14 @@ public class PagamentoService {
         // faço a menor ideia de qual erro que seja aqui
 
 
-        pagamentoRepository.save(cobranca, metodoPagamento, StatusPagamento.APROVADO,
-                cobranca.getMatriculaPlano().getPlano().getValorPlano(), LocalDateTime.now(ZoneId.of("America/Sao_Paulo")));
+        var pagamento = pagamentoRepository.save(
+                new Pagamento(cobranca, pagamentoRequest.metodoPagamento(), StatusPagamento.APROVADO,
+                cobranca.getValorAPagar(), LocalDateTime.now(ZoneId.of("America/Sao_Paulo"))));
 
         cobranca.setStatusCobranca(StatusCobranca.PAGA);
         cobrancaRepository.save(cobranca);
+
+        return new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus(), pagamento.getValor());
     }
 
 }

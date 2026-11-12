@@ -1,5 +1,8 @@
 package org.pires.springstudy.controller;
 
+import org.pires.springstudy.dtos.request.PagamentoRequest;
+import org.pires.springstudy.dtos.response.PagamentoResponse;
+import org.pires.springstudy.infrastructure.entity.enums.MetodoPagamento;
 import org.pires.springstudy.service.CobrancaService;
 import org.pires.springstudy.service.PagamentoService;
 import org.springframework.http.HttpStatus;
@@ -20,8 +23,9 @@ public class CobrancaController {
     }
 
     @PostMapping("{id}/pagamentos")
-    public ResponseEntity<?> pagamentoDeCobranca(@PathVariable UUID id) { // to pensando em passar o cpf ou nome e ja ver as cobranças q o aluno tem pra pagar
+    public ResponseEntity<PagamentoResponse> pagamentoDeCobranca(@RequestBody PagamentoRequest pagamentoRequest) {
+        // to pensando em passar o cpf ou nome e ja ver as cobranças q o aluno tem pra pagar
 
-        return new ResponseEntity<>(pagamentoService.payCobrancaPlano(), HttpStatus.OK);
+        return new ResponseEntity<>(pagamentoService.payCobranca(pagamentoRequest), HttpStatus.OK);
     }
 }
