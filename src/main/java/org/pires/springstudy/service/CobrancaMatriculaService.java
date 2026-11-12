@@ -21,12 +21,12 @@ public class CobrancaMatriculaService {
         this.cobrancaMatriculaRepository = cobrancaMatriculaRepository;
     }
 
-    public CobrancaMatricula saveCobrancaMatricula(Matricula matricula) {
+    public CobrancaMatricula saveCobrancaMatricula(Matricula matricula, BigDecimal valor) {
         return cobrancaMatriculaRepository.save(
                 new CobrancaMatricula(matricula, LocalDate.now(),
-                        BigDecimal.valueOf(60.00),
+                        valor,
                         TipoCobranca.TAXA,
-                        StatusCobranca.PAGA));
+                        StatusCobranca.PENDENTE));
     }
 
 }

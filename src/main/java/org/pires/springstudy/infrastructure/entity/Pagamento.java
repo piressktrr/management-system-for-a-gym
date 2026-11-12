@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.pires.springstudy.infrastructure.entity.enums.MetodoPagamento;
 import org.pires.springstudy.infrastructure.entity.enums.StatusPagamento;
 
 import java.math.BigDecimal;
@@ -21,9 +22,11 @@ import java.util.UUID;
 @Table(name = "pagamento")
 public class Pagamento {
 
-    public Pagamento(Cobranca cobranca, CobrancaMatricula cobrancaMatricula, StatusPagamento status, BigDecimal valor, LocalDateTime dataPagamento) {
+    public Pagamento(Cobranca cobranca, CobrancaMatricula cobrancaMatricula, MetodoPagamento metodoPagamento,
+                     StatusPagamento status, BigDecimal valor, LocalDateTime dataPagamento) {
         this.cobranca = cobranca;
         this.cobrancaMatricula = cobrancaMatricula;
+        this.metodoPagamento = metodoPagamento;
         this.status = status;
         this.valor = valor;
         this.dataPagamento = dataPagamento;
@@ -34,12 +37,16 @@ public class Pagamento {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false, name = "id_cobranca")
+    @JoinColumn(name = "id_cobranca")
     private Cobranca cobranca;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_cobranca_matricula")
     private CobrancaMatricula cobrancaMatricula;
+
+    @Column(name = "metodo_pagamento",  nullable = false, length = 30)
+    @Enumerated(EnumType.STRING)
+    private MetodoPagamento metodoPagamento;
 
     @Column(name = "status_pagamento", nullable = false, length = 30)
     @Enumerated(EnumType.STRING)

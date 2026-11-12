@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.pires.springstudy.dtos.request.alunoRegister.AlunoRequest;
 import org.pires.springstudy.dtos.response.alunoRegister.AlunoResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
+import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearchWithCobrancas;
 import org.pires.springstudy.infrastructure.entity.Aluno;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.Endereco;
@@ -81,12 +82,13 @@ public class AlunoService {
 
     }
 
-    public AlunoResponseSearch searchAlunoByCPF(@RequestParam String cpf) {
+    public AlunoResponseSearchWithCobrancas searchAlunoByCPF(@RequestParam String cpf) {
         var aluno = alunoRepository.findByCpf(cpf.replaceAll("\\D", ""))
                 .orElseThrow(() -> new ResourceNotFoundException("Cpf Não cadastrado"));
 
 
-        return new AlunoResponseSearch(aluno.getId(), aluno.getNome(), aluno.getSobrenome(), aluno.getSexo());
+        var cobrancas = cobrancaRepository.findAllByMatricula_Aluno_Cpf(cpf);
+        return new AlunoResponseSearchWithCobrancas(aluno.getId(), aluno.getNome(), aluno.getSobrenome(), aluno.getSexo(), cobrancas);
 
     }
 

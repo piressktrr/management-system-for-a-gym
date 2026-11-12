@@ -35,7 +35,7 @@ public class Cobranca {
     @Column(nullable = false)
     private UUID id;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false, name = "id_matricula", unique = false)
     private Matricula matricula;
 
