@@ -1,27 +1,22 @@
 package org.pires.springstudy.service;
 
 import java.time.LocalDate;
-import java.time.YearMonth;
 
-public class CalculadoraVencimento {
+public class CalculadoraVencimentoCobranca {
 
-    // ancora -> matricula plano data inicio
-    // vencimento anterior -> data da cobrança que ta sendo paga
-    // data do pagamento -> hoje
-    // esses 3 eu descubro o ciclo
+    // Ancora -> matricula plano data inicio
+    // Vencimento anterior -> data da cobrança que ta sendo paga
+    // Data do pagamento -> hoje
+    // Com esses 3 eu descubro o ciclo de vencimento da proxima cobrança
     // data = ancora + (ciclo * duracao meses)
-    // while (data < vencimento anterior || data < pagamento de hoje) {
-    //      ciclo += 1
-    //      vencimento = vencimento anterior || pagamento de hoje
-    // }
+
     public static LocalDate calcularVencimento(LocalDate ancora,
                                                int duracaoMeses,
                                                LocalDate dataPagamento,
                                                LocalDate vencimentoAnterior) {
 
         int ciclo = 1;
-        // acho que agora ta certinho
-        // e a primeira cobrança tem que nascer na dataInicio ja, pra pessoa pagar e depois entrar na acad
+        // A primeira cobrança tem que nascer na dataInicio ja, pra pessoa pagar e depois entrar na acad
 
         LocalDate data = ancora.plusMonths((long) ciclo * duracaoMeses);
 

@@ -3,6 +3,7 @@ package org.pires.springstudy.service;
 import org.pires.springstudy.dtos.request.PagamentoRequest;
 import org.pires.springstudy.dtos.response.PagamentoResponse;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
+import org.pires.springstudy.infrastructure.entity.CobrancaMatricula;
 import org.pires.springstudy.infrastructure.entity.Pagamento;
 import org.pires.springstudy.infrastructure.entity.enums.MetodoPagamento;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
@@ -10,6 +11,7 @@ import org.pires.springstudy.infrastructure.entity.enums.StatusPagamento;
 import org.pires.springstudy.infrastructure.entity.enums.TipoCobranca;
 import org.pires.springstudy.infrastructure.exceptions.CobrancaHasBeenPaid;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
+import org.pires.springstudy.infrastructure.repository.CobrancaMatriculaRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.PagamentoRepository;
 import org.springframework.stereotype.Service;
@@ -26,11 +28,15 @@ public class PagamentoService {
 
     private final CobrancaRepository cobrancaRepository;
     private final PagamentoRepository pagamentoRepository;
+    private final CobrancaMatriculaRepository cobrancaMatriculaRepository;
 
-    public PagamentoService(CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository) {
+    public PagamentoService(CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository, CobrancaMatriculaRepository cobrancaMatriculaRepository) {
         this.cobrancaRepository = cobrancaRepository;
         this.pagamentoRepository = pagamentoRepository;
+        this.cobrancaMatriculaRepository = cobrancaMatriculaRepository;
     }
+
+    // Ambos métodos abaixo são transactional para darem rollback caso der algum erro e não persistir nada
 
     @Transactional(rollbackFor = Exception.class)
     public PagamentoResponse payCobranca(UUID idCobranca, PagamentoRequest pagamentoRequest) {
@@ -49,7 +55,7 @@ public class PagamentoService {
         // se for dinheiro ou aprovada, salva a proxima cobranca e o pagamento aprovado
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
 
-            var pagamento = salvarPagamentoAprovado(cobranca, pagamentoRequest);
+            var pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest);
 
             salvarProximaCobrancaMensal(cobranca);
 
@@ -72,7 +78,31 @@ public class PagamentoService {
 
     }
 
-    private Pagamento salvarPagamentoAprovado(Cobranca cobranca, PagamentoRequest pagamentoRequest) {
+
+    @Transactional(rollbackFor = Exception.class)
+    public PagamentoResponse payCobrancaMatricula(UUID idCobranca, PagamentoRequest pagamentoRequest) {
+        // transactional.rollback()
+        var cobrancaMatricula = cobrancaMatriculaRepository.findById(idCobranca)
+                .orElseThrow(() -> new IllegalArgumentException("Cobranca não encontrada na base de dados"));
+
+        if (cobrancaMatricula.getStatusCobranca() == StatusCobranca.PAGA) {
+            throw new CobrancaHasBeenPaid("The cobrancaMatricula has been paid!!");
+        } else if (cobrancaMatricula.getStatusCobranca() == StatusCobranca.CANCELADA) {
+            throw new IllegalStateException("The cobrancaMatricula has been cancelada!!");
+        }
+
+        Pagamento pagamento = salvarPagamentoMatriculaAprovado(cobrancaMatricula, pagamentoRequest);
+
+
+        return new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus(), pagamento.getValor());
+        // transactional.commit()
+
+    }
+
+    // Métodos privados abaixos são para pagamento aprovado e proxima cobrança
+
+
+    private Pagamento salvarPagamentoPlanoAprovado(Cobranca cobranca, PagamentoRequest pagamentoRequest) {
         cobranca.setStatusCobranca(StatusCobranca.PAGA);
 
         return pagamentoRepository.save(new Pagamento(
@@ -83,10 +113,20 @@ public class PagamentoService {
                 dataAtual));
     }
 
+    private Pagamento salvarPagamentoMatriculaAprovado(CobrancaMatricula cobrancaMatricula, PagamentoRequest pagamentoRequest) {
+        cobrancaMatricula.setStatusCobranca(StatusCobranca.PAGA);
+
+        return pagamentoRepository.save(new Pagamento(
+                cobrancaMatricula,
+                pagamentoRequest.metodoPagamento(),
+                StatusPagamento.APROVADO,
+                cobrancaMatricula.getValorAPagar(),
+                dataAtual));
+    }
 
     private void salvarProximaCobrancaMensal(Cobranca cobranca) {
         LocalDate proxCobranca =
-                CalculadoraVencimento.calcularVencimento(
+                CalculadoraVencimentoCobranca.calcularVencimento(
                         cobranca.getMatriculaPlano().getDataInicio(),
                         cobranca.getMatriculaPlano().getPlano().getDuracaoMeses(),
                         LocalDate.from(dataAtual),

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/cobrancas")
+@RequestMapping("/v1/cobrancas")
 public class CobrancaController {
     private final CobrancaService cobrancaService;
     private final PagamentoService pagamentoService;
@@ -30,8 +30,10 @@ public class CobrancaController {
         return new ResponseEntity<>(pagamentoService.payCobranca(id, pagamentoRequest), HttpStatus.CREATED);
     }
 
-//    @PostMapping("{id}/pagamentos/matriculas")
-//    public ResponseEntity<PagamentoResponse> payCobrancaMatricula() {
-//        return new ResponseEntity<>(pagamentoService.);
-//    }
+    @PostMapping("{id}/pagamentos/matriculas")
+    public ResponseEntity<PagamentoResponse> payCobrancaMatricula(@PathVariable UUID id,
+                                                                  @RequestBody @Valid PagamentoRequest pagamentoRequest)
+    {
+        return new ResponseEntity<>(pagamentoService.payCobrancaMatricula(id, pagamentoRequest), HttpStatus.CREATED);
+    }
 }

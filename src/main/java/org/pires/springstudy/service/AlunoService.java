@@ -85,8 +85,12 @@ public class AlunoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Cpf Não cadastrado"));
 
         // talvez seja melhor fazer isso com a busca por nome, por ser menos invasivo
-        var cobrancas = cobrancaRepository.findAllByMatricula_Aluno_Cpf(cpf);
-        return new AlunoResponseSearchWithCobrancas(aluno.getId(), aluno.getNome(), aluno.getSobrenome(), aluno.getSexo(), cobrancas);
+        var cobrancas = cobrancaRepository.findAllByMatriculaPlano_Matricula_Aluno_Cpf(cpf);
+        return new AlunoResponseSearchWithCobrancas(
+                aluno.getId(),
+                aluno.getNome(),
+                aluno.getSobrenome(),
+                aluno.getSexo(), cobrancas);
 
     }
 
