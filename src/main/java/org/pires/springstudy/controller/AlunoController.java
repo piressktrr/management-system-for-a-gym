@@ -84,7 +84,7 @@ public class AlunoController {
 
 
 
-//    @PostMapping("/alunos/{id}/matriculas") -> rematriculas para um aluno ja existente,
+//    @PostMapping("/alunos/{idCobranca}/matriculas") -> rematriculas para um aluno ja existente,
 //    chama o mesmo service de matricular do register
 
 //    public ResponseEntity<AlunoResponse> saveMatriculaAndContrato() {

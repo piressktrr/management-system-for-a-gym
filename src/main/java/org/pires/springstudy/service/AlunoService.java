@@ -52,19 +52,17 @@ public class AlunoService {
         // se houver endereço, retorna o mesmo endereço
         // se nao cria um novo pro aluno
 
+        return alunoRepository.save(Aluno.builder()
+                .endereco(endereco)
+                .cpf(cpfSemCaracteres)
+                .nome(alunoRequest.nome())
+                .sobrenome(alunoRequest.sobrenome())
+                .sexo(alunoRequest.sexo())
+                .dataNascimento(alunoRequest.dataNascimento())
+                .telefone(telefoneSemCaracteres)
+                .email(alunoRequest.email().toLowerCase())
+                .build());
 
-        var aluno = alunoRepository.save(new Aluno(endereco,
-                cpfSemCaracteres,
-                alunoRequest.nome(),
-                alunoRequest.sobrenome(),
-                alunoRequest.sexo(),
-                alunoRequest.dataNascimento(),
-                telefoneSemCaracteres,
-                alunoRequest.email().toLowerCase()));
-
-
-        return aluno;
-//        return new AlunoResponse(aluno.getNome(), aluno.getSobrenome(), aluno.getSexo());
 
     }
 

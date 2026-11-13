@@ -35,7 +35,7 @@ public class RegisterService {
         var aluno = alunoService.saveAluno(registerRequest.aluno()); // retorno um Aluno invés de um AlunoResponse, para passar ele no saveMatricula
         var matricula = matriculaService.saveMatricula(registerRequest.matricula(), aluno);
         var contrato = contratoService.saveContrato(registerRequest.contrato(), matricula);
-        var plano = planoService.findById(registerRequest.planoId().id()); // pego o id do plano passado no json e retorno o do catalogo
+        var plano = planoService.findById(registerRequest.planoId().id()); // pego o idCobranca do plano passado no json e retorno o do catalogo
 
         var matricula_plano = matriculaPlanoService.saveMatriculaPlano(registerRequest.matriculaPlano(),
                 plano, matricula);

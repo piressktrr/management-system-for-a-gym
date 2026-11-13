@@ -49,7 +49,7 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
 
     // Busca somente pendências da matrícula solicitada, não cobranças de outros alunos.
     // O nome percorre os campos Java:
-    // `Cobranca.idMatriculaPlano → MatriculaPlano.matricula → Matricula.id`,
+    // `Cobranca.idMatriculaPlano → MatriculaPlano.matricula → Matricula.idCobranca`,
     // e restringe a consulta às cobranças com o status informado.
     
     List<Cobranca> findAllByMatriculaPlano_Matricula_IdAndStatusCobranca(
