@@ -28,7 +28,7 @@ CREATE TABLE pagamento (
     CONSTRAINT fk_cobranca_matricula FOREIGN KEY (id_cobranca_matricula) REFERENCES cobranca_matricula (id),
     CONSTRAINT ck_pagamento_metodo_pagamento CHECK (metodo_pagamento IN ('DINHEIRO','CARTAO_DEBITO','CARTAO_CREDITO','PIX')),
     CONSTRAINT ck_status_pagamento CHECK (status_pagamento IN('APROVADO', 'RECUSADO')),
-    CONSTRAINT ck_id_cobranca_id_cobranca_matricula CHECK(id_cobranca IS NULL <> id_cobranca_matricula IS NULL)
+    CONSTRAINT ck_id_cobranca_id_cobranca_matricula CHECK((id_cobranca IS NULL) <> (id_cobranca_matricula IS NULL))
 );
 
 ALTER TABLE cobranca DROP CONSTRAINT ck_cobranca_tipo_plano;

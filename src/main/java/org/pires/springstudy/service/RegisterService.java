@@ -2,9 +2,12 @@ package org.pires.springstudy.service;
 
 
 import org.pires.springstudy.dtos.request.alunoRegister.RegisterRequest;
+import org.pires.springstudy.dtos.response.CobrancaPlanoResponse;
 import org.pires.springstudy.dtos.response.alunoRegister.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 
 @Service
 public class RegisterService {
@@ -41,7 +44,7 @@ public class RegisterService {
                 plano, matricula);
 
         var cobrancaPlano = cobrancaService.saveCobrancaPlano(matricula_plano);
-        var cobrancaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(matricula);
+        var cobrancaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(matricula, BigDecimal.valueOf(60.00));
 
         return new RegisterResponse(
                 new AlunoResponse(
@@ -70,6 +73,11 @@ public class RegisterService {
                         cobrancaMatricula.getId(),
                         cobrancaMatricula.getTipoCobranca(),
                         cobrancaMatricula.getStatusCobranca()
+                ),
+                new CobrancaPlanoResponse(
+                        cobrancaPlano.getId(),
+                        cobrancaPlano.getTipoCobranca(),
+                        cobrancaPlano.getStatusCobranca()
                 )
         );
     }

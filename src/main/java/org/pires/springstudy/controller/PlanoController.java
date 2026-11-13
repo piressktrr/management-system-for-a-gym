@@ -15,7 +15,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/planos")
+@RequestMapping("/v1/planos")
 public class PlanoController {
     private final PlanoService planoService;
     private final MatriculaPlanoService matriculaPlanoService;

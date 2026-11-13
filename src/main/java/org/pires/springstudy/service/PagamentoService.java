@@ -18,23 +18,25 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.UUID;
 
 @Service
 public class PagamentoService {
+    final LocalDateTime dataAtual = LocalDateTime.now(ZoneId.of("America/Sao_Paulo"));
+
     private final CobrancaRepository cobrancaRepository;
     private final PagamentoRepository pagamentoRepository;
-    private final CobrancaService cobrancaService;
 
-    public PagamentoService(CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository, CobrancaService cobrancaService) {
+    public PagamentoService(CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository) {
         this.cobrancaRepository = cobrancaRepository;
         this.pagamentoRepository = pagamentoRepository;
-        this.cobrancaService = cobrancaService;
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public PagamentoResponse payCobranca(PagamentoRequest pagamentoRequest) {
+    public PagamentoResponse payCobranca(UUID idCobranca, PagamentoRequest pagamentoRequest) {
+
         // checa a cobranca inteira, se ela ja esta paga ou cancelada, ou se nao existe
-        var cobranca = cobrancaRepository.findById(pagamentoRequest.idCobranca())
+        var cobranca = cobrancaRepository.findById(idCobranca)
                 .orElseThrow(() -> new ResourceNotFoundException("Cobranca não existe na base de dados!"));
 
 
@@ -61,7 +63,7 @@ public class PagamentoService {
                     pagamentoRequest.metodoPagamento(),
                     StatusPagamento.RECUSADO,
                     cobranca.getValorAPagar(),
-                    LocalDateTime.now(ZoneId.of("America/Sao_Paulo"))));
+                    dataAtual));
 
             return new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus(), pagamento.getValor());
 
@@ -72,14 +74,13 @@ public class PagamentoService {
 
     private Pagamento salvarPagamentoAprovado(Cobranca cobranca, PagamentoRequest pagamentoRequest) {
         cobranca.setStatusCobranca(StatusCobranca.PAGA);
-        cobrancaRepository.save(cobranca);
 
         return pagamentoRepository.save(new Pagamento(
                 cobranca,
                 pagamentoRequest.metodoPagamento(),
                 StatusPagamento.APROVADO,
                 cobranca.getValorAPagar(),
-                LocalDateTime.now(ZoneId.of("America/Sao_Paulo"))));
+                dataAtual));
     }
 
 
@@ -88,7 +89,7 @@ public class PagamentoService {
                 CalculadoraVencimento.calcularVencimento(
                         cobranca.getMatriculaPlano().getDataInicio(),
                         cobranca.getMatriculaPlano().getPlano().getDuracaoMeses(),
-                        LocalDate.now(ZoneId.of("America/Sao_Paulo")),
+                        LocalDate.from(dataAtual),
                         cobranca.getDataDeVencimento());
 
         cobrancaRepository.save(new Cobranca(

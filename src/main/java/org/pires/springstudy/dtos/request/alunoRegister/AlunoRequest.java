@@ -2,9 +2,7 @@ package org.pires.springstudy.dtos.request.alunoRegister;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Past;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.br.CPF;
 import org.pires.springstudy.infrastructure.entity.enums.Sexo;
 
@@ -12,9 +10,9 @@ import java.time.LocalDate;
 
 public record AlunoRequest (@Valid EnderecoRequest endereco,
                             @CPF(message = "Cpf inválido, digite um válido para prosseguir") String CPF,
-                            String nome,
-                            String sobrenome,
-                            Sexo sexo,
+                            @NotBlank String nome,
+                            @NotBlank String sobrenome,
+                            @NotNull Sexo sexo,
                             @JsonFormat(pattern = "dd/MM/yyyy") @Past(message = "A data deve ser no passado!")
                             LocalDate dataNascimento,
                             @Pattern(regexp = "^\\d{2}\\s?\\d{9}$",

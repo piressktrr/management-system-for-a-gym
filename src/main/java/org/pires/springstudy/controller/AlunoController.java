@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/alunos")
+@RequestMapping("/v1/alunos")
 public class AlunoController {
 
     private final RegisterService registerService; // injeçao por atributo só para teste

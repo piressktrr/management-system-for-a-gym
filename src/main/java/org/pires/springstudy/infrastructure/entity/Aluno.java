@@ -33,7 +33,7 @@ public class Aluno {
     @Column(nullable = false)
     private UUID id;
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY) // endereço tem varios alunos
+    @ManyToOne(optional = false, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST) // endereço tem varios alunos
     // o cascade type me permite salvar aluno com endereço e ja levar pro banco ambas as entidades
     @JoinColumn(name = "id_endereco", nullable = false)
     private Endereco endereco;
