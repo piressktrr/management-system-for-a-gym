@@ -1,9 +1,10 @@
 package org.pires.springstudy.service;
 
-import jakarta.transaction.Transactional;
+
 import org.pires.springstudy.dtos.request.alunoRegister.RegisterRequest;
 import org.pires.springstudy.dtos.response.alunoRegister.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RegisterService {
@@ -28,7 +29,7 @@ public class RegisterService {
         this.cobrancaMatriculaService = cobrancaMatriculaService;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public RegisterResponse saveTransactionalRegister(RegisterRequest registerRequest) {
 
         var aluno = alunoService.saveAluno(registerRequest.aluno()); // retorno um Aluno invés de um AlunoResponse, para passar ele no saveMatricula

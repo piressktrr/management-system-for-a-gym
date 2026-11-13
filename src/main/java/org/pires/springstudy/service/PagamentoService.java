@@ -28,7 +28,7 @@ public class PagamentoService {
         this.pagamentoRepository = pagamentoRepository;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public PagamentoResponse payCobranca(PagamentoRequest pagamentoRequest) {
 
         var cobranca = cobrancaRepository.findById(pagamentoRequest.id())

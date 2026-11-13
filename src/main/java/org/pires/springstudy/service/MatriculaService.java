@@ -1,6 +1,6 @@
 package org.pires.springstudy.service;
 
-import jakarta.transaction.Transactional;
+
 import org.pires.springstudy.dtos.request.MotivoCancelamentoRequest;
 import org.pires.springstudy.dtos.request.alunoSearch.MatriculaAlunoDadosRequest;
 import org.pires.springstudy.dtos.request.alunoRegister.MatriculaRequest;
@@ -18,6 +18,7 @@ import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException
 import org.pires.springstudy.infrastructure.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -66,7 +67,8 @@ public class MatriculaService {
         );
     }
 
-    @Transactional // transactional pq se der erro ele nao altera nada
+    // transactional pq se der erro ele nao altera nada
+    @Transactional(rollbackFor = Exception.class)
     public void alterarDadosMatricula(UUID matriculaId, MatriculaAlunoDadosRequest matriculaAlunoDadosRequest) {
         var telefone = matriculaAlunoDadosRequest.telefone().replaceAll("\\D", "");
         var email = matriculaAlunoDadosRequest.email().toLowerCase();
