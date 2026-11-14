@@ -22,6 +22,7 @@ public class CobrancaController {
         this.pagamentoService = pagamentoService;
     }
 
+
     @PostMapping("{id}/pagamentos")
     public ResponseEntity<PagamentoResponse> payCobranca(@PathVariable UUID id,
                                                          @RequestBody @Valid PagamentoRequest pagamentoRequest) {

@@ -10,7 +10,7 @@ public class CalculadoraVencimentoCobranca {
     // Com esses 3 eu descubro o ciclo de vencimento da proxima cobrança
     // data = ancora + (ciclo * duracao meses)
 
-    public static LocalDate calcularVencimento(LocalDate ancora,
+    public static LocalDate calcularVencimento(LocalDate dataInicio,
                                                int duracaoMeses,
                                                LocalDate dataPagamento,
                                                LocalDate vencimentoAnterior) {
@@ -18,13 +18,13 @@ public class CalculadoraVencimentoCobranca {
         int ciclo = 1;
         // A primeira cobrança tem que nascer na dataInicio ja, pra pessoa pagar e depois entrar na acad
 
-        LocalDate data = ancora.plusMonths((long) ciclo * duracaoMeses);
+        LocalDate data = dataInicio.plusMonths((long) ciclo * duracaoMeses);
 
 
         // data == vencimento anterior -> avança, nao para, is after == data posterior
         while (!data.isAfter(vencimentoAnterior) || !data.isAfter(dataPagamento)) {
             ciclo += 1;
-            data = ancora.plusMonths((long) ciclo * duracaoMeses);
+            data = dataInicio.plusMonths((long) ciclo * duracaoMeses);
             if (!data.isEqual(vencimentoAnterior)) {
                 return data;
             } else if (!data.isEqual(dataPagamento)) {

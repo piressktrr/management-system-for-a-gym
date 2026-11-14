@@ -45,7 +45,7 @@ public class UsuarioService { // regras de negocio + lógica
         usuarioRepository.deleteUserByIdentificadorLogin(identificadorLogin.toLowerCase());
     }
 
-    public void checkLoginSaveUser(String identificadorLogin) {
+    private void checkLoginSaveUser(String identificadorLogin) {
         // regra de negocio para verificar se o email já existe na hora de cadastrar usuário
         if (checkLoginDataBase(identificadorLogin.toLowerCase())) {
             throw new ConflictBySaveLoginForUser("Email ja cadastrado para usuario");
@@ -54,7 +54,7 @@ public class UsuarioService { // regras de negocio + lógica
 
     }
 
-    public boolean checkLoginDataBase(String identificadorLogin) {
+    private boolean checkLoginDataBase(String identificadorLogin) {
         return usuarioRepository.existsByidentificadorLogin(identificadorLogin.toLowerCase());
         // checa para ver se o email ta cadastrado no banco de dados, pode ser usado para outras funções
     }

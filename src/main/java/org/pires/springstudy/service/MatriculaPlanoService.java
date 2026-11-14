@@ -37,22 +37,5 @@ public class MatriculaPlanoService {
                 .map(a -> new AlunoResponseSearch(a.getId(), a.getNome(), a.getSobrenome(), a.getSexo()))
                 .toList();
 
-//        List<UUID> matriculasPlanos = matriculaPlanoRepository.findMatriculaPlanoByPlano(findById(planoId))
-//                .stream()
-//                .filter(m -> m.getDataFim() == null)
-//                .map(m -> m.getMatricula().getId())
-//                .toList();
-//
-//        List<Matricula> matriculas  = matriculaRepository.findAllById(matriculasPlanos);
-//
-//        List<Aluno> alunos =  alunoRepository.findAllById(matriculas
-//                .stream()
-//                .map(m -> m.getAluno().getId())
-//                .toList());
-//
-//        return alunos
-//                .stream()
-//                .map(a -> new AlunoResponse(a.getNome(), a.getSobrenome(), a.getSexo()))
-//                .toList();
     }
 }
