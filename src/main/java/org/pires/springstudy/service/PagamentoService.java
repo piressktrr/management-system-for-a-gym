@@ -1,9 +1,11 @@
 package org.pires.springstudy.service;
 
+import org.pires.springstudy.dtos.ComprovantePagamentoResponse;
 import org.pires.springstudy.dtos.request.PagamentoRequest;
 import org.pires.springstudy.dtos.response.PagamentoResponse;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.CobrancaMatricula;
+import org.pires.springstudy.infrastructure.entity.ComprovantePagamento;
 import org.pires.springstudy.infrastructure.entity.Pagamento;
 import org.pires.springstudy.infrastructure.entity.enums.MetodoPagamento;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
@@ -39,7 +41,7 @@ public class PagamentoService {
     // Ambos métodos abaixo são transactional para darem rollback caso der algum erro e não persistir nada
 
     @Transactional(rollbackFor = Exception.class)
-    public PagamentoResponse payCobranca(UUID idCobranca, PagamentoRequest pagamentoRequest) {
+    public ComprovantePagamentoResponse payCobranca(UUID idCobranca, PagamentoRequest pagamentoRequest) {
 
         // checa a cobranca inteira, se ela ja esta paga ou cancelada, ou se nao existe
         var cobranca = cobrancaRepository.findById(idCobranca)
@@ -57,10 +59,15 @@ public class PagamentoService {
 
             var pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest);
 
-            salvarProximaCobrancaMensal(cobranca);
+            var c = salvarProximaCobrancaMensal(cobranca);
 
-            return new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus(), pagamento.getValor());
+            var cpp = new ComprovantePagamento(pagamento, c, pagamento.getDataPagamento(), pagamento.getValor());
 
+            return new ComprovantePagamentoResponse(
+                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
+                    c,
+                    pagamento.getDataPagamento(),
+                    pagamento.getValor());
 
         } else  {
             // se nao for dinheiro/aprovada, salva o pagamento como recusado
@@ -71,16 +78,19 @@ public class PagamentoService {
                     cobranca.getValorAPagar(),
                     dataAtual));
 
-            return new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus(), pagamento.getValor());
+
+            return new ComprovantePagamentoResponse(new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()));
 
         }
+
+
 
 
     }
 
 
     @Transactional(rollbackFor = Exception.class)
-    public PagamentoResponse payCobrancaMatricula(UUID idCobranca, PagamentoRequest pagamentoRequest) {
+    public ComprovantePagamentoResponse payCobrancaMatricula(UUID idCobranca, PagamentoRequest pagamentoRequest) {
         // transactional.rollback()
         var cobrancaMatricula = cobrancaMatriculaRepository.findById(idCobranca)
                 .orElseThrow(() -> new IllegalArgumentException("Cobranca não encontrada na base de dados"));
@@ -93,8 +103,13 @@ public class PagamentoService {
 
         Pagamento pagamento = salvarPagamentoMatriculaAprovado(cobrancaMatricula, pagamentoRequest);
 
+        return new ComprovantePagamentoResponse(
+                new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
+                null,
+                pagamento.getDataPagamento(),
+                pagamento.getValor()
+                );
 
-        return new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus(), pagamento.getValor());
         // transactional.commit()
 
     }
@@ -124,7 +139,7 @@ public class PagamentoService {
                 dataAtual));
     }
 
-    private void salvarProximaCobrancaMensal(Cobranca cobranca) {
+    private LocalDate salvarProximaCobrancaMensal(Cobranca cobranca) {
         LocalDate proxCobranca =
                 CalculadoraVencimentoCobranca.calcularVencimento(
                         cobranca.getMatriculaPlano().getDataInicio(),
@@ -139,6 +154,8 @@ public class PagamentoService {
                 cobranca.getMatriculaPlano().getPlano().getValorPlano(),
                 TipoCobranca.MENSALIDADE,
                 StatusCobranca.PENDENTE)); // salva uma nova cobranca com a proxima data
+
+        return proxCobranca;
     }
 
 }
