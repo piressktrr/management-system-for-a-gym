@@ -21,15 +21,12 @@ public class CalculadoraVencimentoCobranca {
         LocalDate data = dataInicio.plusMonths((long) ciclo * duracaoMeses);
 
 
-        // data == vencimento anterior -> avança, nao para, is after == data posterior
+        // data == vencimento anterior -> avança, nao para
+        // is after == data posterior
+
         while (!data.isAfter(vencimentoAnterior) || !data.isAfter(dataPagamento)) {
             ciclo += 1;
             data = dataInicio.plusMonths((long) ciclo * duracaoMeses);
-            if (!data.isEqual(vencimentoAnterior)) {
-                return data;
-            } else if (!data.isEqual(dataPagamento)) {
-                return data;
-            }
         }
 
         return data;
