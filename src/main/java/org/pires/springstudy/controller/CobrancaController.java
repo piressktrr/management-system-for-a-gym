@@ -1,6 +1,7 @@
 package org.pires.springstudy.controller;
 
 import jakarta.validation.Valid;
+import org.pires.springstudy.dtos.ComprovantePagamentoResponse;
 import org.pires.springstudy.dtos.request.PagamentoRequest;
 import org.pires.springstudy.dtos.response.PagamentoResponse;
 import org.pires.springstudy.service.CobrancaService;
@@ -24,15 +25,15 @@ public class CobrancaController {
 
 
     @PostMapping("{id}/pagamentos")
-    public ResponseEntity<PagamentoResponse> payCobranca(@PathVariable UUID id,
-                                                         @RequestBody @Valid PagamentoRequest pagamentoRequest) {
+    public ResponseEntity<ComprovantePagamentoResponse> payCobranca(@PathVariable UUID id,
+                                                                    @RequestBody @Valid PagamentoRequest pagamentoRequest) {
         // to pensando em passar o cpf ou nome e ja ver as cobranças q o aluno tem pra pagar
 
         return new ResponseEntity<>(pagamentoService.payCobranca(id, pagamentoRequest), HttpStatus.CREATED);
     }
 
     @PostMapping("{id}/pagamentos/matriculas")
-    public ResponseEntity<PagamentoResponse> payCobrancaMatricula(@PathVariable UUID id,
+    public ResponseEntity<ComprovantePagamentoResponse> payCobrancaMatricula(@PathVariable UUID id,
                                                                   @RequestBody @Valid PagamentoRequest pagamentoRequest)
     {
         return new ResponseEntity<>(pagamentoService.payCobrancaMatricula(id, pagamentoRequest), HttpStatus.CREATED);

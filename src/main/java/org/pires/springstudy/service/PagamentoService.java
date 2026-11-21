@@ -32,7 +32,8 @@ public class PagamentoService {
     private final PagamentoRepository pagamentoRepository;
     private final CobrancaMatriculaRepository cobrancaMatriculaRepository;
 
-    public PagamentoService(CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository, CobrancaMatriculaRepository cobrancaMatriculaRepository) {
+    public PagamentoService(CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository,
+                            CobrancaMatriculaRepository cobrancaMatriculaRepository) {
         this.cobrancaRepository = cobrancaRepository;
         this.pagamentoRepository = pagamentoRepository;
         this.cobrancaMatriculaRepository = cobrancaMatriculaRepository;
@@ -69,7 +70,7 @@ public class PagamentoService {
                     pagamento.getDataPagamento(),
                     pagamento.getValor());
 
-        } else  {
+        } else {
             // se nao for dinheiro/aprovada, salva o pagamento como recusado
             var pagamento = pagamentoRepository.save(new Pagamento(
                     cobranca,
@@ -79,11 +80,10 @@ public class PagamentoService {
                     dataAtual));
 
 
-            return new ComprovantePagamentoResponse(new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()));
+            return new ComprovantePagamentoResponse(
+                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()));
 
         }
-
-
 
 
     }
@@ -108,7 +108,7 @@ public class PagamentoService {
                 null,
                 pagamento.getDataPagamento(),
                 pagamento.getValor()
-                );
+        );
 
         // transactional.commit()
 
@@ -128,7 +128,8 @@ public class PagamentoService {
                 dataAtual));
     }
 
-    private Pagamento salvarPagamentoMatriculaAprovado(CobrancaMatricula cobrancaMatricula, PagamentoRequest pagamentoRequest) {
+    private Pagamento salvarPagamentoMatriculaAprovado(CobrancaMatricula cobrancaMatricula,
+                                                       PagamentoRequest pagamentoRequest) {
         cobrancaMatricula.setStatusCobranca(StatusCobranca.PAGA);
 
         return pagamentoRepository.save(new Pagamento(

@@ -13,12 +13,13 @@ import java.util.UUID;
 
 @Getter
 @Setter
-@Entity
 @AllArgsConstructor
 @NoArgsConstructor
-@Table("comprovante_pagamento")
+@Entity
+@Table(name = "comprovante_pagamento")
 public class ComprovantePagamento {
-    public ComprovantePagamento(Pagamento pagamento, LocalDate proximaRenovacao, LocalDateTime dataHoraPagamento, BigDecimal valorPagamento) {
+    public ComprovantePagamento(Pagamento pagamento, LocalDate proximaRenovacao, LocalDateTime dataHoraPagamento,
+                                BigDecimal valorPagamento) {
         this.pagamento = pagamento;
         this.proximaRenovacao = proximaRenovacao;
         this.dataHoraPagamento = dataHoraPagamento;
