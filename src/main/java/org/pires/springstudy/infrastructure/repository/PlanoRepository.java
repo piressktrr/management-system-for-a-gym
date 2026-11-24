@@ -9,7 +9,4 @@ import java.util.List;
 @Repository
 public interface PlanoRepository extends JpaRepository<Plano, Long>
 {
-
-
-    Long id(Long id);
 }

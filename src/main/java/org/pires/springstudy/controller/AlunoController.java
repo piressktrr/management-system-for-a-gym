@@ -50,7 +50,7 @@ public class AlunoController {
         return new ResponseEntity<>(alunoService.searchAlunoByName(nome), HttpStatus.OK);
     }
 
-    @GetMapping("/search/cobrancas/cpf")
+    @GetMapping("/cobrancas/cpf")
     public ResponseEntity<AlunoResponseSearchWithCobrancas> searchAlunoByCPFForCobrancas(@RequestParam("cpf")
                                                                                              @Valid @CPF String cpf) {
 

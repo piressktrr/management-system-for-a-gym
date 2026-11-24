@@ -43,7 +43,7 @@ public class ComprovantePagamento {
     @Column(updatable = false, nullable = false)
     private LocalDateTime dataHoraPagamento;
 
-    @Column(updatable = false, nullable = false)
+    @Column(updatable = false, nullable = false, precision = 10, scale = 2)
     private BigDecimal valorPagamento;
 
     @Column(updatable = false, nullable = false, columnDefinition = "varchar(100) default '64.261.115/0001-12'")

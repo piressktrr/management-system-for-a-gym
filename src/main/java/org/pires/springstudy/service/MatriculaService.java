@@ -200,6 +200,7 @@ public class MatriculaService {
 
     @Transactional(rollbackFor =  Exception.class)
     public MatriculaResponseSearch alterarPlanoAluno(UUID matriculaId, long idNovoPlano){
+
         var plano = planoRepository.findById(idNovoPlano)
                 .orElseThrow(() -> new PlanoNotFound("Recurso do plano não encontrado na base de dados!!"));
 
@@ -210,9 +211,15 @@ public class MatriculaService {
                 matriculaPlanoRepository.findAllByMatriculaAndDataFimIsNull(matricula);
 
 
-        var cobranca = cobrancaRepository.findByMatriculaPlano(matriculaPlano.getLast()).orElseThrow(() ->
-                new ResourceNotFoundException("Recurso de cobrança nao encontrado para o plano!"));
+        var cobranca = cobrancaRepository.findByMatriculaPlano(matriculaPlano.getLast());
 
+        if (matriculaPlano.isEmpty()) {
+            throw new IllegalCredentialsException("Nenhum plano encontrado ja salvo para essa matricula");
+        } else if(cobranca.isEmpty()) {
+            throw new ResourceNotFoundException("Recursos de várias cobranças nao encontrados para o plano!");
+        }
+
+        // provavelmente tem como tirar esse monte de if e deixar mais clean
         if (matricula.getStatus().equals(StatusMatricula.CANCELADA) ) {
             throw new IllegalCredentialsException("A matricula está cancelada, impossivel alterar plano!!");
         }
@@ -222,17 +229,16 @@ public class MatriculaService {
                     "impossivel alterar plano!");
         }
 
-        if (matriculaPlano.getLast().getDataFim() != null) {
+        if (matriculaPlano.getFirst().getDataFim() != null) {
             throw new IllegalCredentialsException("Algo está errado, o ultimp plano já é invalida/cancelada");
         }
 
-        if (matriculaPlano.getLast().getPlano().getId().equals(plano.getId())) {
+        if (matriculaPlano.getFirst().getPlano().getId().equals(plano.getId())) {
             throw new IllegalArgumentException("Plano já cadastrado para aluno atual!!");
         }
 
         // usando o getLast para pegar a ultima matriculaPlano que provavelmente está ativa
-        if (cobranca.getStatusCobranca().equals(StatusCobranca.CANCELADA)  ||
-                cobranca.getStatusCobranca().equals(StatusCobranca.PENDENTE) ) {
+        if (cobranca.getFirst().getStatusCobranca().equals(StatusCobranca.CANCELADA))  {
             throw new InvalidPlanoChangeException("A cobrança está cancelada ou pendente, " +
                     "um plano só pode ser trocado com a cobrança em dia!!");
 
@@ -247,7 +253,8 @@ public class MatriculaService {
                 plano, LocalDate.now(clock), null);
         matriculaPlanoRepository.save(newMatriculaPlano);
 
-        cobranca.setMatriculaPlano(newMatriculaPlano);
+        cobranca.getFirst().setMatriculaPlano(newMatriculaPlano);
+        cobranca.getFirst().setValorAPagar(plano.getValorPlano());
 
 
 

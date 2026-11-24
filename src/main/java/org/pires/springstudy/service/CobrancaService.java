@@ -27,7 +27,6 @@ public class CobrancaService {
 
 
             return cobrancaRepository.save(new Cobranca(
-                    matriculaPlano.getMatricula(),
                     matriculaPlano,
                     matriculaPlano.getDataInicio(),
                     matriculaPlano.getPlano().getValorPlano(),

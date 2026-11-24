@@ -15,7 +15,8 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "endereco", uniqueConstraints = @UniqueConstraint(name = "uk_endereco_cep_numero_complemento", columnNames = {"numero", "complemento", "cep"}))
+@Table(name = "endereco")
+// uniqueConstraints = @UniqueConstraint(name = "uk_endereco_cep_numero_complemento", columnNames = {"numero", "complemento", "cep"})
 // a constraint aqui em cima restringe que duas requisições possam tentar inserir na mesma tupla
 // mas ela permite com que um endereço seja reutilizado
 public class Endereco {

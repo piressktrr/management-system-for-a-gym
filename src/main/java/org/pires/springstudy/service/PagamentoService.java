@@ -203,7 +203,6 @@ public class PagamentoService {
                         cobranca.getDataDeVencimento());
 
         cobrancaRepository.save(new Cobranca(
-                cobranca.getMatriculaPlano().getMatricula(),
                 cobranca.getMatriculaPlano(),
                 proxCobranca,
                 cobranca.getMatriculaPlano().getPlano().getValorPlano(),
