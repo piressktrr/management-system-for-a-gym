@@ -11,4 +11,5 @@ public interface PlanoRepository extends JpaRepository<Plano, Long>
 {
 
 
+    Long id(Long id);
 }

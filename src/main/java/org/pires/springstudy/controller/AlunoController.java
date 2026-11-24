@@ -78,6 +78,10 @@ public class AlunoController {
         return new ResponseEntity<>(matriculaService.searchAllMatriculasByAluno(alunoId), HttpStatus.OK);
     }
 
+    @PostMapping("/{matriculaId}/plano/alterar")
+    public ResponseEntity<?> alterarPlanoDoAluno(@PathVariable UUID matriculaId, long idNovoPlano) {
+        return new ResponseEntity<>(matriculaService.alterarPlanoAluno(matriculaId, idNovoPlano), HttpStatus.OK);
+    }
 
 
 

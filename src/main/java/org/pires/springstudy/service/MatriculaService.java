@@ -11,10 +11,7 @@ import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
-import org.pires.springstudy.infrastructure.exceptions.AlunoNotFoundException;
-import org.pires.springstudy.infrastructure.exceptions.IllegalCredentialsException;
-import org.pires.springstudy.infrastructure.exceptions.InvalidMatriculaCancellationException;
-import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
+import org.pires.springstudy.infrastructure.exceptions.*;
 import org.pires.springstudy.infrastructure.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,19 +35,18 @@ public class MatriculaService {
 
     private final ContratoRepository contratoRepository;
 
+    private final PlanoRepository planoRepository;
 
     private final AlunoRepository alunoRepository;
 
-    public MatriculaService(MatriculaRepository matriculaRepository,
-                            CobrancaRepository cobrancaRepository,
-                            MatriculaPlanoRepository matriculaPlanoRepository,
-                            ContratoRepository contratoRepository,
-                            AlunoRepository alunoRepository) {
-
+    public MatriculaService(MatriculaRepository matriculaRepository, CobrancaRepository cobrancaRepository,
+                            MatriculaPlanoRepository matriculaPlanoRepository, ContratoRepository contratoRepository,
+                            PlanoRepository planoRepository, AlunoRepository alunoRepository) {
         this.matriculaRepository = matriculaRepository;
         this.cobrancaRepository = cobrancaRepository;
         this.matriculaPlanoRepository = matriculaPlanoRepository;
         this.contratoRepository = contratoRepository;
+        this.planoRepository = planoRepository;
         this.alunoRepository = alunoRepository;
     }
 
@@ -190,5 +186,35 @@ public class MatriculaService {
                                 m.getDataMatricula(),
                                 m.getStatus()))
                 .toList();
+    }
+
+
+    public MatriculaResponseSearch alterarPlanoAluno(UUID matriculaId, long idNovoPlano){
+        if (idNovoPlano > 3 || idNovoPlano < 1) {
+            throw new IllegalArgumentException("Id de plano não existe na base da dados!");
+        }
+
+        var matriculaPlano =
+                matriculaPlanoRepository.findByMatricula_Id(matriculaId).orElseThrow
+                        (() -> new ResourceNotFoundException("Recurso de matricula não encontrado"));
+
+        var plano = planoRepository.findById(idNovoPlano).orElseThrow(() -> new PlanoNotFound("Recurso de plano não encontrado!!"));
+
+        if (plano == matriculaPlano.getPlano()) {
+            throw new IllegalArgumentException("Plano já cadastrado para aluno atual!!");
+        }
+
+        matriculaPlano.setPlano(plano);
+        matriculaPlanoRepository.save(matriculaPlano);
+
+        return new MatriculaResponseSearch(matriculaId,
+                new AlunoResponseSearch(matriculaPlano.getMatricula().getAluno().getId(),
+                        matriculaPlano.getMatricula().getAluno().getNome(),
+                        matriculaPlano.getMatricula().getAluno().getSobrenome(),
+                        matriculaPlano.getMatricula().getAluno().getSexo()
+                        ),
+                matriculaPlano.getMatricula().getDataMatricula(),
+                matriculaPlano.getMatricula().getStatus());
+
     }
 }

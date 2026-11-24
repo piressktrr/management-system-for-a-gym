@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -23,5 +24,6 @@ public interface MatriculaPlanoRepository extends JpaRepository<MatriculaPlano, 
     // DataFim nula identifica o vínculo de plano que ainda está ATUAL .
     List<MatriculaPlano> findAllByMatriculaAndDataFimIsNull(Matricula matricula);
 
+    Optional<MatriculaPlano> findByMatricula_Id(UUID matriculaId);
 
 }

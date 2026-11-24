@@ -37,4 +37,6 @@ public class PlanoController {
 
         return new ResponseEntity<>(matriculaPlanoService.findAlunosByPlanoId(planoId), HttpStatus.OK);
     }
+
+
 }
