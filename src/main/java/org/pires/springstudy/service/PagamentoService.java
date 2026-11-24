@@ -12,9 +12,11 @@ import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusPagamento;
 import org.pires.springstudy.infrastructure.entity.enums.TipoCobranca;
 import org.pires.springstudy.infrastructure.exceptions.CobrancaHasBeenPaid;
+import org.pires.springstudy.infrastructure.exceptions.IllegalCredentialsException;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
 import org.pires.springstudy.infrastructure.repository.CobrancaMatriculaRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
+import org.pires.springstudy.infrastructure.repository.ComprovantePagamentoRepository;
 import org.pires.springstudy.infrastructure.repository.PagamentoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,15 +35,17 @@ public class PagamentoService {
     private final CobrancaRepository cobrancaRepository;
     private final PagamentoRepository pagamentoRepository;
     private final CobrancaMatriculaRepository cobrancaMatriculaRepository;
+    private final ComprovantePagamentoRepository comprovantePagamentoRepository;
 
     public PagamentoService(Clock clock,
                             CobrancaRepository cobrancaRepository,
                             PagamentoRepository pagamentoRepository,
-                            CobrancaMatriculaRepository cobrancaMatriculaRepository) {
+                            CobrancaMatriculaRepository cobrancaMatriculaRepository, ComprovantePagamentoRepository comprovantePagamentoRepository) {
         this.clock = clock;
         this.cobrancaRepository = cobrancaRepository;
         this.pagamentoRepository = pagamentoRepository;
         this.cobrancaMatriculaRepository = cobrancaMatriculaRepository;
+        this.comprovantePagamentoRepository = comprovantePagamentoRepository;
     }
 
     // chamo um metodo retornando um localdatetime do clock que ta injetado a dependencia do timeconfig
@@ -72,14 +76,18 @@ public class PagamentoService {
 
             var pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest);
 
-            var c = salvarProximaCobrancaMensal(cobranca);
+            var proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
 
+
+            var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
+                    proximaCobrancaMensal,
+                    pagamento.getDataPagamento(), pagamento.getValor()));
 
             return new ComprovantePagamentoResponse(
                     new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
-                    c,
-                    pagamento.getDataPagamento(),
-                    pagamento.getValor());
+                    proximaCobrancaMensal,
+                    comprovantePagamento.getDataHoraPagamento(),
+                    comprovantePagamento.getValorPagamento());
 
         } else {
             // se nao for dinheiro/aprovada, salva o pagamento como recusado
@@ -91,9 +99,13 @@ public class PagamentoService {
                     getDataAtual()));
 
 
-            return new ComprovantePagamentoResponse(
-                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()));
 
+            // ou eu deixo assim ou eu trollo uma exceçao
+
+//            return new ComprovantePagamentoResponse(
+//                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()));
+
+            throw new IllegalCredentialsException("Pagamento de cobrança de plano recusado!!");
         }
 
 
@@ -102,9 +114,10 @@ public class PagamentoService {
 
     @Transactional(rollbackFor = Exception.class)
     public ComprovantePagamentoResponse payCobrancaMatricula(UUID idCobranca, PagamentoRequest pagamentoRequest) {
+
         // transactional.rollback()
-        var cobrancaMatricula = cobrancaMatriculaRepository.findById(idCobranca)
-                .orElseThrow(() -> new IllegalArgumentException("Cobranca não encontrada na base de dados"));
+        var cobrancaMatricula = cobrancaMatriculaRepository.findById(idCobranca) // 404 -> pedido certo porem sem recurso
+                .orElseThrow(() -> new ResourceNotFoundException("Cobranca não encontrada na base de dados"));
 
         if (cobrancaMatricula.getStatusCobranca() == StatusCobranca.PAGA) {
             throw new CobrancaHasBeenPaid("The cobrancaMatricula has been paid!!");
@@ -112,14 +125,37 @@ public class PagamentoService {
             throw new IllegalStateException("The cobrancaMatricula has been cancelada!!");
         }
 
-        Pagamento pagamento = salvarPagamentoMatriculaAprovado(cobrancaMatricula, pagamentoRequest);
+        if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
 
-        return new ComprovantePagamentoResponse(
-                new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
-                null,
-                pagamento.getDataPagamento(),
-                pagamento.getValor()
-        );
+            Pagamento pagamento = salvarPagamentoMatriculaAprovado(cobrancaMatricula, pagamentoRequest);
+
+            var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
+                    null,
+                    pagamento.getDataPagamento(), pagamento.getValor()));
+
+
+            return new ComprovantePagamentoResponse(
+                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
+                    null,
+                    comprovantePagamento.getDataHoraPagamento(),
+                    comprovantePagamento.getValorPagamento()
+            );
+
+
+        } else {
+
+            pagamentoRepository.save(new Pagamento(
+                    cobrancaMatricula,
+                    pagamentoRequest.metodoPagamento(),
+                    StatusPagamento.RECUSADO,
+                    cobrancaMatricula.getValorAPagar(),
+                    getDataAtual()));
+
+
+            throw new IllegalStateException("Pagamento de taxa de matricula recusado!!");
+        }
+
+
 
         // transactional.commit()
 

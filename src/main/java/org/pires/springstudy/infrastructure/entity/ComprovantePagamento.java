@@ -30,14 +30,14 @@ public class ComprovantePagamento {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_pagamento", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_pagamento", nullable = false, unique = true)
     private Pagamento pagamento;
 
-    @Column(updatable = false, nullable = false, columnDefinition = "default 'Obrigado pela confiança em nossa academia!!'")
-    private final String textoAgradecimento = "Obrigado pela confiança em nossa academia!!";
+    @Column(updatable = false, nullable = false, columnDefinition = "varchar(100) default 'Obrigado pela confiança em nossa academia!!'")
+    private  String textoAgradecimento = "Obrigado pela confiança em nossa academia!!";
 
-    @Column(updatable = false, nullable = false)
+    @Column(updatable = false)
     private LocalDate proximaRenovacao;
 
     @Column(updatable = false, nullable = false)
@@ -46,8 +46,8 @@ public class ComprovantePagamento {
     @Column(updatable = false, nullable = false)
     private BigDecimal valorPagamento;
 
-    @Column(updatable = false, nullable = false, columnDefinition = "default '64.261.115/0001-12'")
-    private final String cnpjAcademia = "64.261.115/0001-12"; //cnpj ficticio
+    @Column(updatable = false, nullable = false, columnDefinition = "varchar(100) default '64.261.115/0001-12'")
+    private String cnpjAcademia = "64.261.115/0001-12"; //cnpj ficticio
 
 
 }
