@@ -9,6 +9,7 @@ import org.pires.springstudy.dtos.response.alunoSearch.MatriculaResponseSearch;
 import org.pires.springstudy.infrastructure.entity.Aluno;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.Matricula;
+import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.pires.springstudy.infrastructure.exceptions.*;
@@ -206,23 +207,40 @@ public class MatriculaService {
                 matriculaPlanoRepository.findByMatricula_Id(matriculaId).orElseThrow
                         (() -> new ResourceNotFoundException("Recurso de matricula não encontrado"));
 
-        var plano = planoRepository.findById(idNovoPlano).orElseThrow(() -> new PlanoNotFound("Recurso de plano não encontrado!!"));
+        var plano = planoRepository.findById(idNovoPlano)
+                .orElseThrow(() -> new PlanoNotFound("Recurso de plano não encontrado!!"));
 
         if (plano == matriculaPlano.getPlano()) {
             throw new IllegalArgumentException("Plano já cadastrado para aluno atual!!");
         }
 
-        matriculaPlano.setPlano(plano);
-        matriculaPlanoRepository.save(matriculaPlano);
+        var cobranca = cobrancaRepository.findByMatriculaPlano(matriculaPlano).orElseThrow(() ->
+                new ResourceNotFoundException("Recurso de cobrança nao encontrado para o plano!"));
+
+        if (cobranca.getStatusCobranca().equals(StatusCobranca.CANCELADA)  || cobranca.getStatusCobranca().equals(StatusCobranca.PENDENTE) ) {
+            throw new InvalidPlanoChangeException("A cobrança está cancelada ou pendente, " +
+                    "um plano só pode ser trocado com a cobrança em dia!!");
+
+        }
+
+        matriculaPlano.setDataFim(LocalDate.now(clock));
+        // aqui entram varias validações, uma dela é checar no service se uma matricula plano tem data fim diferente de nulo
+        // ja que varias matriculas planos vao conter o mesmo id de aluno
+        // tambem tenho que validar isso, pra buscar sempre a certa
+
+        var newMatriculaPlano = new MatriculaPlano(matriculaPlano.getMatricula(), plano, LocalDate.now(clock), null);
+        matriculaPlanoRepository.save(newMatriculaPlano);
+
+
 
         return new MatriculaResponseSearch(matriculaId,
-                new AlunoResponseSearch(matriculaPlano.getMatricula().getAluno().getId(),
-                        matriculaPlano.getMatricula().getAluno().getNome(),
-                        matriculaPlano.getMatricula().getAluno().getSobrenome(),
-                        matriculaPlano.getMatricula().getAluno().getSexo()
+                new AlunoResponseSearch(newMatriculaPlano.getMatricula().getAluno().getId(),
+                        newMatriculaPlano.getMatricula().getAluno().getNome(),
+                        newMatriculaPlano.getMatricula().getAluno().getSobrenome(),
+                        newMatriculaPlano.getMatricula().getAluno().getSexo()
                         ),
-                matriculaPlano.getMatricula().getDataMatricula(),
-                matriculaPlano.getMatricula().getStatus());
+                newMatriculaPlano.getMatricula().getDataMatricula(),
+                newMatriculaPlano.getMatricula().getStatus());
 
     }
 }

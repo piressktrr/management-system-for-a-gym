@@ -3,6 +3,7 @@ package org.pires.springstudy.infrastructure.repository;
 
 import org.pires.springstudy.infrastructure.entity.Aluno;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
+import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -56,5 +58,5 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
 
     List<Cobranca> findAllByMatriculaPlano_Matricula_Aluno_Cpf(String cpf);
 
-
+    Optional<Cobranca> findByMatriculaPlano(MatriculaPlano matriculaPlano);
 }

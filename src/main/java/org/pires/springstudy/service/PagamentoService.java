@@ -71,6 +71,11 @@ public class PagamentoService {
             throw new IllegalStateException("The cobranca has been cancelada!!");
         }
 
+        if (cobranca.getMatriculaPlano().getDataFim() != null) {
+            throw new IllegalCredentialsException("A data fim da assinatura do plano é diferente de nula, " +
+                    "   logo ele está invalido!");
+        }
+
         // se for dinheiro ou aprovada, salva a proxima cobranca e o pagamento aprovado
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
 
@@ -124,6 +129,8 @@ public class PagamentoService {
         } else if (cobrancaMatricula.getStatusCobranca() == StatusCobranca.CANCELADA) {
             throw new IllegalStateException("The cobrancaMatricula has been cancelada!!");
         }
+
+
 
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
 
