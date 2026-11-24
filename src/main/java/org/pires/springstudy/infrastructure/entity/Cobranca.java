@@ -21,8 +21,8 @@ import java.util.UUID;
 @Table(name = "cobranca")
 public class Cobranca {
 
-    public Cobranca(Matricula matricula, MatriculaPlano matriculaPlano, LocalDate dataDeVencimento, BigDecimal valorAPagar, TipoCobranca tipoCobranca, StatusCobranca statusCobranca) {
-        this.matricula = matricula;
+    public Cobranca(MatriculaPlano matriculaPlano, LocalDate dataDeVencimento, BigDecimal valorAPagar, TipoCobranca tipoCobranca, StatusCobranca statusCobranca) {
+
         this.matriculaPlano = matriculaPlano;
         this.dataDeVencimento = dataDeVencimento;
         this.valorAPagar = valorAPagar;
@@ -35,9 +35,8 @@ public class Cobranca {
     @Column(nullable = false)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false, name = "id_matricula", unique = false)
-    private Matricula matricula;
+    // matriculaPlano ja tem ID de matricula, por isso retirei ela dqui
+
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_matricula_plano")

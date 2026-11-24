@@ -79,9 +79,9 @@ public class PagamentoService {
         // se for dinheiro ou aprovada, salva a proxima cobranca e o pagamento aprovado
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
 
-            var pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest);
+            Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest);
 
-            var proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
+            LocalDate proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
 
 
             var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,

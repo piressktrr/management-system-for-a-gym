@@ -51,7 +51,8 @@ public class AlunoController {
     }
 
     @GetMapping("/search/cobrancas/cpf")
-    public ResponseEntity<AlunoResponseSearchWithCobrancas> searchAlunoByCPFForCobrancas(@RequestParam("cpf") @Valid @CPF String cpf) {
+    public ResponseEntity<AlunoResponseSearchWithCobrancas> searchAlunoByCPFForCobrancas(@RequestParam("cpf")
+                                                                                             @Valid @CPF String cpf) {
 
         return new ResponseEntity<>(alunoService.searchAlunoByCPFForCobrancas(cpf), HttpStatus.OK);
     }
@@ -78,12 +79,6 @@ public class AlunoController {
         return new ResponseEntity<>(matriculaService.searchAllMatriculasByAluno(alunoId), HttpStatus.OK);
     }
 
-    @PostMapping("/{matriculaId}/plano/alterar")
-    public ResponseEntity<?> alterarPlanoDoAluno(@PathVariable UUID matriculaId, long idNovoPlano) {
-        return new ResponseEntity<>(matriculaService.alterarPlanoAluno(matriculaId, idNovoPlano), HttpStatus.OK);
-    }
-    // provavelmente vai ter que mudar a cobrança tambem, certo?
-    // nao sei como lidar c essa checagem
 
 
 

@@ -198,38 +198,56 @@ public class MatriculaService {
     }
 
 
+    @Transactional(rollbackFor =  Exception.class)
     public MatriculaResponseSearch alterarPlanoAluno(UUID matriculaId, long idNovoPlano){
-        if (idNovoPlano > 3 || idNovoPlano < 1) {
-            throw new IllegalArgumentException("Id de plano não existe na base da dados!");
-        }
+        var plano = planoRepository.findById(idNovoPlano)
+                .orElseThrow(() -> new PlanoNotFound("Recurso do plano não encontrado na base de dados!!"));
+
+        var matricula = matriculaRepository.findById(matriculaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Recurso de matricula não encontrado!"));
 
         var matriculaPlano =
-                matriculaPlanoRepository.findByMatricula_Id(matriculaId).orElseThrow
-                        (() -> new ResourceNotFoundException("Recurso de matricula não encontrado"));
+                matriculaPlanoRepository.findAllByMatriculaAndDataFimIsNull(matricula);
 
-        var plano = planoRepository.findById(idNovoPlano)
-                .orElseThrow(() -> new PlanoNotFound("Recurso de plano não encontrado!!"));
 
-        if (plano == matriculaPlano.getPlano()) {
+        var cobranca = cobrancaRepository.findByMatriculaPlano(matriculaPlano.getLast()).orElseThrow(() ->
+                new ResourceNotFoundException("Recurso de cobrança nao encontrado para o plano!"));
+
+        if (matricula.getStatus().equals(StatusMatricula.CANCELADA) ) {
+            throw new IllegalCredentialsException("A matricula está cancelada, impossivel alterar plano!!");
+        }
+
+        if (!matricula.getMotivoDesligamento().isEmpty()) {
+            throw new IllegalCredentialsException("A Matricula contém um motivo de desligamento, logo está cancelada, " +
+                    "impossivel alterar plano!");
+        }
+
+        if (matriculaPlano.getLast().getDataFim() != null) {
+            throw new IllegalCredentialsException("Algo está errado, o ultimp plano já é invalida/cancelada");
+        }
+
+        if (matriculaPlano.getLast().getPlano().getId().equals(plano.getId())) {
             throw new IllegalArgumentException("Plano já cadastrado para aluno atual!!");
         }
 
-        var cobranca = cobrancaRepository.findByMatriculaPlano(matriculaPlano).orElseThrow(() ->
-                new ResourceNotFoundException("Recurso de cobrança nao encontrado para o plano!"));
-
-        if (cobranca.getStatusCobranca().equals(StatusCobranca.CANCELADA)  || cobranca.getStatusCobranca().equals(StatusCobranca.PENDENTE) ) {
+        // usando o getLast para pegar a ultima matriculaPlano que provavelmente está ativa
+        if (cobranca.getStatusCobranca().equals(StatusCobranca.CANCELADA)  ||
+                cobranca.getStatusCobranca().equals(StatusCobranca.PENDENTE) ) {
             throw new InvalidPlanoChangeException("A cobrança está cancelada ou pendente, " +
                     "um plano só pode ser trocado com a cobrança em dia!!");
 
         }
 
-        matriculaPlano.setDataFim(LocalDate.now(clock));
+        matriculaPlano.getLast().setDataFim(LocalDate.now(clock));
         // aqui entram varias validações, uma dela é checar no service se uma matricula plano tem data fim diferente de nulo
         // ja que varias matriculas planos vao conter o mesmo id de aluno
         // tambem tenho que validar isso, pra buscar sempre a certa
 
-        var newMatriculaPlano = new MatriculaPlano(matriculaPlano.getMatricula(), plano, LocalDate.now(clock), null);
+        var newMatriculaPlano = new MatriculaPlano(matriculaPlano.getLast().getMatricula(),
+                plano, LocalDate.now(clock), null);
         matriculaPlanoRepository.save(newMatriculaPlano);
+
+        cobranca.setMatriculaPlano(newMatriculaPlano);
 
 
 
