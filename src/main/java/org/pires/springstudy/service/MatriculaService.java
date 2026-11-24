@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -39,15 +40,22 @@ public class MatriculaService {
 
     private final AlunoRepository alunoRepository;
 
+    private final Clock clock;
+
     public MatriculaService(MatriculaRepository matriculaRepository, CobrancaRepository cobrancaRepository,
                             MatriculaPlanoRepository matriculaPlanoRepository, ContratoRepository contratoRepository,
-                            PlanoRepository planoRepository, AlunoRepository alunoRepository) {
+                            PlanoRepository planoRepository, AlunoRepository alunoRepository, Clock clock) {
         this.matriculaRepository = matriculaRepository;
         this.cobrancaRepository = cobrancaRepository;
         this.matriculaPlanoRepository = matriculaPlanoRepository;
         this.contratoRepository = contratoRepository;
         this.planoRepository = planoRepository;
         this.alunoRepository = alunoRepository;
+        this.clock = clock;
+    }
+
+    public LocalDateTime getDataAtual() {
+        return LocalDateTime.now(clock);
     }
 
     public Matricula saveMatricula(MatriculaRequest matriculaRequest, Aluno aluno) {
@@ -154,17 +162,17 @@ public class MatriculaService {
 
         // Atualiza o vínculo individual do aluno com o plano, sem alterar
         // o registro do plano compartilhado no catálogo.
-        matriculaPlano.setDataFim(LocalDate.now(ZoneId.of("America/Sao_Paulo")));
+        matriculaPlano.setDataFim(getDataAtual().toLocalDate());
         matriculaPlanoRepository.save(matriculaPlano);
 
         // Encerra o contrato associado à matrícula.
-        contrato.setDataEncerramento(LocalDateTime.now(ZoneId.of("America/Sao_Paulo")));
+        contrato.setDataEncerramento(getDataAtual());
         contratoRepository.save(contrato);
 
         // Registra o cancelamento na matrícula e preserva seu histórico.
         matricula.setStatus(StatusMatricula.CANCELADA);
         matricula.setMotivoDesligamento(motivoCancelamentoRequest.motivoCancelamento());
-        matricula.setDataDesligamento(LocalDateTime.now(ZoneId.of("America/Sao_Paulo")));
+        matricula.setDataDesligamento(getDataAtual());
         matriculaRepository.save(matricula);
     }
 

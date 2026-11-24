@@ -17,6 +17,7 @@ import org.pires.springstudy.infrastructure.repository.EnderecoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -30,11 +31,17 @@ public class AlunoService {
     private final AlunoRepository alunoRepository;
     private final EnderecoRepository enderecoRepository;
     private final CobrancaRepository cobrancaRepository;
+    private final Clock clock;
 
-    public AlunoService(AlunoRepository alunoRepository, EnderecoRepository enderecoRepository, CobrancaRepository cobrancaRepository) {
+    public AlunoService(AlunoRepository alunoRepository, EnderecoRepository enderecoRepository, CobrancaRepository cobrancaRepository, Clock clock) {
         this.alunoRepository = alunoRepository;
         this.enderecoRepository = enderecoRepository;
         this.cobrancaRepository = cobrancaRepository;
+        this.clock = clock;
+    }
+
+    public LocalDateTime getDataAtual() {
+        return LocalDateTime.now(clock);
     }
 
     public Aluno saveAluno(AlunoRequest alunoRequest) {
@@ -80,7 +87,7 @@ public class AlunoService {
 
     }
 
-    public AlunoResponseSearchWithCobrancas searchAlunoByCPF(@RequestParam String cpf) {
+    public AlunoResponseSearchWithCobrancas searchAlunoByCPFForCobrancas(@RequestParam String cpf) {
         var aluno = alunoRepository.findByCpf(cpf.replaceAll("\\D", ""))
                 .orElseThrow(() -> new ResourceNotFoundException("Cpf Não cadastrado"));
 
@@ -106,7 +113,7 @@ public class AlunoService {
 
 
         return cobrancaRepository.findAlunosByStatusCobrancaPendenteAndDataVencimentoBeforeActualDate(
-                StatusCobranca.PENDENTE, LocalDateTime.now(ZoneId.of("America/Sao_Paulo"))) // aplica o fuso do horario de brasilia
+                StatusCobranca.PENDENTE, getDataAtual()) // aplica o fuso do horario de brasilia
                 .stream()
                 .map(a -> new AlunoResponse(a.getNome(), a.getSobrenome(), a.getSexo()))
                 .toList();

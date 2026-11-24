@@ -19,6 +19,7 @@ import org.pires.springstudy.infrastructure.repository.PagamentoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -26,18 +27,29 @@ import java.util.UUID;
 
 @Service
 public class PagamentoService {
-    final LocalDateTime dataAtual = LocalDateTime.now(ZoneId.of("America/Sao_Paulo"));
 
+    // injeto a depedencia do clock para epgar a config do timeconfig
+    private final Clock clock;
     private final CobrancaRepository cobrancaRepository;
     private final PagamentoRepository pagamentoRepository;
     private final CobrancaMatriculaRepository cobrancaMatriculaRepository;
 
-    public PagamentoService(CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository,
+    public PagamentoService(Clock clock,
+                            CobrancaRepository cobrancaRepository,
+                            PagamentoRepository pagamentoRepository,
                             CobrancaMatriculaRepository cobrancaMatriculaRepository) {
+        this.clock = clock;
         this.cobrancaRepository = cobrancaRepository;
         this.pagamentoRepository = pagamentoRepository;
         this.cobrancaMatriculaRepository = cobrancaMatriculaRepository;
     }
+
+    // chamo um metodo retornando um localdatetime do clock que ta injetado a dependencia do timeconfig
+    public LocalDateTime getDataAtual() {
+        return LocalDateTime.now(clock);
+    }
+
+
 
     // Ambos métodos abaixo são transactional para darem rollback caso der algum erro e não persistir nada
 
@@ -62,7 +74,6 @@ public class PagamentoService {
 
             var c = salvarProximaCobrancaMensal(cobranca);
 
-            var cpp = new ComprovantePagamento(pagamento, c, pagamento.getDataPagamento(), pagamento.getValor());
 
             return new ComprovantePagamentoResponse(
                     new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
@@ -77,7 +88,7 @@ public class PagamentoService {
                     pagamentoRequest.metodoPagamento(),
                     StatusPagamento.RECUSADO,
                     cobranca.getValorAPagar(),
-                    dataAtual));
+                    getDataAtual()));
 
 
             return new ComprovantePagamentoResponse(
@@ -125,7 +136,7 @@ public class PagamentoService {
                 pagamentoRequest.metodoPagamento(),
                 StatusPagamento.APROVADO,
                 cobranca.getValorAPagar(),
-                dataAtual));
+                getDataAtual()));
     }
 
     private Pagamento salvarPagamentoMatriculaAprovado(CobrancaMatricula cobrancaMatricula,
@@ -137,7 +148,7 @@ public class PagamentoService {
                 pagamentoRequest.metodoPagamento(),
                 StatusPagamento.APROVADO,
                 cobrancaMatricula.getValorAPagar(),
-                dataAtual));
+                getDataAtual()));
     }
 
     private LocalDate salvarProximaCobrancaMensal(Cobranca cobranca) {
@@ -145,7 +156,7 @@ public class PagamentoService {
                 CalculadoraVencimentoCobranca.calcularVencimento(
                         cobranca.getMatriculaPlano().getDataInicio(),
                         cobranca.getMatriculaPlano().getPlano().getDuracaoMeses(),
-                        LocalDate.from(dataAtual),
+                        LocalDate.from(getDataAtual()),
                         cobranca.getDataDeVencimento());
 
         cobrancaRepository.save(new Cobranca(

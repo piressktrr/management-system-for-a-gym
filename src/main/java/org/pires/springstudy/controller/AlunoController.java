@@ -50,10 +50,10 @@ public class AlunoController {
         return new ResponseEntity<>(alunoService.searchAlunoByName(nome), HttpStatus.OK);
     }
 
-    @GetMapping("/search/cpf")
-    public ResponseEntity<AlunoResponseSearchWithCobrancas> searchAlunoByCpf(@RequestParam("cpf") @Valid @CPF String cpf) {
+    @GetMapping("/search/cobrancas/cpf")
+    public ResponseEntity<AlunoResponseSearchWithCobrancas> searchAlunoByCPFForCobrancas(@RequestParam("cpf") @Valid @CPF String cpf) {
 
-        return new ResponseEntity<>(alunoService.searchAlunoByCPF(cpf), HttpStatus.OK);
+        return new ResponseEntity<>(alunoService.searchAlunoByCPFForCobrancas(cpf), HttpStatus.OK);
     }
 
 
@@ -82,8 +82,8 @@ public class AlunoController {
     public ResponseEntity<?> alterarPlanoDoAluno(@PathVariable UUID matriculaId, long idNovoPlano) {
         return new ResponseEntity<>(matriculaService.alterarPlanoAluno(matriculaId, idNovoPlano), HttpStatus.OK);
     }
-
-
+    // provavelmente vai ter que mudar a cobrança tambem, certo?
+    // nao sei como lidar c essa checagem
 
 
 
@@ -91,8 +91,5 @@ public class AlunoController {
 //    @PostMapping("/alunos/{idCobranca}/matriculas") -> rematriculas para um aluno ja existente,
 //    chama o mesmo service de matricular do register
 
-//    public ResponseEntity<AlunoResponse> saveMatriculaAndContrato() {
-//
-//    }
 
 }
