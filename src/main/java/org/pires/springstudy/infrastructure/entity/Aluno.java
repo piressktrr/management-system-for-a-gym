@@ -2,11 +2,13 @@ package org.pires.springstudy.infrastructure.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.envers.Audited;
 import org.pires.springstudy.infrastructure.entity.enums.Sexo;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
+@Audited
 @Entity
 @Getter
 @Setter
@@ -33,6 +35,7 @@ public class Aluno {
     @Column(nullable = false)
     private UUID id;
 
+
     @ManyToOne(optional = false, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST) // endereço tem varios alunos
     // o cascade type me permite salvar aluno com endereço e ja levar pro banco ambas as entidades
     @JoinColumn(name = "id_endereco", nullable = false)
@@ -42,21 +45,28 @@ public class Aluno {
     @Column(unique = true, length = 11, nullable = false)
     private String cpf;
 
+
     @Column(nullable = false, length = 100)
     private String nome;
 
+
     @Column(nullable = false, length = 100)
     private String sobrenome;
+
 
     @Column(nullable = false, length = 30)
     @Enumerated(EnumType.STRING) // ja converte automaticamente persistindo a string no banco
     private Sexo sexo;
 
+
+
     @Column(nullable = false, name = "data_nascimento")
     private LocalDate dataNascimento;
 
+
     @Column(nullable = false, unique = true, length = 11) // ddd + numero nesse caso, pais ja vem automatico
     private String telefone;
+
 
     @Column(nullable = false, unique = true, length = 254)
     private String email;
