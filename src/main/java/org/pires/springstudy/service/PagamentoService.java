@@ -1,6 +1,7 @@
 package org.pires.springstudy.service;
 
 import org.pires.springstudy.dtos.ComprovantePagamentoResponse;
+import org.pires.springstudy.dtos.PagamentoResponseSearch;
 import org.pires.springstudy.dtos.request.PagamentoRequest;
 import org.pires.springstudy.dtos.response.PagamentoResponse;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
@@ -25,6 +26,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -40,7 +42,8 @@ public class PagamentoService {
     public PagamentoService(Clock clock,
                             CobrancaRepository cobrancaRepository,
                             PagamentoRepository pagamentoRepository,
-                            CobrancaMatriculaRepository cobrancaMatriculaRepository, ComprovantePagamentoRepository comprovantePagamentoRepository) {
+                            CobrancaMatriculaRepository cobrancaMatriculaRepository,
+                            ComprovantePagamentoRepository comprovantePagamentoRepository) {
         this.clock = clock;
         this.cobrancaRepository = cobrancaRepository;
         this.pagamentoRepository = pagamentoRepository;
@@ -48,10 +51,6 @@ public class PagamentoService {
         this.comprovantePagamentoRepository = comprovantePagamentoRepository;
     }
 
-    // chamo um metodo retornando um localdatetime do clock que ta injetado a dependencia do timeconfig
-    public LocalDateTime getDataAtual() {
-        return LocalDateTime.now(clock);
-    }
 
 
 
@@ -171,6 +170,19 @@ public class PagamentoService {
     // Métodos privados abaixos são para pagamento aprovado e proxima cobrança
 
 
+    public List<PagamentoResponseSearch> buscarHistoricoPagamentos(UUID idAluno){
+
+        return pagamentoRepository.findPagamentoByAluno(idAluno)
+                .stream()
+                .map(p -> new PagamentoResponseSearch(p.getMetodoPagamento(),
+                        p.getStatus(),
+                        p.getValor(),
+                        p.getDataPagamento()))
+                .toList();
+
+    }
+
+
     private Pagamento salvarPagamentoPlanoAprovado(Cobranca cobranca, PagamentoRequest pagamentoRequest) {
         cobranca.setStatusCobranca(StatusCobranca.PAGA);
 
@@ -211,5 +223,11 @@ public class PagamentoService {
 
         return proxCobranca;
     }
+
+    // chamo um metodo retornando um localdatetime do clock que ta injetado a dependencia do timeconfig
+    private LocalDateTime getDataAtual() {
+        return LocalDateTime.now(clock);
+    }
+
 
 }

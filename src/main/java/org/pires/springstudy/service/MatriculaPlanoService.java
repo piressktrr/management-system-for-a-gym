@@ -1,5 +1,6 @@
 package org.pires.springstudy.service;
 
+import org.pires.springstudy.dtos.PlanoResponseSearch;
 import org.pires.springstudy.dtos.request.alunoRegister.MatriculaPlanoRequest;
 import org.pires.springstudy.dtos.response.alunoRegister.MatriculaResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class MatriculaPlanoService {
@@ -36,6 +38,10 @@ public class MatriculaPlanoService {
         return matriculaPlanoRepository.findAlunosByPlanoId(planoId).stream()
                 .map(a -> new AlunoResponseSearch(a.getId(), a.getNome(), a.getSobrenome(), a.getSexo()))
                 .toList();
+
+    }
+
+    public List<PlanoResponseSearch> searchPlanosByAluno(UUID idAluno) {
 
     }
 }

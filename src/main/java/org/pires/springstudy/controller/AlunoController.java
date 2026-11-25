@@ -2,16 +2,16 @@ package org.pires.springstudy.controller;
 
 import jakarta.validation.Valid;
 import org.hibernate.validator.constraints.br.CPF;
+import org.pires.springstudy.dtos.PagamentoResponseSearch;
 import org.pires.springstudy.dtos.request.alunoRegister.RegisterRequest;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearchWithCobrancas;
 import org.pires.springstudy.dtos.response.alunoSearch.MatriculaResponseSearch;
 import org.pires.springstudy.dtos.response.alunoRegister.AlunoResponse;
 import org.pires.springstudy.dtos.response.alunoRegister.RegisterResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
+import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
-import org.pires.springstudy.service.AlunoService;
-import org.pires.springstudy.service.MatriculaService;
-import org.pires.springstudy.service.RegisterService;
+import org.pires.springstudy.service.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,10 +29,20 @@ public class AlunoController {
 
     private final MatriculaService matriculaService;
 
-    public AlunoController(RegisterService registerService, AlunoService alunoService, MatriculaService matriculaService) {
+    private final PagamentoService pagamentoService;
+
+    private final MatriculaPlanoService matriculaPlanoService;
+
+    public AlunoController(RegisterService registerService,
+                           AlunoService alunoService,
+                           MatriculaService matriculaService,
+                           PagamentoService pagamentoService,
+                           MatriculaPlanoService matriculaPlano) {
         this.registerService = registerService;
         this.alunoService = alunoService;
         this.matriculaService = matriculaService;
+        this.pagamentoService = pagamentoService;
+        this.matriculaPlanoService = matriculaPlano;
     }
 
     @PostMapping("/register")
@@ -58,7 +68,7 @@ public class AlunoController {
     }
 
 
-    @GetMapping("/search/status")
+    @GetMapping("/cobrancas/status")
     // busca alunos por status da cobranca e por cobranca vencida = true ou false (se for true ignora os status da cobranca)
     public ResponseEntity<List<AlunoResponse>> searchAlunosByStatusCobranca(
             // name define o nome do parametro a ser bindado
@@ -73,13 +83,27 @@ public class AlunoController {
 
     }
 
+
+
     @GetMapping("/{alunoId}/matriculas")
     public ResponseEntity<List<MatriculaResponseSearch>> searchAllMatriculasByAluno(@PathVariable UUID alunoId) {
 
         return new ResponseEntity<>(matriculaService.searchAllMatriculasByAluno(alunoId), HttpStatus.OK);
     }
 
+    @GetMapping("/{alunoId}/pagamentos") // testar esse endpoint amanha
+    public ResponseEntity<?> consultarPagamentos(@PathVariable UUID alunoId) {
 
+        return new ResponseEntity<>(pagamentoService.buscarHistoricoPagamentos(alunoId), HttpStatus.OK);
+
+    }
+
+    @GetMapping("/{alunoId}/planos") // testar esse endpoint amanha
+    public ResponseEntity<List<PagamentoResponseSearch>> consultarPlanos(@PathVariable UUID alunoId) {
+
+        return new ResponseEntity<>(matriculaPlanoService.buscarHistoricoPagamentos(alunoId), HttpStatus.OK);
+
+    }
 
 
 
