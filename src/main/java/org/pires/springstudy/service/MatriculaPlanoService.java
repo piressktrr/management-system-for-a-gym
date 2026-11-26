@@ -41,7 +41,7 @@ public class MatriculaPlanoService {
 
     }
 
-    public List<PlanoResponseSearch> searchPlanosByAluno(UUID idAluno) {
-
-    }
+//    public List<PlanoResponseSearch> searchPlanosByAluno(UUID idAluno) {
+//
+//    }
 }

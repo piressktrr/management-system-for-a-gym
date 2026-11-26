@@ -98,12 +98,12 @@ public class AlunoController {
 
     }
 
-    @GetMapping("/{alunoId}/planos") // testar esse endpoint amanha
-    public ResponseEntity<List<PagamentoResponseSearch>> consultarPlanos(@PathVariable UUID alunoId) {
-
-        return new ResponseEntity<>(matriculaPlanoService.buscarHistoricoPagamentos(alunoId), HttpStatus.OK);
-
-    }
+//    @GetMapping("/{alunoId}/planos") // testar esse endpoint amanha
+//    public ResponseEntity<List<PagamentoResponseSearch>> consultarPlanos(@PathVariable UUID alunoId) {
+//
+//        return new ResponseEntity<>(matriculaPlanoService.buscarHistoricoPagamentos(alunoId), HttpStatus.OK);
+//
+//    }
 
 
 

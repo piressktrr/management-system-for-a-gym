@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/v1/auth")
 
 // Sessao, segurança, identidade -> autenticaçao de credenciais, jwt, esqueceu a senha etc.
 public class AuthController {

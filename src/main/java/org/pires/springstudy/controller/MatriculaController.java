@@ -30,6 +30,7 @@ public class MatriculaController {
         matriculaService.cancelarMatricula(matriculaId, motivoCancelamento);
 
 
+
         // porque o cancelamento foi concluido e não há nada a devolver
         return ResponseEntity.noContent().build();
 
