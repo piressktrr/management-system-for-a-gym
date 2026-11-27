@@ -14,6 +14,7 @@ import org.pires.springstudy.infrastructure.entity.enums.StatusPagamento;
 import org.pires.springstudy.infrastructure.entity.enums.TipoCobranca;
 import org.pires.springstudy.infrastructure.exceptions.CobrancaHasBeenPaid;
 import org.pires.springstudy.infrastructure.exceptions.IllegalCredentialsException;
+import org.pires.springstudy.infrastructure.exceptions.InvalidPaymentRequestException;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
 import org.pires.springstudy.infrastructure.repository.CobrancaMatriculaRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
@@ -56,7 +57,7 @@ public class PagamentoService {
 
     // Ambos métodos abaixo são transactional para darem rollback caso der algum erro e não persistir nada
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = InvalidPaymentRequestException.class)
     public ComprovantePagamentoResponse payCobranca(UUID idCobranca, PagamentoRequest pagamentoRequest) {
 
         // checa a cobranca inteira, se ela ja esta paga ou cancelada, ou se nao existe
@@ -95,7 +96,7 @@ public class PagamentoService {
 
         } else {
             // se nao for dinheiro/aprovada, salva o pagamento como recusado
-            var pagamento = pagamentoRepository.save(new Pagamento(
+            pagamentoRepository.save(new Pagamento(
                     cobranca,
                     pagamentoRequest.metodoPagamento(),
                     StatusPagamento.RECUSADO,
@@ -109,14 +110,16 @@ public class PagamentoService {
 //            return new ComprovantePagamentoResponse(
 //                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()));
 
-            throw new IllegalCredentialsException("Pagamento de cobrança de plano recusado!!");
+            throw new InvalidPaymentRequestException("Pagamento de cobrança de plano recusado!!");
+            // criar uma exceçao exclusiva e fazer com que o rollback nao volte nela
+
         }
 
 
     }
 
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = InvalidPaymentRequestException.class)
     public ComprovantePagamentoResponse payCobrancaMatricula(UUID idCobranca, PagamentoRequest pagamentoRequest) {
 
         // transactional.rollback()
@@ -158,7 +161,7 @@ public class PagamentoService {
                     getDataAtual()));
 
 
-            throw new IllegalStateException("Pagamento de taxa de matricula recusado!!");
+            throw new InvalidPaymentRequestException("Pagamento de taxa de matricula recusado!!");
         }
 
 

@@ -46,7 +46,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             final String token = authorizationHeader.substring("Bearer ".length());
 
 
-            try { // esse try é pra catar a exceçao de token expirado e tratar ali em baixo e no securityconfig
+            try { // esse try é pra catar a exceçao de token expirado ou invalido e tratar ali em baixo e no securityconfig
                 // pega o payload do token JWT (que ta codificado em Base64 depois do primeiro ponto -> header.payload.signature)
                 // ele ja valida esse token que nem o validaToken, ate pq um token invalido nao tem como ler,
                 // q eh oq eu pensava q acontecia
@@ -74,20 +74,17 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
                     }
                 }
-            } catch (JwtException _) {
-                // só captura a exceçao e coloca o token como vazio, o que vai dar um erro 401 pq vai bater no
-                // security filter chain e tokens vazios dao esse erro por padrao la
+            } catch (JwtException e) {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                        "Token não autorizado, seja por expiração ou por caractere alterado!!");
+                return;
+
             }
 
         }
-
-        // continua a cadeia dos proximos filtros, permitindo que a requisição prossiga
         filterChain.doFilter(request, response);
+        // continua a cadeia dos proximos filtros, permitindo que a requisição prossiga
+
     }
 
-//    private static final class InvalidTokenException extends AuthenticationException {
-//        public InvalidTokenException(String msg) {
-//            super(msg);
-//        }
-//    }
 }
