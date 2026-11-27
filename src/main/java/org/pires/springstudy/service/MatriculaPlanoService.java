@@ -45,7 +45,7 @@ public class MatriculaPlanoService {
 
     public List<MatriculaPlanoResponseSearch> searchPlanosByAluno(UUID idAluno) {
         return
-                matriculaPlanoRepository.findMatriculaPlanoByAluno(idAluno)
+                matriculaPlanoRepository.findAllMatriculaPlanoByAlunoId(idAluno)
                         .stream()
                         .map(mp -> new MatriculaPlanoResponseSearch(mp.getPlano(),
                                 mp.getDataInicio(),

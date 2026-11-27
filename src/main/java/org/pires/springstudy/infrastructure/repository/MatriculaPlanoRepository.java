@@ -23,12 +23,11 @@ public interface MatriculaPlanoRepository extends JpaRepository<MatriculaPlano, 
     // DataFim nula identifica o vínculo de plano que ainda está ATUAL .
     List<MatriculaPlano> findAllByMatriculaAndDataFimIsNull(Matricula matricula);
 
-    @NativeQuery("""
-    SELECT mp FROM matricula_plano mp
-        JOIN public.matricula m ON m.id = mp.id_matricula
-        JOIN public.aluno a ON a.id = m.id_aluno
-    WHERE a.id = :id
+    @Query("""
+    SELECT mp FROM MatriculaPlano mp
+    JOIN mp.matricula m JOIN m.aluno  a WHERE a.id = :id
+
 """)
-    List<MatriculaPlano> findMatriculaPlanoByAluno(@Param("id") UUID id);
+    List<MatriculaPlano> findAllMatriculaPlanoByAlunoId(@Param("id") UUID id);
 
 }
