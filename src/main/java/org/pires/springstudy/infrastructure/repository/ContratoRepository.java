@@ -1,10 +1,15 @@
 package org.pires.springstudy.infrastructure.repository;
 
+import org.pires.springstudy.infrastructure.entity.Aluno;
 import org.pires.springstudy.infrastructure.entity.Contrato;
 import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,4 +17,9 @@ import java.util.UUID;
 public interface ContratoRepository extends JpaRepository<Contrato, UUID> {
     // Recupera o contrato que será encerrado junto com a matrícula.
     Optional<Contrato> findByMatricula(Matricula matricula);
+
+    @Query("""
+    SELECT a FROM Contrato c JOIN c.matricula m JOIN m.aluno a WHERE c.dataEncerramento IS NOT null
+""")
+    List<Aluno> findAlunosByContratoDataEncerramento(@Param("dataEncerramento") LocalDateTime dataEncerramento);
 }

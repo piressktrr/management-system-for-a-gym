@@ -2,16 +2,15 @@ package org.pires.springstudy.controller;
 
 import jakarta.validation.Valid;
 import org.hibernate.validator.constraints.br.CPF;
+import org.pires.springstudy.dtos.ContratoRequestSearch;
 import org.pires.springstudy.dtos.MatriculaPlanoResponseSearch;
 import org.pires.springstudy.dtos.PagamentoResponseSearch;
-import org.pires.springstudy.dtos.PlanoResponseSearch;
 import org.pires.springstudy.dtos.request.alunoRegister.RegisterRequest;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearchWithCobrancas;
 import org.pires.springstudy.dtos.response.alunoSearch.MatriculaResponseSearch;
 import org.pires.springstudy.dtos.response.alunoRegister.AlunoResponse;
 import org.pires.springstudy.dtos.response.alunoRegister.RegisterResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
-import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.service.*;
 import org.springframework.http.HttpStatus;
@@ -85,6 +84,12 @@ public class AlunoController {
 
     }
 
+
+    @GetMapping("/search/contratos")
+    public ResponseEntity<?> searchAlunosByContrato(@RequestBody ContratoRequestSearch contratoRequestSearch) {
+
+        return new ResponseEntity<>(alunoService.searchAlunosByContratosStatus(contratoRequestSearch), HttpStatus.OK);
+    }
 
 
     @GetMapping("/{alunoId}/matriculas")

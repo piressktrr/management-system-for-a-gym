@@ -1,27 +1,27 @@
 package org.pires.springstudy.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.pires.springstudy.dtos.ContratoRequestSearch;
 import org.pires.springstudy.dtos.request.alunoRegister.AlunoRequest;
 import org.pires.springstudy.dtos.response.alunoRegister.AlunoResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearchWithCobrancas;
 import org.pires.springstudy.infrastructure.entity.Aluno;
-import org.pires.springstudy.infrastructure.entity.Cobranca;
+import org.pires.springstudy.infrastructure.entity.Contrato;
 import org.pires.springstudy.infrastructure.entity.Endereco;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
+import org.pires.springstudy.infrastructure.entity.enums.StatusContrato;
 import org.pires.springstudy.infrastructure.exceptions.ConflictByCreateAluno;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
 import org.pires.springstudy.infrastructure.repository.AlunoRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
+import org.pires.springstudy.infrastructure.repository.ContratoRepository;
 import org.pires.springstudy.infrastructure.repository.EnderecoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.Clock;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -31,12 +31,18 @@ public class AlunoService {
     private final AlunoRepository alunoRepository;
     private final EnderecoRepository enderecoRepository;
     private final CobrancaRepository cobrancaRepository;
+    private final ContratoRepository contratoRepository;
     private final Clock clock;
 
-    public AlunoService(AlunoRepository alunoRepository, EnderecoRepository enderecoRepository, CobrancaRepository cobrancaRepository, Clock clock) {
+    public AlunoService(AlunoRepository alunoRepository,
+                        EnderecoRepository enderecoRepository,
+                        CobrancaRepository cobrancaRepository,
+                        ContratoRepository contratoRepository,
+                        Clock clock) {
         this.alunoRepository = alunoRepository;
         this.enderecoRepository = enderecoRepository;
         this.cobrancaRepository = cobrancaRepository;
+        this.contratoRepository = contratoRepository;
         this.clock = clock;
     }
 
@@ -117,6 +123,16 @@ public class AlunoService {
                 .stream()
                 .map(a -> new AlunoResponse(a.getNome(), a.getSobrenome(), a.getSexo()))
                 .toList();
+    }
+
+    public List<Aluno> searchAlunosByContratosStatus(ContratoRequestSearch contratoRequestSearch) {
+        if (contratoRequestSearch.statusContrato().equals(StatusContrato.CANCELADO)) {
+
+            return contratoRepository.findAlunosByContratoDataEncerramento(getDataAtual());
+
+        }
+
+        return List.of();
     }
 
     private Endereco searchByNumComplCep(AlunoRequest alunoRequest, String cepSemCaracteres, String complementoNormalizado) {
