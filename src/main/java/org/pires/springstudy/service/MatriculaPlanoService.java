@@ -1,7 +1,9 @@
 package org.pires.springstudy.service;
 
+import org.pires.springstudy.dtos.MatriculaPlanoResponseSearch;
 import org.pires.springstudy.dtos.PlanoResponseSearch;
 import org.pires.springstudy.dtos.request.alunoRegister.MatriculaPlanoRequest;
+import org.pires.springstudy.dtos.response.alunoRegister.MatriculaPlanoResponse;
 import org.pires.springstudy.dtos.response.alunoRegister.MatriculaResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
 import org.pires.springstudy.infrastructure.entity.Matricula;
@@ -41,7 +43,13 @@ public class MatriculaPlanoService {
 
     }
 
-//    public List<PlanoResponseSearch> searchPlanosByAluno(UUID idAluno) {
-//
-//    }
+    public List<MatriculaPlanoResponseSearch> searchPlanosByAluno(UUID idAluno) {
+        return
+                matriculaPlanoRepository.findMatriculaPlanoByAluno(idAluno)
+                        .stream()
+                        .map(mp -> new MatriculaPlanoResponseSearch(mp.getPlano(),
+                                mp.getDataInicio(),
+                                mp.getDataFim()))
+                        .toList();
+    }
 }

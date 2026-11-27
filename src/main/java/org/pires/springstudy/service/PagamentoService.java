@@ -172,7 +172,8 @@ public class PagamentoService {
 
     public List<PagamentoResponseSearch> buscarHistoricoPagamentos(UUID idAluno){
 
-        return pagamentoRepository.findPagamentoByAluno(idAluno)
+
+        return pagamentoRepository.findPagamentoByCobranca_MatriculaPlano_Matricula_Aluno(idAluno)
                 .stream()
                 .map(p -> new PagamentoResponseSearch(p.getMetodoPagamento(),
                         p.getStatus(),

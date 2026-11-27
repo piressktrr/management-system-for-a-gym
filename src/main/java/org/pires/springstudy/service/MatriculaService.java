@@ -106,7 +106,7 @@ public class MatriculaService {
 
     // Este metodo coordena várias alterações relacionadas.
     // A transação garante que todas sejam persistidas juntas ou nenhuma delas.
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void cancelarMatricula(UUID matriculaId, MotivoCancelamentoRequest motivoCancelamentoRequest) {
         // O service busca  matrícula e usa suas relações para chegar ao aluno (`matricula.getAluno()`),
         // Ao contrato e ao vínculo atual em `MatriculaPlano`.

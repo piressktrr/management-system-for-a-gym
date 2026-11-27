@@ -2,7 +2,9 @@ package org.pires.springstudy.controller;
 
 import jakarta.validation.Valid;
 import org.hibernate.validator.constraints.br.CPF;
+import org.pires.springstudy.dtos.MatriculaPlanoResponseSearch;
 import org.pires.springstudy.dtos.PagamentoResponseSearch;
+import org.pires.springstudy.dtos.PlanoResponseSearch;
 import org.pires.springstudy.dtos.request.alunoRegister.RegisterRequest;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearchWithCobrancas;
 import org.pires.springstudy.dtos.response.alunoSearch.MatriculaResponseSearch;
@@ -92,18 +94,19 @@ public class AlunoController {
     }
 
     @GetMapping("/{alunoId}/pagamentos") // testar esse endpoint amanha
-    public ResponseEntity<?> consultarPagamentos(@PathVariable UUID alunoId) {
+    public ResponseEntity<List<PagamentoResponseSearch>> consultarPagamentos(@PathVariable UUID alunoId) {
 
         return new ResponseEntity<>(pagamentoService.buscarHistoricoPagamentos(alunoId), HttpStatus.OK);
 
     }
 
-//    @GetMapping("/{alunoId}/planos") // testar esse endpoint amanha
-//    public ResponseEntity<List<PagamentoResponseSearch>> consultarPlanos(@PathVariable UUID alunoId) {
-//
-//        return new ResponseEntity<>(matriculaPlanoService.buscarHistoricoPagamentos(alunoId), HttpStatus.OK);
-//
-//    }
+    @GetMapping("/{alunoId}/planos") // testar esse endpoint amanha
+    public ResponseEntity<List<MatriculaPlanoResponseSearch>> consultarPlanos(@PathVariable UUID alunoId) {
+
+
+        return new ResponseEntity<>(matriculaPlanoService.searchPlanosByAluno(alunoId), HttpStatus.OK);
+
+    }
 
 
 

@@ -1,5 +1,6 @@
 package org.pires.springstudy.infrastructure.repository;
 
+import org.pires.springstudy.infrastructure.entity.Aluno;
 import org.pires.springstudy.infrastructure.entity.Pagamento;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.NativeQuery;
@@ -12,13 +13,14 @@ import java.util.UUID;
 public interface PagamentoRepository extends JpaRepository<Pagamento, UUID> {
 
     @NativeQuery("""
-    SELECT * FROM pagamento
-        JOIN public.cobranca c ON pagamento.id_cobranca = c.id
-        JOIN public.matricula_plano mp ON mp.id = c.id_matricula_plano
-        JOIN public.matricula m ON m.id = mp.id_matricula
-        JOIN public.aluno a ON a.id = m.id_aluno
-        WHERE a.id = :id
-    """)
-    List<Pagamento> findPagamentoByAluno(@Param("idAluno") UUID id);
+    SELECT pagamentos FROM pagamento pagamentos
+        JOIN cobranca cobrancas ON  pagamentos.id_cobranca = cobrancas.id
+        JOIN matricula_plano matriculas_planos ON cobrancas.id_matricula_plano = matriculas_planos.id
+        JOIN matricula matriculas ON matriculas_planos.id_matricula = matriculas.id
+        JOIN aluno alunos ON matriculas.id_aluno = alunos.id
+    WHERE alunos.id = :id
+""")
+    List<Pagamento> findAllByAluno(@Param("id") UUID id);
+
 
 }
