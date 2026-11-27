@@ -53,8 +53,8 @@ public class JwtUtil  {
         return Jwts.parser()
                 .verifyWith(secretKey) // define a chave secreta para validar a assinatura do Token
                 .build()
-                .parseSignedClaims(token) // analisa o JWT e obtem as claims
-                .getPayload(); // retorna o payload das claims
+                .parseSignedClaims(token)// analisa o JWT e obtem as claims
+                .getPayload();// retorna o payload das claims
 
     }
 
