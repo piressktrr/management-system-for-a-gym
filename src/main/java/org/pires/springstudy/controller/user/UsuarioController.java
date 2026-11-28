@@ -1,9 +1,10 @@
 package org.pires.springstudy.controller.user;
 
+
+import org.pires.springstudy.dtos.usuario.UsuarioRequest;
+import org.pires.springstudy.dtos.usuario.UsuarioResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
-import org.pires.springstudy.dtos.request.user.UsuarioRequest;
-import org.pires.springstudy.dtos.response.user.UsuarioResponse;
 import org.pires.springstudy.service.UsuarioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

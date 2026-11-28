@@ -1,6 +1,5 @@
 package org.pires.springstudy.service;
 
-import org.pires.springstudy.dtos.request.alunoRegister.MatriculaRequest;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.CobrancaMatricula;
 import org.pires.springstudy.infrastructure.entity.Matricula;

@@ -28,10 +28,13 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
         JOIN mp.matricula m
         JOIN m.aluno a
         WHERE c.statusCobranca = :status
-        """) // faz um query passando parametro de status para retornar uma lista de alunos com o status da cobrança
+        """)
+        // faz um query passando parametro de status para retornar uma lista de alunos com o status da cobrança
     // fazendo varios joins e usando distinct para nao retornar alunos repetidos caso ele tenha mais de uma cobrança
     // com aql status
     List<Aluno> findAlunosByStatusCobranca(@Param("status") StatusCobranca statusCobranca);
+
+
 
     @Query("""
         SELECT DISTINCT a
@@ -41,7 +44,8 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
         JOIN m.aluno a
         WHERE c.statusCobranca = :status AND c.dataDeVencimento < :dataAtual
         """)
-        // faz um query passando parametro de status para retornar uma lista de alunos com o status da cobrança pendente e data anterior a atual
+        // faz um query passando parametro de status para retornar uma lista de alunos com o status da cobrança pendente
+        // e data anterior a atual
         // fazendo varios joins e usando distinct para nao retornar alunos repetidos caso ele tenha mais de uma cobrança
         // com aquele status
     List<Aluno> findAlunosComCobrancaVencida(
@@ -49,11 +53,11 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
             @Param("dataAtual") LocalDateTime localDate);
 
 
+
     // Busca somente pendências da matrícula solicitada, não cobranças de outros alunos.
     // O nome percorre os campos Java:
     // `Cobranca.idMatriculaPlano → MatriculaPlano.matricula → Matricula.idCobranca`,
     // e restringe a consulta às cobranças com o status informado.
-    
     List<Cobranca> findAllByMatriculaPlano_Matricula_IdAndStatusCobranca(
             UUID matriculaId,
             StatusCobranca statusCobranca);

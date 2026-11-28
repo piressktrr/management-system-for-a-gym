@@ -45,4 +45,6 @@ public class Contrato {
     @Column
     private LocalDateTime dataEncerramento; // fazer ser calculado a partir da matricula
 
+    @Column(nullable = false)
+    private boolean jaFoiBloqueado;
 }

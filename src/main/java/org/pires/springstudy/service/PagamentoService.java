@@ -1,9 +1,15 @@
 package org.pires.springstudy.service;
 
-import org.pires.springstudy.dtos.ComprovantePagamentoResponse;
-import org.pires.springstudy.dtos.PagamentoResponseSearch;
-import org.pires.springstudy.dtos.request.PagamentoRequest;
-import org.pires.springstudy.dtos.response.PagamentoResponse;
+
+import org.pires.springstudy.infrastructure.exceptions.CobrancaAlreadyPaidException;
+import org.pires.springstudy.infrastructure.exceptions.CobrancaCanceladaException;
+import org.pires.springstudy.infrastructure.exceptions.InvalidPaymentException;
+import org.pires.springstudy.infrastructure.exceptions.PaymentRefusedException;
+import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
+import org.pires.springstudy.dtos.pagamento.ComprovantePagamentoResponse;
+import org.pires.springstudy.dtos.pagamento.PagamentoHistoricoResponse;
+import org.pires.springstudy.dtos.pagamento.PagamentoRequest;
+import org.pires.springstudy.dtos.pagamento.PagamentoResponse;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.CobrancaMatricula;
 import org.pires.springstudy.infrastructure.entity.ComprovantePagamento;
@@ -12,10 +18,6 @@ import org.pires.springstudy.infrastructure.entity.enums.MetodoPagamento;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusPagamento;
 import org.pires.springstudy.infrastructure.entity.enums.TipoCobranca;
-import org.pires.springstudy.infrastructure.exceptions.CobrancaHasBeenPaid;
-import org.pires.springstudy.infrastructure.exceptions.IllegalCredentialsException;
-import org.pires.springstudy.infrastructure.exceptions.InvalidPaymentRequestException;
-import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
 import org.pires.springstudy.infrastructure.repository.CobrancaMatriculaRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.ComprovantePagamentoRepository;
@@ -57,7 +59,7 @@ public class PagamentoService {
 
     // Ambos métodos abaixo são transactional para darem rollback caso der algum erro e não persistir nada
 
-    @Transactional(rollbackFor = Exception.class, noRollbackFor = InvalidPaymentRequestException.class)
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = PaymentRefusedException.class)
     public ComprovantePagamentoResponse payCobranca(UUID idCobranca, PagamentoRequest pagamentoRequest) {
 
         // checa a cobranca inteira, se ela ja esta paga ou cancelada, ou se nao existe
@@ -66,13 +68,15 @@ public class PagamentoService {
 
 
         if (cobranca.getStatusCobranca() == StatusCobranca.PAGA) {
-            throw new CobrancaHasBeenPaid("The cobranca has been paid!!");
+            throw new CobrancaAlreadyPaidException("The cobranca has been paid!!");
         } else if (cobranca.getStatusCobranca() == StatusCobranca.CANCELADA) {
-            throw new IllegalStateException("The cobranca has been cancelada!!");
+            // [refactor] antes: IllegalStateException
+            throw new CobrancaCanceladaException("The cobranca has been cancelada!!");
         }
 
         if (cobranca.getMatriculaPlano().getDataFim() != null) {
-            throw new IllegalCredentialsException("A data fim da assinatura do plano é diferente de nula, " +
+            // [refactor] antes: IllegalCredentialsException
+            throw new InvalidPaymentException("A data fim da assinatura do plano é diferente de nula, " +
                     "   logo ele está invalido!");
         }
 
@@ -110,7 +114,7 @@ public class PagamentoService {
 //            return new ComprovantePagamentoResponse(
 //                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()));
 
-            throw new InvalidPaymentRequestException("Pagamento de cobrança de plano recusado!!");
+            throw new PaymentRefusedException("Pagamento de cobrança de plano recusado!!");
             // criar uma exceçao exclusiva e fazer com que o rollback nao volte nela
 
         }
@@ -119,7 +123,7 @@ public class PagamentoService {
     }
 
 
-    @Transactional(rollbackFor = Exception.class, noRollbackFor = InvalidPaymentRequestException.class)
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = PaymentRefusedException.class)
     public ComprovantePagamentoResponse payCobrancaMatricula(UUID idCobranca, PagamentoRequest pagamentoRequest) {
 
         // transactional.rollback()
@@ -127,9 +131,10 @@ public class PagamentoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Cobranca não encontrada na base de dados"));
 
         if (cobrancaMatricula.getStatusCobranca() == StatusCobranca.PAGA) {
-            throw new CobrancaHasBeenPaid("The cobrancaMatricula has been paid!!");
+            throw new CobrancaAlreadyPaidException("The cobrancaMatricula has been paid!!");
         } else if (cobrancaMatricula.getStatusCobranca() == StatusCobranca.CANCELADA) {
-            throw new IllegalStateException("The cobrancaMatricula has been cancelada!!");
+            // [refactor] antes: IllegalStateException
+            throw new CobrancaCanceladaException("The cobrancaMatricula has been cancelada!!");
         }
 
 
@@ -161,7 +166,7 @@ public class PagamentoService {
                     getDataAtual()));
 
 
-            throw new InvalidPaymentRequestException("Pagamento de taxa de matricula recusado!!");
+            throw new PaymentRefusedException("Pagamento de taxa de matricula recusado!!");
         }
 
 
@@ -173,12 +178,12 @@ public class PagamentoService {
     // Métodos privados abaixos são para pagamento aprovado e proxima cobrança
 
 
-    public List<PagamentoResponseSearch> buscarHistoricoPagamentos(UUID idAluno){
+    public List<PagamentoHistoricoResponse> buscarHistoricoPagamentos(UUID idAluno){
 
 
         return pagamentoRepository.findAllPagamentoByAlunoId(idAluno)
                 .stream()
-                .map(p -> new PagamentoResponseSearch(p.getMetodoPagamento(),
+                .map(p -> new PagamentoHistoricoResponse(p.getMetodoPagamento(),
                         p.getStatus(),
                         p.getValor(),
                         p.getDataPagamento()))

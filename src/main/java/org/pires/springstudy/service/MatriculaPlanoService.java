@@ -1,11 +1,9 @@
 package org.pires.springstudy.service;
 
-import org.pires.springstudy.dtos.MatriculaPlanoResponseSearch;
-import org.pires.springstudy.dtos.PlanoResponseSearch;
-import org.pires.springstudy.dtos.request.alunoRegister.MatriculaPlanoRequest;
-import org.pires.springstudy.dtos.response.alunoRegister.MatriculaPlanoResponse;
-import org.pires.springstudy.dtos.response.alunoRegister.MatriculaResponse;
-import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
+
+import org.pires.springstudy.dtos.aluno.AlunoResponse;
+import org.pires.springstudy.dtos.plano.MatriculaPlanoRequest;
+import org.pires.springstudy.dtos.plano.PlanoHistoricoResponse;
 import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.Plano;
@@ -35,19 +33,19 @@ public class MatriculaPlanoService {
     }
 
 
-    public List<AlunoResponseSearch> findAlunosByPlanoId(Long planoId) {
+    public List<AlunoResponse> findAlunosByPlanoId(Long planoId) {
 
         return matriculaPlanoRepository.findAlunosByPlanoId(planoId).stream()
-                .map(a -> new AlunoResponseSearch(a.getId(), a.getNome(), a.getSobrenome(), a.getSexo()))
+                .map(a -> new AlunoResponse(a.getId(), a.getNome(), a.getSobrenome(), a.getSexo()))
                 .toList();
 
     }
 
-    public List<MatriculaPlanoResponseSearch> searchPlanosByAluno(UUID idAluno) {
+    public List<PlanoHistoricoResponse> searchPlanosByAluno(UUID idAluno) {
         return
                 matriculaPlanoRepository.findAllMatriculaPlanoByAlunoId(idAluno)
                         .stream()
-                        .map(mp -> new MatriculaPlanoResponseSearch(mp.getPlano(),
+                        .map(mp -> new PlanoHistoricoResponse(mp.getPlano(),
                                 mp.getDataInicio(),
                                 mp.getDataFim()))
                         .toList();

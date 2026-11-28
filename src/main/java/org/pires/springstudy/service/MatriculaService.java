@@ -1,19 +1,26 @@
 package org.pires.springstudy.service;
 
 
-import org.pires.springstudy.dtos.request.MotivoCancelamentoRequest;
-import org.pires.springstudy.dtos.request.alunoSearch.MatriculaAlunoDadosRequest;
-import org.pires.springstudy.dtos.request.alunoRegister.MatriculaRequest;
-import org.pires.springstudy.dtos.response.alunoRegister.MatriculaResponse;
-import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
-import org.pires.springstudy.dtos.response.alunoSearch.MatriculaResponseSearch;
+
+import org.pires.springstudy.infrastructure.exceptions.AlunoNotFoundException;
+import org.pires.springstudy.infrastructure.exceptions.DuplicateAlunoException;
+import org.pires.springstudy.infrastructure.exceptions.InvalidMatriculaCancellationException;
+import org.pires.springstudy.infrastructure.exceptions.InvalidMatriculaUpdateException;
+import org.pires.springstudy.infrastructure.exceptions.InvalidPlanoChangeException;
+import org.pires.springstudy.infrastructure.exceptions.PlanoNotFoundException;
+import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
+import org.pires.springstudy.dtos.aluno.AlunoResponse;
+import org.pires.springstudy.dtos.matricula.AtualizarMatriculaRequest;
+import org.pires.springstudy.dtos.matricula.CancelamentoMatriculaRequest;
+import org.pires.springstudy.dtos.matricula.MatriculaAlunoResponse;
+import org.pires.springstudy.dtos.matricula.MatriculaRequest;
+import org.pires.springstudy.dtos.matricula.MatriculaResponse;
 import org.pires.springstudy.infrastructure.entity.Aluno;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
-import org.pires.springstudy.infrastructure.exceptions.*;
 import org.pires.springstudy.infrastructure.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -80,7 +87,7 @@ public class MatriculaService {
 
     // transactional pq se der erro ele nao altera nada
     @Transactional(rollbackFor = Exception.class)
-    public void alterarDadosMatricula(UUID matriculaId, MatriculaAlunoDadosRequest matriculaAlunoDadosRequest) {
+    public void alterarDadosMatricula(UUID matriculaId, AtualizarMatriculaRequest matriculaAlunoDadosRequest) {
         var telefone = matriculaAlunoDadosRequest.telefone().replaceAll("\\D", "");
         var email = matriculaAlunoDadosRequest.email().toLowerCase();
 
@@ -92,15 +99,18 @@ public class MatriculaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Aluno não encontrado na matricula")).getAluno();
 
         if (matricula.getStatus() != StatusMatricula.ATIVA) {
-            throw new IllegalArgumentException("Uma matricula cancelada ou inativa não pode ser alterada");
+            // [refactor] antes: IllegalArgumentException
+            throw new InvalidMatriculaUpdateException("Uma matricula cancelada ou inativa não pode ser alterada");
         }
 
         if (!email.equals(aluno.getEmail()) && alunoRepository.existsByEmailAndIdNot(email, aluno.getId())) {
-            throw new IllegalCredentialsException("Já existe um aluno com essas credenciais!!");
+            // [refactor] antes: IllegalCredentialsException
+            throw new DuplicateAlunoException("Já existe um aluno com essas credenciais!!");
         }
 
         if (!telefone.equals(aluno.getTelefone())) {
-            throw new IllegalCredentialsException("Já existe um aluno com essas credenciais!!");
+            // [refactor] antes: IllegalCredentialsException
+            throw new DuplicateAlunoException("Já existe um aluno com essas credenciais!!");
         }
 
         matricula.setDescricaoSaude(matriculaAlunoDadosRequest.descricaoSaude());
@@ -113,7 +123,7 @@ public class MatriculaService {
     // Este metodo coordena várias alterações relacionadas.
     // A transação garante que todas sejam persistidas juntas ou nenhuma delas.
     @Transactional(rollbackFor = Exception.class)
-    public void cancelarMatricula(UUID matriculaId, MotivoCancelamentoRequest motivoCancelamentoRequest) {
+    public void cancelarMatricula(UUID matriculaId, CancelamentoMatriculaRequest motivoCancelamentoRequest) {
         // O service busca  matrícula e usa suas relações para chegar ao aluno (`matricula.getAluno()`),
         // Ao contrato e ao vínculo atual em `MatriculaPlano`.
 
@@ -184,16 +194,16 @@ public class MatriculaService {
     }
 
 
-    public List<MatriculaResponseSearch> searchAllMatriculasByAluno(UUID alunoId) {
+    public List<MatriculaAlunoResponse> searchAllMatriculasByAluno(UUID alunoId) {
 
 
         var aluno = alunoRepository.findById(alunoId).orElseThrow(() -> new AlunoNotFoundException("Aluno não encontrado!! "));
         var lista = matriculaRepository.findAllMatriculasByAluno(aluno.getId());
 
         return lista.stream().map(m ->
-                        new MatriculaResponseSearch(
+                        new MatriculaAlunoResponse(
                                 m.getId(),
-                                new AlunoResponseSearch(
+                                new AlunoResponse(
                                         m.getAluno().getId(),
                                         m.getAluno().getNome(),
                                         m.getAluno().getSobrenome(),
@@ -205,10 +215,10 @@ public class MatriculaService {
 
 
     @Transactional(rollbackFor =  Exception.class)
-    public MatriculaResponseSearch alterarPlanoAluno(UUID matriculaId, long idNovoPlano){
+    public MatriculaAlunoResponse alterarPlanoAluno(UUID matriculaId, long idNovoPlano){
 
         var plano = planoRepository.findById(idNovoPlano)
-                .orElseThrow(() -> new PlanoNotFound("Recurso do plano não encontrado na base de dados!!"));
+                .orElseThrow(() -> new PlanoNotFoundException("Recurso do plano não encontrado na base de dados!!"));
 
         var matricula = matriculaRepository.findById(matriculaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Recurso de matricula não encontrado!"));
@@ -220,27 +230,32 @@ public class MatriculaService {
         var cobranca = cobrancaRepository.findByMatriculaPlano(matriculaPlano.getLast());
 
         if (matriculaPlano.isEmpty()) {
-            throw new IllegalCredentialsException("Nenhum plano encontrado ja salvo para essa matricula");
+            // [refactor] antes: IllegalCredentialsException
+            throw new InvalidPlanoChangeException("Nenhum plano encontrado ja salvo para essa matricula");
         } else if(cobranca.isEmpty()) {
             throw new ResourceNotFoundException("Recursos de várias cobranças nao encontrados para o plano!");
         }
 
         // provavelmente tem como tirar esse monte de if e deixar mais clean
         if (matricula.getStatus().equals(StatusMatricula.CANCELADA) ) {
-            throw new IllegalCredentialsException("A matricula está cancelada, impossivel alterar plano!!");
+            // [refactor] antes: IllegalCredentialsException
+            throw new InvalidPlanoChangeException("A matricula está cancelada, impossivel alterar plano!!");
         }
 
         if (!matricula.getMotivoDesligamento().isEmpty()) {
-            throw new IllegalCredentialsException("A Matricula contém um motivo de desligamento, logo está cancelada, " +
+            // [refactor] antes: IllegalCredentialsException
+            throw new InvalidPlanoChangeException("A Matricula contém um motivo de desligamento, logo está cancelada, " +
                     "impossivel alterar plano!");
         }
 
         if (matriculaPlano.getFirst().getDataFim() != null) {
-            throw new IllegalCredentialsException("Algo está errado, o ultimp plano já é invalida/cancelada");
+            // [refactor] antes: IllegalCredentialsException
+            throw new InvalidPlanoChangeException("Algo está errado, o ultimp plano já é invalida/cancelada");
         }
 
         if (matriculaPlano.getFirst().getPlano().getId().equals(plano.getId())) {
-            throw new IllegalArgumentException("Plano já cadastrado para aluno atual!!");
+            // [refactor] antes: IllegalArgumentException
+            throw new InvalidPlanoChangeException("Plano já cadastrado para aluno atual!!");
         }
 
         // usando o getLast para pegar a ultima matriculaPlano que provavelmente está ativa
@@ -264,8 +279,8 @@ public class MatriculaService {
 
 
 
-        return new MatriculaResponseSearch(matriculaId,
-                new AlunoResponseSearch(newMatriculaPlano.getMatricula().getAluno().getId(),
+        return new MatriculaAlunoResponse(matriculaId,
+                new AlunoResponse(newMatriculaPlano.getMatricula().getAluno().getId(),
                         newMatriculaPlano.getMatricula().getAluno().getNome(),
                         newMatriculaPlano.getMatricula().getAluno().getSobrenome(),
                         newMatriculaPlano.getMatricula().getAluno().getSexo()
