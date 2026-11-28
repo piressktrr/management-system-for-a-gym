@@ -20,7 +20,7 @@ public interface MatriculaPlanoRepository extends JpaRepository<MatriculaPlano, 
     List<Aluno> findAlunosByPlanoId(@Param("planoId") Long planoId);
 
 
-    // DataFim nula identifica o vínculo de plano que ainda está ATUAL .
+    // DataFim nula identifica o vínculo de plano que continua ATUAL .
     List<MatriculaPlano> findAllByMatriculaAndDataFimIsNull(Matricula matricula);
 
     @Query("""

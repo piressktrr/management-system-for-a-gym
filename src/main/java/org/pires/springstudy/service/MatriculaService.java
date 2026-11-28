@@ -4,6 +4,7 @@ package org.pires.springstudy.service;
 import org.pires.springstudy.dtos.request.MotivoCancelamentoRequest;
 import org.pires.springstudy.dtos.request.alunoSearch.MatriculaAlunoDadosRequest;
 import org.pires.springstudy.dtos.request.alunoRegister.MatriculaRequest;
+import org.pires.springstudy.dtos.response.alunoRegister.MatriculaResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
 import org.pires.springstudy.dtos.response.alunoSearch.MatriculaResponseSearch;
 import org.pires.springstudy.infrastructure.entity.Aluno;
@@ -71,6 +72,11 @@ public class MatriculaService {
                         null)
         );
     }
+
+//    public MatriculaResponse rematricularAluno(UUID idCobranca){
+//        var cobrancaAluno = cobrancaRepository.findById(idCobranca);
+//
+//    }
 
     // transactional pq se der erro ele nao altera nada
     @Transactional(rollbackFor = Exception.class)

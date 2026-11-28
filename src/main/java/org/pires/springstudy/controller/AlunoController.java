@@ -115,9 +115,13 @@ public class AlunoController {
     }
 
 
-
-//    @PostMapping("/alunos/{idCobranca}/matriculas") -> rematriculas para um aluno ja existente,
-//    chama o mesmo service de matricular do register
+//    //-> rematriculas para um aluno ja existente,
+//    //chama o mesmo service de matricular do register
+//    @PostMapping("/{idCobranca}/rematricular")
+//    public ResponseEntity<?> rematricularAluno(@PathVariable UUID idCobranca){
+//
+//        return new ResponseEntity<>(matriculaService.rematricularAluno(idCobranca), HttpStatus.OK);
+//    }
 
 
 }

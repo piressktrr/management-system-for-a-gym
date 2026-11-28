@@ -1,7 +1,6 @@
 package org.pires.springstudy.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.pires.springstudy.dtos.ContratoRequestSearch;
 import org.pires.springstudy.dtos.request.alunoRegister.AlunoRequest;
 import org.pires.springstudy.dtos.response.alunoRegister.AlunoResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
@@ -9,7 +8,6 @@ import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearchWithCo
 import org.pires.springstudy.infrastructure.entity.*;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusContrato;
-import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.pires.springstudy.infrastructure.exceptions.ConflictByCreateAluno;
 import org.pires.springstudy.infrastructure.exceptions.IllegalCredentialsException;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
@@ -24,7 +22,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -120,7 +117,7 @@ public class AlunoService {
     public List<AlunoResponse> searchAlunoByCobrancaVencida() {
 
 
-        return cobrancaRepository.findAlunosByStatusCobrancaPendenteAndDataVencimentoBeforeActualDate(
+        return cobrancaRepository.findAlunosComCobrancaVencida(
                         StatusCobranca.PENDENTE, getDataAtual()) // aplica o fuso do horario de brasilia
                 .stream()
                 .map(a -> new AlunoResponse(a.getNome(), a.getSobrenome(), a.getSexo()))
@@ -128,10 +125,10 @@ public class AlunoService {
     }
 
     public List<AlunoResponse> searchAlunosByContratoStatus(StatusContrato statusContrato) {
-
+        LocalDate limite = LocalDate.from(getDataAtual().minusDays(20));
         switch (statusContrato) {
             case CANCELADO -> {
-                return contratoRepository.findAlunosByContratoDataEncerramentoBecauseStatusIsCancel()
+                return contratoRepository.findAlunosComContratoCancelado()
                         .stream()
                         .map(c ->
                                 new AlunoResponse(c.getNome(),
@@ -141,25 +138,28 @@ public class AlunoService {
             }
             case BLOQUEADO ->  {
                 // contrato bloqueado = cobranca pendente ha mais de 20 dias + matricula ativa
-                LocalDate limite = LocalDate.from(getDataAtual().minusDays(20));
-                List<Aluno> alunosByContratoMatriculaId =
-                        cobrancaRepository.findMatriculasByStatusCobranca_PendenteAndStatusMatricula_Ativa(limite);
+
+                List<Aluno> alunosComContratoBloqueado =
+                        cobrancaRepository.findAlunosComContratoBloqueado(limite);
 
 
-                return alunosByContratoMatriculaId.stream()
-                        .map(c ->
-                                new AlunoResponse(c.getNome(),
-                                        c.getSobrenome(),
-                                        c.getSexo()))
+                return alunosComContratoBloqueado.stream()
+                        .map(a ->
+                                new AlunoResponse(a.getNome(),
+                                        a.getSobrenome(),
+                                        a.getSexo()))
                         .toList();
             }
             case ATIVO -> {
-                return contratoRepository.findAll()
+                return contratoRepository.findAlunosComContratoAtivo(limite)
                         .stream()
-                        .map(ct -> new AlunoResponse(ct.getMatricula().getAluno().getNome(),
-                                ct.getMatricula().getAluno().getSobrenome(),
-                                ct.getMatricula().getAluno().getSexo()
-                        ))
+                        .map(a -> new AlunoResponse(a.getNome(), a.getSobrenome(), a.getSexo()))
+                        .toList();
+            }
+            case HISTORICO_CANCELADO -> {
+                return contratoRepository.findAlunosComCancelamentoNoHistorico()
+                        .stream()
+                        .map(a -> new AlunoResponse(a.getNome(), a.getSobrenome(), a.getSexo()))
                         .toList();
             }
             case null, default -> throw new IllegalCredentialsException("Insira credenciais validas para o contrato!!");

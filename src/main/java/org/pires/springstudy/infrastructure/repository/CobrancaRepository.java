@@ -44,7 +44,7 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
         // faz um query passando parametro de status para retornar uma lista de alunos com o status da cobrança pendente e data anterior a atual
         // fazendo varios joins e usando distinct para nao retornar alunos repetidos caso ele tenha mais de uma cobrança
         // com aquele status
-    List<Aluno> findAlunosByStatusCobrancaPendenteAndDataVencimentoBeforeActualDate(
+    List<Aluno> findAlunosComCobrancaVencida(
             @Param("status") StatusCobranca statusCobranca,
             @Param("dataAtual") LocalDateTime localDate);
 
@@ -63,11 +63,15 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
 
     List<Cobranca> findByMatriculaPlano(MatriculaPlano matriculaPlano);
 
+    // busca alunos que tao com o contrato bloqueado, pq o status ta pendente, matricula ativa
+    // e sem pagar a 20 dias a cobrança
     @Query("""
     SELECT DISTINCT a FROM Cobranca c JOIN c.matriculaPlano mp JOIN mp.matricula m JOIN m.aluno a
     WHERE c.dataDeVencimento < :limite AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
 """)
-    List<Aluno> findMatriculasByStatusCobranca_PendenteAndStatusMatricula_Ativa(@Param("limite") LocalDate limite);
+    List<Aluno> findAlunosComContratoBloqueado(@Param("limite") LocalDate limite);
+
+
 
 }
 

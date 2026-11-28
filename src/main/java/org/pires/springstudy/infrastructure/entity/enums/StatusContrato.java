@@ -3,5 +3,6 @@ package org.pires.springstudy.infrastructure.entity.enums;
 public enum StatusContrato {
     ATIVO,
     BLOQUEADO,
-    CANCELADO;
+    CANCELADO,
+    HISTORICO_CANCELADO;
 }
