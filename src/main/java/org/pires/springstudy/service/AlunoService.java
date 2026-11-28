@@ -11,6 +11,7 @@ import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusContrato;
 import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.pires.springstudy.infrastructure.exceptions.ConflictByCreateAluno;
+import org.pires.springstudy.infrastructure.exceptions.IllegalCredentialsException;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
 import org.pires.springstudy.infrastructure.repository.AlunoRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
@@ -127,35 +128,49 @@ public class AlunoService {
     }
 
     public List<AlunoResponse> searchAlunosByContratoStatus(StatusContrato statusContrato) {
-        if (statusContrato.equals(StatusContrato.CANCELADO)) {
 
-            return contratoRepository.findAlunosByContratoDataEncerramentoBecauseStatusIsCancel()
-                    .stream()
-                    .map(c ->
-                            new AlunoResponse(c.getNome(),
-                                    c.getSobrenome(),
-                                    c.getSexo()))
-                    .toList();
+        switch (statusContrato) {
+            case CANCELADO -> {
+                return contratoRepository.findAlunosByContratoDataEncerramentoBecauseStatusIsCancel()
+                        .stream()
+                        .map(c ->
+                                new AlunoResponse(c.getNome(),
+                                        c.getSobrenome(),
+                                        c.getSexo()))
+                        .toList();
+            }
+            case BLOQUEADO ->  {
+                // contrato bloqueado = cobranca pendente ha mais de 20 dias + matricula ativa
+                LocalDate limite = LocalDate.from(getDataAtual().minusDays(20));
+                List<Aluno> alunosByContratoMatriculaId =
+                        cobrancaRepository.findMatriculasByStatusCobranca_PendenteAndStatusMatricula_Ativa(limite);
 
-        } else if (statusContrato.equals(StatusContrato.BLOQUEADO)) {
 
-            LocalDate limite = LocalDate.from(getDataAtual().minusDays(20));
-            List<Aluno> alunosByContratoMatriculaId =
-                    cobrancaRepository.findMatriculasByStatusCobranca_PendenteAndStatusMatricula_Ativa(limite);
-
-
-            return alunosByContratoMatriculaId.stream()
-                    .map(c ->
-                            new AlunoResponse(c.getNome(),
-                            c.getSobrenome(),
-                            c.getSexo()))
-                    .toList();
-
-        } else if (statusContrato.equals(StatusContrato.ATIVO)) {
+                return alunosByContratoMatriculaId.stream()
+                        .map(c ->
+                                new AlunoResponse(c.getNome(),
+                                        c.getSobrenome(),
+                                        c.getSexo()))
+                        .toList();
+            }
+            case ATIVO -> {
+                return contratoRepository.findAll()
+                        .stream()
+                        .map(ct -> new AlunoResponse(ct.getMatricula().getAluno().getNome(),
+                                ct.getMatricula().getAluno().getSobrenome(),
+                                ct.getMatricula().getAluno().getSexo()
+                        ))
+                        .toList();
+            }
+            case null, default -> throw new IllegalCredentialsException("Insira credenciais validas para o contrato!!");
 
         }
 
-        return List.of();
+
+        // checar se essa logica aqui ta correta e ja implementar as 2RFS que ele ta falando e anotar tudo no caderninho
+        // pedir para o claude arrumar as classe de dto pq isso dai eh boilerplate + arrumar todas as exceções no
+        // exception handler e criar novas exceptions onde é necessário
+
     }
 
     private Endereco searchByNumComplCep(AlunoRequest alunoRequest, String cepSemCaracteres, String complementoNormalizado) {
