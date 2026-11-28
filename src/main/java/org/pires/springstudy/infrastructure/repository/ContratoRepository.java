@@ -21,5 +21,10 @@ public interface ContratoRepository extends JpaRepository<Contrato, UUID> {
     @Query("""
     SELECT a FROM Contrato c JOIN c.matricula m JOIN m.aluno a WHERE c.dataEncerramento IS NOT null
 """)
-    List<Aluno> findAlunosByContratoDataEncerramento(@Param("dataEncerramento") LocalDateTime dataEncerramento);
+    List<Aluno> findAlunosByContratoDataEncerramentoBecauseStatusIsCancel();
+
+    @Query("""
+    SELECT c FROM Contrato c JOIN c.matricula m  WHERE m.id IN (:idMatriculas)
+""")
+    List<Contrato> findAlunosByContrato_Matricula_Id(@Param("idMatriculas") List<UUID> idMatriculas);
 }

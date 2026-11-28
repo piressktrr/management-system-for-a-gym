@@ -12,6 +12,7 @@ import org.pires.springstudy.dtos.response.alunoRegister.AlunoResponse;
 import org.pires.springstudy.dtos.response.alunoRegister.RegisterResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
+import org.pires.springstudy.infrastructure.entity.enums.StatusContrato;
 import org.pires.springstudy.service.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -86,9 +87,9 @@ public class AlunoController {
 
 
     @GetMapping("/search/contratos")
-    public ResponseEntity<?> searchAlunosByContrato(@RequestBody ContratoRequestSearch contratoRequestSearch) {
+    public ResponseEntity<?> searchAlunosByContrato(@RequestParam StatusContrato statusContrato) {
 
-        return new ResponseEntity<>(alunoService.searchAlunosByContratosStatus(contratoRequestSearch), HttpStatus.OK);
+        return new ResponseEntity<>(alunoService.searchAlunosByContratoStatus(statusContrato), HttpStatus.OK);
     }
 
 

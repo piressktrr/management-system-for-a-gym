@@ -6,11 +6,10 @@ import org.pires.springstudy.dtos.request.alunoRegister.AlunoRequest;
 import org.pires.springstudy.dtos.response.alunoRegister.AlunoResponse;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
 import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearchWithCobrancas;
-import org.pires.springstudy.infrastructure.entity.Aluno;
-import org.pires.springstudy.infrastructure.entity.Contrato;
-import org.pires.springstudy.infrastructure.entity.Endereco;
+import org.pires.springstudy.infrastructure.entity.*;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusContrato;
+import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.pires.springstudy.infrastructure.exceptions.ConflictByCreateAluno;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
 import org.pires.springstudy.infrastructure.repository.AlunoRepository;
@@ -21,8 +20,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -115,20 +116,42 @@ public class AlunoService {
                 .toList();
     }
 
-    public List<AlunoResponse> searchAlunoByCobrancaVencida(){
+    public List<AlunoResponse> searchAlunoByCobrancaVencida() {
 
 
         return cobrancaRepository.findAlunosByStatusCobrancaPendenteAndDataVencimentoBeforeActualDate(
-                StatusCobranca.PENDENTE, getDataAtual()) // aplica o fuso do horario de brasilia
+                        StatusCobranca.PENDENTE, getDataAtual()) // aplica o fuso do horario de brasilia
                 .stream()
                 .map(a -> new AlunoResponse(a.getNome(), a.getSobrenome(), a.getSexo()))
                 .toList();
     }
 
-    public List<Aluno> searchAlunosByContratosStatus(ContratoRequestSearch contratoRequestSearch) {
-        if (contratoRequestSearch.statusContrato().equals(StatusContrato.CANCELADO)) {
+    public List<AlunoResponse> searchAlunosByContratoStatus(StatusContrato statusContrato) {
+        if (statusContrato.equals(StatusContrato.CANCELADO)) {
 
-            return contratoRepository.findAlunosByContratoDataEncerramento(getDataAtual());
+            return contratoRepository.findAlunosByContratoDataEncerramentoBecauseStatusIsCancel()
+                    .stream()
+                    .map(c ->
+                            new AlunoResponse(c.getNome(),
+                                    c.getSobrenome(),
+                                    c.getSexo()))
+                    .toList();
+
+        } else if (statusContrato.equals(StatusContrato.BLOQUEADO)) {
+
+            LocalDate limite = LocalDate.from(getDataAtual().minusDays(20));
+            List<Aluno> alunosByContratoMatriculaId =
+                    cobrancaRepository.findMatriculasByStatusCobranca_PendenteAndStatusMatricula_Ativa(limite);
+
+
+            return alunosByContratoMatriculaId.stream()
+                    .map(c ->
+                            new AlunoResponse(c.getNome(),
+                            c.getSobrenome(),
+                            c.getSexo()))
+                    .toList();
+
+        } else if (statusContrato.equals(StatusContrato.ATIVO)) {
 
         }
 
@@ -138,19 +161,19 @@ public class AlunoService {
     private Endereco searchByNumComplCep(AlunoRequest alunoRequest, String cepSemCaracteres, String complementoNormalizado) {
 
 
-            return enderecoRepository.findByNumeroAndComplementoAndCep(
-                            alunoRequest.endereco().numero(),
-                            complementoNormalizado, //  por enquanto ele ta aceitando ""
-                            cepSemCaracteres)
+        return enderecoRepository.findByNumeroAndComplementoAndCep(
+                        alunoRequest.endereco().numero(),
+                        complementoNormalizado, //  por enquanto ele ta aceitando ""
+                        cepSemCaracteres)
 
-                    .orElse(new Endereco(alunoRequest.endereco().rua(),
-                            alunoRequest.endereco().numero(),
-                            complementoNormalizado,
-                            alunoRequest.endereco().bairro(),
-                            alunoRequest.endereco().municipio(),
-                            alunoRequest.endereco().estado(),
-                            alunoRequest.endereco().pais(),
-                            cepSemCaracteres));
+                .orElse(new Endereco(alunoRequest.endereco().rua(),
+                        alunoRequest.endereco().numero(),
+                        complementoNormalizado,
+                        alunoRequest.endereco().bairro(),
+                        alunoRequest.endereco().municipio(),
+                        alunoRequest.endereco().estado(),
+                        alunoRequest.endereco().pais(),
+                        cepSemCaracteres));
 
 
     }

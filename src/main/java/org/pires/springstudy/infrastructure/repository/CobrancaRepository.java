@@ -3,13 +3,16 @@ package org.pires.springstudy.infrastructure.repository;
 
 import org.pires.springstudy.infrastructure.entity.Aluno;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
+import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
+import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -59,4 +62,12 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
     List<Cobranca> findAllByMatriculaPlano_Matricula_Aluno_Cpf(String cpf);
 
     List<Cobranca> findByMatriculaPlano(MatriculaPlano matriculaPlano);
+
+    @Query("""
+    SELECT DISTINCT a FROM Cobranca c JOIN c.matriculaPlano mp JOIN mp.matricula m JOIN m.aluno a
+    WHERE c.dataDeVencimento < :limite AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
+""")
+    List<Aluno> findMatriculasByStatusCobranca_PendenteAndStatusMatricula_Ativa(@Param("limite") LocalDate limite);
+
 }
+
