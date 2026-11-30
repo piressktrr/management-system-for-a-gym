@@ -3,10 +3,8 @@ package org.pires.springstudy.infrastructure.repository;
 
 import org.pires.springstudy.infrastructure.entity.Aluno;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
-import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
-import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,7 +13,6 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -91,6 +88,6 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
     WHERE c.dataDeVencimento < :limite AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
     ORDER BY a.nome DESC
 """)
-    List<Cobranca> findCobrancaComContratoCancelado(@Param("limite") LocalDate limite);
+    List<Cobranca> findCobrancaComContratoParaSerCancelado(@Param("limite") LocalDate limite);
 }
 

@@ -2,7 +2,6 @@ package org.pires.springstudy.service;
 
 
 import lombok.extern.slf4j.Slf4j;
-import org.pires.springstudy.dtos.matricula.CancelamentoMatriculaRequest;
 import org.pires.springstudy.infrastructure.entity.Aviso;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.repository.AvisoRepository;
@@ -32,7 +31,7 @@ public class CancelarMatriculasVencidas {
         this.matriculaService = matriculaService;
     }
 
-    @Scheduled(cron = "0 1 7 * * MON-SUN")
+    @Scheduled(cron = "0 1 7 * * MON-SUN", zone = "America/Sao_Paulo")
     @Transactional(rollbackFor = Exception.class)
     public void tempoAtual(){
         LocalDate limiteAviso = LocalDate.from(getDataAtual().minusDays(20));
@@ -42,11 +41,11 @@ public class CancelarMatriculasVencidas {
                 = cobrancaRepository.findCobrancaComContratoBloqueado(limiteAviso);
 
         var cobrancasParaCancelarVencidasA50Dias
-                = cobrancaRepository.findCobrancaComContratoBloqueado(limiteCancelamentoMatricula);
+                = cobrancaRepository.findCobrancaComContratoParaSerCancelado(limiteCancelamentoMatricula);
 
         for (int i = 0; i < cobrancasComContratoBloqueado.toArray().length; i++) {
 
-            if (avisoRepository.findAvisoByCobranca(cobrancasComContratoBloqueado.get(i)).isEmpty()) {
+            if (avisoRepository.findAvisoByCobranca(cobrancasComContratoBloqueado.get(i).getId()).isEmpty()) {
                 avisoRepository.save(Aviso.builder()
                         .cobranca(cobrancasComContratoBloqueado.get(i))
                         .cpfAluno(cobrancasComContratoBloqueado.get(i).getMatriculaPlano().getMatricula().getAluno().getCpf())
@@ -58,9 +57,8 @@ public class CancelarMatriculasVencidas {
 
         for (Cobranca cobranca : cobrancasParaCancelarVencidasA50Dias) {
 
-            matriculaService.cancelarMatriculaPedido(cobranca.getMatriculaPlano().getMatricula().getId(),
-                    new CancelamentoMatriculaRequest("A cobrança do aluno está vencida a 50 dias!!"));
-            log.info("Houve o cancelamento da cobrança com ID: {}", cobranca.getId());
+            matriculaService.cancelarMatriculaInadimplencia(cobranca.getMatriculaPlano().getMatricula().getId());
+            log.info("Houve o cancelamento da matricula com ID: {}", cobranca.getMatriculaPlano().getMatricula().getId());
         }
 
 

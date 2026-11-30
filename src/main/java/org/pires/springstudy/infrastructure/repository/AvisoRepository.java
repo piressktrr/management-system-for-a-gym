@@ -9,12 +9,14 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface AvisoRepository extends JpaRepository<Aviso, Long> {
 
+    // tirei o optional pq vai dar falhas com muitas cobrancas
     @Query("""
-    SELECT av FROM Aviso av WHERE av.cobranca <> :cobranca
+    SELECT av FROM Aviso av JOIN av.cobranca avc WHERE avc.id NOT IN (SELECT c FROM Cobranca c WHERE c.id = :cobranca)
 """)
-    Optional<Aviso> findAvisoByCobranca(@Param("cobranca") Cobranca cobranca);
+    List<Aviso> findAvisoByCobranca(@Param("cobranca") UUID cobranca);
 }

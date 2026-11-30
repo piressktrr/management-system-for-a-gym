@@ -2,13 +2,8 @@ package org.pires.springstudy.service;
 
 
 
-import org.pires.springstudy.infrastructure.exceptions.AlunoNotFoundException;
-import org.pires.springstudy.infrastructure.exceptions.DuplicateAlunoException;
-import org.pires.springstudy.infrastructure.exceptions.InvalidMatriculaCancellationException;
-import org.pires.springstudy.infrastructure.exceptions.InvalidMatriculaUpdateException;
-import org.pires.springstudy.infrastructure.exceptions.InvalidPlanoChangeException;
-import org.pires.springstudy.infrastructure.exceptions.PlanoNotFoundException;
-import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
+import lombok.extern.slf4j.Slf4j;
+import org.pires.springstudy.infrastructure.exceptions.*;
 import org.pires.springstudy.dtos.aluno.AlunoResponse;
 import org.pires.springstudy.dtos.matricula.AtualizarMatriculaRequest;
 import org.pires.springstudy.dtos.matricula.CancelamentoMatriculaRequest;
@@ -24,7 +19,9 @@ import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.pires.springstudy.infrastructure.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -35,6 +32,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class MatriculaService {
 
     private final MatriculaRepository matriculaRepository;
@@ -51,9 +49,13 @@ public class MatriculaService {
 
     private final Clock clock;
 
-    public MatriculaService(MatriculaRepository matriculaRepository, CobrancaRepository cobrancaRepository,
-                            MatriculaPlanoRepository matriculaPlanoRepository, ContratoRepository contratoRepository,
-                            PlanoRepository planoRepository, AlunoRepository alunoRepository, Clock clock) {
+    public MatriculaService(MatriculaRepository matriculaRepository,
+                            CobrancaRepository cobrancaRepository,
+                            MatriculaPlanoRepository matriculaPlanoRepository,
+                            ContratoRepository contratoRepository,
+                            PlanoRepository planoRepository,
+                            AlunoRepository alunoRepository,
+                            Clock clock) {
         this.matriculaRepository = matriculaRepository;
         this.cobrancaRepository = cobrancaRepository;
         this.matriculaPlanoRepository = matriculaPlanoRepository;
@@ -63,8 +65,23 @@ public class MatriculaService {
         this.clock = clock;
     }
 
-    public LocalDateTime getDataAtual() {
-        return LocalDateTime.now(clock);
+    public List<MatriculaAlunoResponse> searchAllMatriculasByAluno(UUID alunoId) {
+
+
+        var aluno = alunoRepository.findById(alunoId).orElseThrow(() -> new AlunoNotFoundException("Aluno não encontrado!! "));
+        var lista = matriculaRepository.findAllMatriculasByAluno(aluno.getId());
+
+        return lista.stream().map(m ->
+                        new MatriculaAlunoResponse(
+                                m.getId(),
+                                new AlunoResponse(
+                                        m.getAluno().getId(),
+                                        m.getAluno().getNome(),
+                                        m.getAluno().getSobrenome(),
+                                        m.getAluno().getSexo()),
+                                m.getDataMatricula(),
+                                m.getStatus()))
+                .toList();
     }
 
     public Matricula saveMatricula(MatriculaRequest matriculaRequest, Aluno aluno) {
@@ -80,12 +97,7 @@ public class MatriculaService {
         );
     }
 
-//    public MatriculaResponse rematricularAluno(UUID idCobranca){
-//        var cobrancaAluno = cobrancaRepository.findById(idCobranca);
-//
-//    }
 
-    // transactional pq se der erro ele nao altera nada
     @Transactional(rollbackFor = Exception.class)
     public void alterarDadosMatricula(UUID matriculaId, AtualizarMatriculaRequest matriculaAlunoDadosRequest) {
         var telefone = matriculaAlunoDadosRequest.telefone().replaceAll("\\D", "");
@@ -120,14 +132,58 @@ public class MatriculaService {
         matriculaRepository.save(matricula);
     }
 
-    // Este metodo coordena várias alterações relacionadas.
     // A transação garante que todas sejam persistidas juntas ou nenhuma delas.
     @Transactional(rollbackFor = Exception.class)
     public void cancelarMatriculaPedido(UUID matriculaId, CancelamentoMatriculaRequest motivoCancelamentoRequest) {
+
+        // A regra é baseada em dia de calendário no fuso de Brasília:
+        // Vencimento hoje não é dívida vencida; só uma data anterior bloqueia.
+
+        var cobrancasPendentes =
+                cobrancaRepository.findAllByMatriculaPlano_Matricula_IdAndStatusCobranca(
+                        matriculaId, StatusCobranca.PENDENTE);
+
+        boolean existeCobrancaVencida =
+                cobrancasPendentes.stream()
+                        .map(Cobranca::getDataDeVencimento)
+                        .anyMatch(dataVencimento -> dataVencimento.isBefore(LocalDate.now(ZoneId.of("America/Sao_Paulo"))));
+
+        if (existeCobrancaVencida) {
+            throw new InvalidMatriculaCancellationException(
+                    "Há cobrança vencida; a matrícula não pode ser cancelada.");
+        }
+
+        // Pendências ainda não vencidas são encerradas, mas continuam no histórico.
+        cobrancasPendentes.forEach(
+                cobranca -> cobranca.setStatusCobranca(StatusCobranca.CANCELADA));
+        cobrancaRepository.saveAll(cobrancasPendentes);
+
+        cancelarMatricula(matriculaId, motivoCancelamentoRequest);
+    }
+
+
+    // Coloquei requires new pq com a transaçao do cancelarMatriculas ela vai ser interrompida até acabar essa
+    // mas o mandatory faz um papel parecido, entao provavelmente é uma das duas
+    // requires new faz esse transactional todo e pausa o chamador dele para não ocasionar erros, até concluir essa
+    @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW)
+    public void cancelarMatriculaInadimplencia(UUID matriculaId) {
+        try {
+            cancelarMatricula(matriculaId,
+                    new CancelamentoMatriculaRequest("Por inadimplência, cobrança sem pagar há mais de 50 dias!!"));
+        } catch (Exception e) {
+            log.info(e.getLocalizedMessage());
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+    }
+
+
+    // Metodo que coordena varias etapas para cancelar uma matricula
+    private void cancelarMatricula(UUID matriculaId, CancelamentoMatriculaRequest cancelamentoMatriculaRequest){
         // O service busca  matrícula e usa suas relações para chegar ao aluno (`matricula.getAluno()`),
         // Ao contrato e ao vínculo atual em `MatriculaPlano`.
 
         // TIVE MUITA AJUDA DA I.A NESSE METODO
+
         var matricula = matriculaRepository.findById(matriculaId).orElseThrow(() ->
                 new ResourceNotFoundException("Matricula não encontrada!"));
 
@@ -155,27 +211,7 @@ public class MatriculaService {
                                 "A matrícula não possui contrato para encerrar."));
 
 
-        // A regra é baseada em dia de calendário no fuso de Brasília:
-        // Vencimento hoje não é dívida vencida; só uma data anterior bloqueia.
 
-        var cobrancasPendentes =
-                cobrancaRepository.findAllByMatriculaPlano_Matricula_IdAndStatusCobranca(
-                        matriculaId, StatusCobranca.PENDENTE);
-
-        boolean existeCobrancaVencida =
-                cobrancasPendentes.stream()
-                        .map(Cobranca::getDataDeVencimento)
-                        .anyMatch(dataVencimento -> dataVencimento.isBefore(LocalDate.now(ZoneId.of("America/Sao_Paulo"))));
-
-        if (existeCobrancaVencida) {
-            throw new InvalidMatriculaCancellationException(
-                    "Há cobrança vencida; a matrícula não pode ser cancelada.");
-        }
-
-        // Pendências ainda não vencidas são encerradas, mas continuam no histórico.
-        cobrancasPendentes.forEach(
-                cobranca -> cobranca.setStatusCobranca(StatusCobranca.CANCELADA));
-        cobrancaRepository.saveAll(cobrancasPendentes);
 
         // Atualiza o vínculo individual do aluno com o plano, sem alterar
         // o registro do plano compartilhado no catálogo.
@@ -188,31 +224,9 @@ public class MatriculaService {
 
         // Registra o cancelamento na matrícula e preserva seu histórico.
         matricula.setStatus(StatusMatricula.CANCELADA);
-        matricula.setMotivoDesligamento(motivoCancelamentoRequest.motivoCancelamento());
+        matricula.setMotivoDesligamento(cancelamentoMatriculaRequest.motivoCancelamento());
         matricula.setDataDesligamento(getDataAtual());
         matriculaRepository.save(matricula);
-    }
-
-
-
-
-    public List<MatriculaAlunoResponse> searchAllMatriculasByAluno(UUID alunoId) {
-
-
-        var aluno = alunoRepository.findById(alunoId).orElseThrow(() -> new AlunoNotFoundException("Aluno não encontrado!! "));
-        var lista = matriculaRepository.findAllMatriculasByAluno(aluno.getId());
-
-        return lista.stream().map(m ->
-                        new MatriculaAlunoResponse(
-                                m.getId(),
-                                new AlunoResponse(
-                                        m.getAluno().getId(),
-                                        m.getAluno().getNome(),
-                                        m.getAluno().getSobrenome(),
-                                        m.getAluno().getSexo()),
-                                m.getDataMatricula(),
-                                m.getStatus()))
-                .toList();
     }
 
 
@@ -291,4 +305,9 @@ public class MatriculaService {
                 newMatriculaPlano.getMatricula().getStatus());
 
     }
+
+    private LocalDateTime getDataAtual() {
+        return LocalDateTime.now(clock);
+    }
+
 }

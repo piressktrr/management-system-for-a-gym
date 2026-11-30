@@ -1,6 +1,7 @@
 package org.pires.springstudy.service;
 
 
+import org.pires.springstudy.infrastructure.entity.enums.*;
 import org.pires.springstudy.infrastructure.exceptions.CobrancaAlreadyPaidException;
 import org.pires.springstudy.infrastructure.exceptions.CobrancaCanceladaException;
 import org.pires.springstudy.infrastructure.exceptions.InvalidPaymentException;
@@ -14,10 +15,6 @@ import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.CobrancaMatricula;
 import org.pires.springstudy.infrastructure.entity.ComprovantePagamento;
 import org.pires.springstudy.infrastructure.entity.Pagamento;
-import org.pires.springstudy.infrastructure.entity.enums.MetodoPagamento;
-import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
-import org.pires.springstudy.infrastructure.entity.enums.StatusPagamento;
-import org.pires.springstudy.infrastructure.entity.enums.TipoCobranca;
 import org.pires.springstudy.infrastructure.repository.CobrancaMatriculaRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.ComprovantePagamentoRepository;
@@ -67,6 +64,7 @@ public class PagamentoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Cobranca não existe na base de dados!"));
 
 
+
         if (cobranca.getStatusCobranca() == StatusCobranca.PAGA) {
             throw new CobrancaAlreadyPaidException("The cobranca has been paid!!");
         } else if (cobranca.getStatusCobranca() == StatusCobranca.CANCELADA) {
@@ -82,22 +80,36 @@ public class PagamentoService {
 
         // se for dinheiro ou aprovada, salva a proxima cobranca e o pagamento aprovado
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
-
+            LocalDate proximaCobrancaMensal;
             Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest);
 
-            LocalDate proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
+
+            // se a matricula nao estiver cancelada mas com cobrança pendente ele gera a proxima cobrança
+            if (!cobranca.getMatriculaPlano().getMatricula().getStatus().equals(StatusMatricula.CANCELADA)) {
+                proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
+
+                var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
+                        proximaCobrancaMensal,
+                        pagamento.getDataPagamento(), pagamento.getValor()));
 
 
-            var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
-                    proximaCobrancaMensal,
-                    pagamento.getDataPagamento(), pagamento.getValor()));
+                return new ComprovantePagamentoResponse(
+                        new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
+                        proximaCobrancaMensal,
+                        comprovantePagamento.getDataHoraPagamento(),
+                        comprovantePagamento.getValorPagamento());
+            } else {
+                // se nao ele so aceita o pagamento
+                var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
+                        null,
+                        pagamento.getDataPagamento(), pagamento.getValor()));
 
-            return new ComprovantePagamentoResponse(
-                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
-                    proximaCobrancaMensal,
-                    comprovantePagamento.getDataHoraPagamento(),
-                    comprovantePagamento.getValorPagamento());
-
+                return new ComprovantePagamentoResponse(
+                        new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
+                        null,
+                        comprovantePagamento.getDataHoraPagamento(),
+                        comprovantePagamento.getValorPagamento());
+            }
         } else {
             // se nao for dinheiro/aprovada, salva o pagamento como recusado
             pagamentoRepository.save(new Pagamento(
@@ -108,18 +120,9 @@ public class PagamentoService {
                     getDataAtual()));
 
 
-
-            // ou eu deixo assim ou eu trollo uma exceçao
-
-//            return new ComprovantePagamentoResponse(
-//                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()));
-
             throw new PaymentRefusedException("Pagamento de cobrança de plano recusado!!");
-            // criar uma exceçao exclusiva e fazer com que o rollback nao volte nela
 
         }
-
-
     }
 
 
