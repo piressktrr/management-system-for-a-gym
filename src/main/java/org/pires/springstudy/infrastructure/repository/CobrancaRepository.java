@@ -77,5 +77,11 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
 
 
 
+    @Query("""
+    SELECT DISTINCT a FROM Cobranca c JOIN c.matriculaPlano mp JOIN mp.matricula m JOIN m.aluno c
+    WHERE c.dataDeVencimento < :limite AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
+""")
+    List<Cobranca> findCobrancaComContratoBloqueado(@Param("limite") LocalDate limite);
+
 }
 
