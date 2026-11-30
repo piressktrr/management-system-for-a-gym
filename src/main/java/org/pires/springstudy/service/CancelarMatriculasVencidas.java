@@ -2,15 +2,14 @@ package org.pires.springstudy.service;
 
 
 import lombok.extern.slf4j.Slf4j;
-import org.pires.springstudy.infrastructure.entity.Aluno;
+import org.pires.springstudy.dtos.matricula.CancelamentoMatriculaRequest;
 import org.pires.springstudy.infrastructure.entity.Aviso;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
-import org.pires.springstudy.infrastructure.exceptions.CobrancaAlreadyRegisteredException;
 import org.pires.springstudy.infrastructure.repository.AvisoRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
-import org.pires.springstudy.infrastructure.repository.ContratoRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -23,37 +22,46 @@ public class CancelarMatriculasVencidas {
     private final CobrancaRepository cobrancaRepository;
     private final Clock clock;
     private final AvisoRepository avisoRepository;
+    private final MatriculaService matriculaService;
 
-    public CancelarMatriculasVencidas(CobrancaRepository cobrancaRepository, Clock clock, AvisoRepository avisoRepository) {
+    public CancelarMatriculasVencidas(CobrancaRepository cobrancaRepository, Clock clock,
+                                      AvisoRepository avisoRepository, MatriculaService matriculaService) {
         this.cobrancaRepository = cobrancaRepository;
         this.clock = clock;
         this.avisoRepository = avisoRepository;
+        this.matriculaService = matriculaService;
     }
 
-    @Scheduled(cron = "* * 7 1 * MON-FRI")
+    @Scheduled(cron = "0 1 7 * * MON-SUN")
+    @Transactional(rollbackFor = Exception.class)
     public void tempoAtual(){
-        LocalDate limite = LocalDate.from(getDataAtual().minusDays(20));
+        LocalDate limiteAviso = LocalDate.from(getDataAtual().minusDays(20));
+        LocalDate limiteCancelamentoMatricula = LocalDate.from(getDataAtual().minusDays(50));
 
+        var cobrancasComContratoBloqueado
+                = cobrancaRepository.findCobrancaComContratoBloqueado(limiteAviso);
 
-        var cobrancasComContratoBloqueado = cobrancaRepository.findCobrancaComContratoBloqueado(limite);
-
-        var alunosComContratoBloqueado = cobrancaRepository.findAlunosComContratoBloqueado(limite);
+        var cobrancasParaCancelarVencidasA50Dias
+                = cobrancaRepository.findCobrancaComContratoBloqueado(limiteCancelamentoMatricula);
 
         for (int i = 0; i < cobrancasComContratoBloqueado.toArray().length; i++) {
 
-            if (avisoRepository.findAvisoByCobranca(cobrancasComContratoBloqueado.get(i)).isPresent()) {
-                throw new CobrancaAlreadyRegisteredException("Ja existe um aviso para esse bloqueio!!");
-            }
-
-            if (cobrancasComContratoBloqueado.get(i).getMatriculaPlano().getMatricula().getAluno().getId().equals(alunosComContratoBloqueado.get(i).getId())) {
+            if (avisoRepository.findAvisoByCobranca(cobrancasComContratoBloqueado.get(i)).isEmpty()) {
                 avisoRepository.save(Aviso.builder()
                         .cobranca(cobrancasComContratoBloqueado.get(i))
-                        .cpfAluno(alunosComContratoBloqueado.get(i).getCpf())
+                        .cpfAluno(cobrancasComContratoBloqueado.get(i).getMatriculaPlano().getMatricula().getAluno().getCpf())
                         .diaDoAviso(getDataAtual())
                         .build());
             }
+
         }
 
+        for (Cobranca cobranca : cobrancasParaCancelarVencidasA50Dias) {
+
+            matriculaService.cancelarMatriculaPedido(cobranca.getMatriculaPlano().getMatricula().getId(),
+                    new CancelamentoMatriculaRequest("A cobrança do aluno está vencida a 50 dias!!"));
+            log.info("Houve o cancelamento da cobrança com ID: {}", cobranca.getId());
+        }
 
 
     }

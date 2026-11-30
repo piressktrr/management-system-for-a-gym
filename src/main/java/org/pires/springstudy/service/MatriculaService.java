@@ -123,7 +123,7 @@ public class MatriculaService {
     // Este metodo coordena várias alterações relacionadas.
     // A transação garante que todas sejam persistidas juntas ou nenhuma delas.
     @Transactional(rollbackFor = Exception.class)
-    public void cancelarMatricula(UUID matriculaId, CancelamentoMatriculaRequest motivoCancelamentoRequest) {
+    public void cancelarMatriculaPedido(UUID matriculaId, CancelamentoMatriculaRequest motivoCancelamentoRequest) {
         // O service busca  matrícula e usa suas relações para chegar ao aluno (`matricula.getAluno()`),
         // Ao contrato e ao vínculo atual em `MatriculaPlano`.
 
@@ -192,6 +192,8 @@ public class MatriculaService {
         matricula.setDataDesligamento(getDataAtual());
         matriculaRepository.save(matricula);
     }
+
+
 
 
     public List<MatriculaAlunoResponse> searchAllMatriculasByAluno(UUID alunoId) {

@@ -28,7 +28,7 @@ public class MatriculaController {
     public ResponseEntity<Void> cancelarMatriculaAluno(@PathVariable UUID matriculaId,
                                                     @RequestBody @Valid CancelamentoMatriculaRequest motivoCancelamento) {
 
-        matriculaService.cancelarMatricula(matriculaId, motivoCancelamento);
+        matriculaService.cancelarMatriculaPedido(matriculaId, motivoCancelamento);
 
 
 
