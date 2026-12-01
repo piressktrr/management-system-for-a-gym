@@ -9,20 +9,23 @@ import org.pires.springstudy.infrastructure.repository.CobrancaMatriculaReposito
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 
 @Service
 public class CobrancaMatriculaService {
 
     private final CobrancaMatriculaRepository cobrancaMatriculaRepository;
+    private final Clock clock;
 
-    public CobrancaMatriculaService(CobrancaMatriculaRepository cobrancaMatriculaRepository) {
+    public CobrancaMatriculaService(CobrancaMatriculaRepository cobrancaMatriculaRepository, Clock clock) {
         this.cobrancaMatriculaRepository = cobrancaMatriculaRepository;
+        this.clock = clock;
     }
 
     public CobrancaMatricula saveCobrancaMatricula(Matricula matricula, BigDecimal valor) {
         return cobrancaMatriculaRepository.save(
-                new CobrancaMatricula(matricula, LocalDate.now(),
+                new CobrancaMatricula(matricula, LocalDate.now(clock),
                         valor,
                         TipoCobranca.TAXA,
                         StatusCobranca.PENDENTE));

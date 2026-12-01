@@ -47,7 +47,7 @@ public class RegisterService {
         var contrato = contratoService.saveContrato(registerRequest.contrato(), matricula);
         var plano = planoService.findById(registerRequest.planoId().id()); // pego o idCobranca do plano passado no json e retorno o do catalogo
 
-        var matricula_plano = matriculaPlanoService.saveMatriculaPlano(registerRequest.matriculaPlano(),
+        var matricula_plano = matriculaPlanoService.saveMatriculaPlano(
                 plano, matricula);
 
         var cobrancaPlano = cobrancaService.saveCobrancaPlano(matricula_plano);

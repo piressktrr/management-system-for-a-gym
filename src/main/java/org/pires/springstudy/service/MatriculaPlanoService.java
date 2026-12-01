@@ -10,6 +10,7 @@ import org.pires.springstudy.infrastructure.entity.Plano;
 import org.pires.springstudy.infrastructure.repository.MatriculaPlanoRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -18,16 +19,18 @@ import java.util.UUID;
 public class MatriculaPlanoService {
 
     private final MatriculaPlanoRepository matriculaPlanoRepository;
+    private final Clock clock;
 
-    public MatriculaPlanoService(MatriculaPlanoRepository matriculaPlanoRepository) {
+    public MatriculaPlanoService(MatriculaPlanoRepository matriculaPlanoRepository, Clock clock) {
         this.matriculaPlanoRepository = matriculaPlanoRepository;
+        this.clock = clock;
     }
 
-    public MatriculaPlano saveMatriculaPlano(MatriculaPlanoRequest matriculaPlano, Plano plano, Matricula matricula ) {
+    public MatriculaPlano saveMatriculaPlano(Plano plano, Matricula matricula ) {
         return matriculaPlanoRepository.save(new MatriculaPlano(
                 matricula,
                 plano,
-                matriculaPlano.dataInicio(), // isso vai derivar da data de inicio do plano
+                LocalDate.now(clock),
                 null
         ));
     }

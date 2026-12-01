@@ -18,7 +18,7 @@ import org.pires.springstudy.infrastructure.repository.CobrancaMatriculaReposito
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.ComprovantePagamentoRepository;
 import org.pires.springstudy.infrastructure.repository.PagamentoRepository;
-import org.pires.springstudy.service.onlyLogic.CalculadoraVencimentoCobranca;
+import org.pires.springstudy.service.onlylogic.CalculadoraVencimentoCobranca;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

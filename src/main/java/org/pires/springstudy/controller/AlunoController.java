@@ -11,6 +11,7 @@ import org.pires.springstudy.dtos.registro.RegistroRequest;
 import org.pires.springstudy.dtos.registro.RegistroResponse;
 import jakarta.validation.Valid;
 import org.hibernate.validator.constraints.br.CPF;
+import org.pires.springstudy.dtos.rematricula.RematriculaRegister;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusContrato;
 import org.pires.springstudy.service.*;
@@ -35,16 +36,21 @@ public class AlunoController {
 
     private final MatriculaPlanoService matriculaPlanoService;
 
+    private final RematriculaService rematriculaService;
+
+
     public AlunoController(RegisterService registerService,
                            AlunoService alunoService,
                            MatriculaService matriculaService,
                            PagamentoService pagamentoService,
-                           MatriculaPlanoService matriculaPlano) {
+                           MatriculaPlanoService matriculaPlanoService,
+                           RematriculaService rematriculaService) {
         this.registerService = registerService;
         this.alunoService = alunoService;
         this.matriculaService = matriculaService;
         this.pagamentoService = pagamentoService;
-        this.matriculaPlanoService = matriculaPlano;
+        this.matriculaPlanoService = matriculaPlanoService;
+        this.rematriculaService = rematriculaService;
     }
 
     @PostMapping("/register")
@@ -124,13 +130,13 @@ public class AlunoController {
     }
 
 
-//    //-> rematriculas para um aluno ja existente,
-//    //chama o mesmo service de matricular do register
-//    @PostMapping("/{idCobranca}/rematricular")
-//    public ResponseEntity<?> rematricularAluno(@PathVariable UUID idCobranca){
-//
-//        return new ResponseEntity<>(matriculaService.rematricularAluno(idCobranca), HttpStatus.OK);
-//    }
+    //-> rematriculas para um aluno ja existente,
+    //chama o mesmo service de matricular do register
+    @PostMapping("/{idCobranca}/rematricular")
+    public ResponseEntity<?> rematricularAluno(@PathVariable @Valid RematriculaRegister rematriculaRegister){
+
+        return new ResponseEntity<>(rematriculaService.rematricularAluno(rematriculaRegister), HttpStatus.OK);
+    }
 
 
 }

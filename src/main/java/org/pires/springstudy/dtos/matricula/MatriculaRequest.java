@@ -1,5 +1,7 @@
 package org.pires.springstudy.dtos.matricula;
 
 
-public record MatriculaRequest (String descricaoSaude) {
+import java.math.BigDecimal;
+
+public record MatriculaRequest (String descricaoSaude, double valorMatricula) {
 }

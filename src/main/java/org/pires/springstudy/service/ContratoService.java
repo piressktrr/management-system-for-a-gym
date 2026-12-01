@@ -33,7 +33,7 @@ public class ContratoService {
                 new Contrato(
                         matricula,
                         "Vou pedir pro claude me gerar uma descriçao ficticia para por aqui depois",
-                        LocalDateTime.now(),
+                        getDataAtual(),
                         contrato.assinatura()
                 ));
     }

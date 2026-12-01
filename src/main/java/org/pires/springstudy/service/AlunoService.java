@@ -90,7 +90,6 @@ public class AlunoService {
                 .stream()
                 .filter(
                         c -> c.getStatusCobranca().equals(StatusCobranca.PENDENTE))
-                .filter(c -> c.getDataDeVencimento().isBefore(getDataAtual().toLocalDate().minusDays(20)))
                 .map(c -> new CobrancaResponseSearch(
                         c.getId(),
                         c.getDataDeVencimento(),

@@ -64,37 +64,22 @@ public class MatriculaService {
         this.clock = clock;
     }
 
-    public List<MatriculaAlunoResponse> searchAllMatriculasByAluno(UUID alunoId) {
 
-
-        var aluno = alunoRepository.findById(alunoId).orElseThrow(() -> new AlunoNotFoundException("Aluno não encontrado!! "));
-        var lista = matriculaRepository.findAllMatriculasByAluno(aluno.getId());
-
-        return lista.stream().map(m ->
-                        new MatriculaAlunoResponse(
-                                m.getId(),
-                                new AlunoResponse(
-                                        m.getAluno().getId(),
-                                        m.getAluno().getNome(),
-                                        m.getAluno().getSobrenome(),
-                                        m.getAluno().getSexo()),
-                                m.getDataMatricula(),
-                                m.getStatus()))
-                .toList();
-    }
 
     public Matricula saveMatricula(MatriculaRequest matriculaRequest, Aluno aluno) {
 
         return matriculaRepository.save(
                 new Matricula(aluno,
                         matriculaRequest.descricaoSaude(),
-                        LocalDateTime.now(),
-                        BigDecimal.valueOf(60.00),
+                        getDataAtual(),
+                        BigDecimal.valueOf(matriculaRequest.valorMatricula()),
                         StatusMatricula.ATIVA,
                         "",
                         null)
         );
     }
+
+
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -145,7 +130,7 @@ public class MatriculaService {
         boolean existeCobrancaVencida =
                 cobrancasPendentes.stream()
                         .map(Cobranca::getDataDeVencimento)
-                        .anyMatch(dataVencimento -> dataVencimento.isBefore(LocalDate.now(ZoneId.of("America/Sao_Paulo"))));
+                        .anyMatch(dataVencimento -> dataVencimento.isBefore(getDataAtual().toLocalDate()));
 
         if (existeCobrancaVencida) {
             throw new InvalidMatriculaCancellationException(
@@ -169,57 +154,6 @@ public class MatriculaService {
         cancelarMatricula(matriculaId,
                 new CancelamentoMatriculaRequest("Por inadimplência, cobrança sem pagar há mais de 50 dias!!"));
 
-    }
-
-
-    // Metodo que coordena varias etapas para cancelar uma matricula
-    private void cancelarMatricula(UUID matriculaId, CancelamentoMatriculaRequest cancelamentoMatriculaRequest) {
-        // O service busca  matrícula e usa suas relações para chegar ao aluno (`matricula.getAluno()`),
-        // Ao contrato e ao vínculo atual em `MatriculaPlano`.
-
-        // TIVE MUITA AJUDA DA I.A NESSE METODO
-
-        var matricula = matriculaRepository.findById(matriculaId).orElseThrow(() ->
-                new ResourceNotFoundException("Matricula não encontrada!"));
-
-        if (matricula.getStatus() != StatusMatricula.ATIVA) {
-            throw new InvalidMatriculaCancellationException(
-                    "Somente uma matrícula ativa pode ser cancelada.");
-        }
-
-
-        // Uma matrícula pode ter vínculos históricos, mas deve ter um único
-        // vínculo atual (dataFim nula). Não escolhemos um vínculo ao acaso.
-        var todasAsMatriculasPlanosAtuais =
-                matriculaPlanoRepository.findAllByMatriculaAndDataFimIsNull(matricula);
-
-        if (todasAsMatriculasPlanosAtuais.size() != 1) {
-            throw new InvalidMatriculaCancellationException(
-                    "A matrícula deve ter exatamente um vínculo de plano atual.");
-        }
-
-        var matriculaPlano = todasAsMatriculasPlanosAtuais.getFirst();
-
-        var contrato = contratoRepository.findByMatricula(matricula)
-                .orElseThrow(() ->
-                        new InvalidMatriculaCancellationException(
-                                "A matrícula não possui contrato para encerrar."));
-
-
-        // Atualiza o vínculo individual do aluno com o plano, sem alterar
-        // o registro do plano compartilhado no catálogo.
-        matriculaPlano.setDataFim(getDataAtual().toLocalDate());
-        matriculaPlanoRepository.save(matriculaPlano);
-
-        // Encerra o contrato associado à matrícula.
-        contrato.setDataEncerramento(getDataAtual());
-        contratoRepository.save(contrato);
-
-        // Registra o cancelamento na matrícula e preserva seu histórico.
-        matricula.setStatus(StatusMatricula.CANCELADA);
-        matricula.setMotivoDesligamento(cancelamentoMatriculaRequest.motivoCancelamento());
-        matricula.setDataDesligamento(getDataAtual());
-        matriculaRepository.save(matricula);
     }
 
 
@@ -299,6 +233,75 @@ public class MatriculaService {
                 newMatriculaPlano.getMatricula().getDataMatricula(),
                 newMatriculaPlano.getMatricula().getStatus());
 
+    }
+
+    public List<MatriculaAlunoResponse> searchAllMatriculasByAluno(UUID alunoId) {
+
+
+        var aluno = alunoRepository.findById(alunoId).orElseThrow(() -> new AlunoNotFoundException("Aluno não encontrado!! "));
+        var lista = matriculaRepository.findAllMatriculasByAluno(aluno.getId());
+
+        return lista.stream().map(m ->
+                        new MatriculaAlunoResponse(
+                                m.getId(),
+                                new AlunoResponse(
+                                        m.getAluno().getId(),
+                                        m.getAluno().getNome(),
+                                        m.getAluno().getSobrenome(),
+                                        m.getAluno().getSexo()),
+                                m.getDataMatricula(),
+                                m.getStatus()))
+                .toList();
+    }
+
+    // Metodo que coordena varias etapas para cancelar uma matricula
+    private void cancelarMatricula(UUID matriculaId, CancelamentoMatriculaRequest cancelamentoMatriculaRequest) {
+        // O service busca  matrícula e usa suas relações para chegar ao aluno (`matricula.getAluno()`),
+        // Ao contrato e ao vínculo atual em `MatriculaPlano`.
+
+        // TIVE MUITA AJUDA DA I.A NESSE METODO
+
+        var matricula = matriculaRepository.findById(matriculaId).orElseThrow(() ->
+                new ResourceNotFoundException("Matricula não encontrada!"));
+
+        if (matricula.getStatus() != StatusMatricula.ATIVA) {
+            throw new InvalidMatriculaCancellationException(
+                    "Somente uma matrícula ativa pode ser cancelada.");
+        }
+
+
+        // Uma matrícula pode ter vínculos históricos, mas deve ter um único
+        // vínculo atual (dataFim nula). Não escolhemos um vínculo ao acaso.
+        var todasAsMatriculasPlanosAtuais =
+                matriculaPlanoRepository.findAllByMatriculaAndDataFimIsNull(matricula);
+
+        if (todasAsMatriculasPlanosAtuais.size() != 1) {
+            throw new InvalidMatriculaCancellationException(
+                    "A matrícula deve ter exatamente um vínculo de plano atual.");
+        }
+
+        var matriculaPlano = todasAsMatriculasPlanosAtuais.getFirst();
+
+        var contrato = contratoRepository.findByMatricula(matricula)
+                .orElseThrow(() ->
+                        new InvalidMatriculaCancellationException(
+                                "A matrícula não possui contrato para encerrar."));
+
+
+        // Atualiza o vínculo individual do aluno com o plano, sem alterar
+        // o registro do plano compartilhado no catálogo.
+        matriculaPlano.setDataFim(getDataAtual().toLocalDate());
+        matriculaPlanoRepository.save(matriculaPlano);
+
+        // Encerra o contrato associado à matrícula.
+        contrato.setDataEncerramento(getDataAtual());
+        contratoRepository.save(contrato);
+
+        // Registra o cancelamento na matrícula e preserva seu histórico.
+        matricula.setStatus(StatusMatricula.CANCELADA);
+        matricula.setMotivoDesligamento(cancelamentoMatriculaRequest.motivoCancelamento());
+        matricula.setDataDesligamento(getDataAtual());
+        matriculaRepository.save(matricula);
     }
 
     private LocalDateTime getDataAtual() {
