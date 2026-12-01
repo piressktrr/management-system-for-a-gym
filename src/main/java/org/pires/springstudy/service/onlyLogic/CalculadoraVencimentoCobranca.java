@@ -1,4 +1,4 @@
-package org.pires.springstudy.service;
+package org.pires.springstudy.service.onlyLogic;
 
 import java.time.LocalDate;
 

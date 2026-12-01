@@ -1,4 +1,4 @@
-package org.pires.springstudy.service;
+package org.pires.springstudy.service.scheduled;
 
 
 import lombok.extern.slf4j.Slf4j;
@@ -6,6 +6,7 @@ import org.pires.springstudy.infrastructure.entity.Aviso;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.repository.AvisoRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
+import org.pires.springstudy.service.MatriculaService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

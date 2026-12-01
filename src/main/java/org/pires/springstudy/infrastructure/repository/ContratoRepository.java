@@ -20,22 +20,24 @@ public interface ContratoRepository extends JpaRepository<Contrato, UUID> {
     Optional<Contrato> findByMatricula(Matricula matricula);
 
     @Query("""
-    SELECT ct from Contrato  ct JOIN ct.matricula m WHERE m.id IN
+    SELECT ct from Contrato  ct JOIN ct.matricula m JOIN m.aluno a WHERE m.id IN
     (
     SELECT m1.id FROM Cobranca c JOIN c.matriculaPlano cmp JOIN cmp.matricula m1
     WHERE c.dataDeVencimento < :dataAtual - 20 DAY AND c.statusCobranca = 'PENDENTE' and m1.status = 'ATIVA'
     AND c.id IN (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
     )
+    ORDER BY a.nome DESC
 """)
     List<Contrato> findContratosBloqueadosComAviso(@Param("dataAtual") LocalDate dataAtual);
 
     @Query("""
-    SELECT ct from Contrato  ct JOIN ct.matricula m WHERE m.id IN
+    SELECT ct from Contrato ct JOIN ct.matricula m  JOIN m.aluno a WHERE m.id IN
     (
     SELECT m1.id FROM Cobranca c JOIN c.matriculaPlano cmp JOIN cmp.matricula m1
     WHERE c.dataDeVencimento < :dataAtual - 20 DAY  AND c.statusCobranca = 'PENDENTE' and m1.status = 'ATIVA'
     and c.id not in (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
     )
+    ORDER BY a.nome DESC
 """)
     List<Contrato> findContratosBloqueadosSemAviso(@Param("dataAtual") LocalDate dataAtual);
 

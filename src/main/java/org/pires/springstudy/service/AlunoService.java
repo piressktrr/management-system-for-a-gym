@@ -119,7 +119,6 @@ public class AlunoService {
     }
 
 
-
     public List<AlunoResponseWithoutID> searchAlunoByStatusCobranca(StatusCobranca statusCobranca) {
 
         return cobrancaRepository.findAlunosByStatusCobranca(statusCobranca)

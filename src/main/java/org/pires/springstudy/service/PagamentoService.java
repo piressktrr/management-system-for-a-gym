@@ -4,7 +4,6 @@ package org.pires.springstudy.service;
 import org.pires.springstudy.infrastructure.entity.enums.*;
 import org.pires.springstudy.infrastructure.exceptions.CobrancaAlreadyPaidException;
 import org.pires.springstudy.infrastructure.exceptions.CobrancaCanceladaException;
-import org.pires.springstudy.infrastructure.exceptions.InvalidPaymentException;
 import org.pires.springstudy.infrastructure.exceptions.PaymentRefusedException;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
 import org.pires.springstudy.dtos.pagamento.ComprovantePagamentoResponse;
@@ -19,13 +18,13 @@ import org.pires.springstudy.infrastructure.repository.CobrancaMatriculaReposito
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.ComprovantePagamentoRepository;
 import org.pires.springstudy.infrastructure.repository.PagamentoRepository;
+import org.pires.springstudy.service.onlyLogic.CalculadoraVencimentoCobranca;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 

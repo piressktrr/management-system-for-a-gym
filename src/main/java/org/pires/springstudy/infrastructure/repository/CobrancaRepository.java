@@ -26,7 +26,8 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
             UUID matriculaId,
             StatusCobranca statusCobranca);
 
-
+    List<Cobranca> findAllByStatusCobranca(StatusCobranca statusCobranca);
+        
     List<Cobranca> findAllByMatriculaPlano_Matricula_Aluno_Cpf(String cpf);
 
     List<Cobranca> findByMatriculaPlano(MatriculaPlano matriculaPlano);
