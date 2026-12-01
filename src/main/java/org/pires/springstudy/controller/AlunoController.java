@@ -62,12 +62,20 @@ public class AlunoController {
         return new ResponseEntity<>(alunoService.searchAlunoByName(nome), HttpStatus.OK);
     }
 
-    @GetMapping("/cobrancas/cpf")
+    @GetMapping("/dividas/cpf")
     public ResponseEntity<AlunoCobrancasResponse> searchAlunoByCPFForCobrancas(@RequestParam("cpf")
                                                                                              @Valid @CPF String cpf) {
 
         return new ResponseEntity<>(alunoService.searchAlunoByCPFForCobrancas(cpf), HttpStatus.OK);
     }
+
+
+//    @GetMapping("/cobrancas/cpf")
+//    public ResponseEntity<AlunoCobrancasResponse> searchAlunoByCPFForCobrancas(@RequestParam("cpf")
+//                                                                               @Valid @CPF String cpf) {
+//
+//        return new ResponseEntity<>(alunoService.searchAlunoByCPFForCobrancas(cpf), HttpStatus.OK);
+//    }
 
 
     @GetMapping("/cobrancas/status")

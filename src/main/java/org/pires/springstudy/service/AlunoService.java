@@ -2,6 +2,7 @@ package org.pires.springstudy.service;
 
 
 import org.pires.springstudy.dtos.cobranca.CobrancaResponseSearch;
+import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.pires.springstudy.infrastructure.exceptions.DuplicateAlunoException;
 import org.pires.springstudy.infrastructure.exceptions.InvalidRequestException;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
@@ -84,11 +85,12 @@ public class AlunoService {
         var aluno = alunoRepository.findByCpf(cpfLimpo)
                 .orElseThrow(() -> new ResourceNotFoundException("Cpf Não cadastrado"));
 
-
+        // cobrancas pendentes e sem pagar a 20 dias
         var cobrancas = cobrancaRepository.findAllByMatriculaPlano_Matricula_Aluno_Cpf(cpfLimpo)
                 .stream()
-                .filter(c ->
-                        c.getDataDeVencimento().isBefore(getDataAtual().toLocalDate().minusDays(20)))
+                .filter(
+                        c -> c.getStatusCobranca().equals(StatusCobranca.PENDENTE))
+                .filter(c -> c.getDataDeVencimento().isBefore(getDataAtual().toLocalDate().minusDays(20)))
                 .map(c -> new CobrancaResponseSearch(
                         c.getId(),
                         c.getDataDeVencimento(),

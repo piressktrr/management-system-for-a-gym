@@ -41,7 +41,7 @@ public class CancelarMatriculasVencidas {
         // pq fica menos confuso assim, na minha visão.
 
         var cobrancasComContratoBloqueadoA20Dias
-                = cobrancaRepository.findCobrancaComContratoBloqueado(hoje);
+                = cobrancaRepository.findCobrancaComContratoBloqueadoSemEstaremEmAviso(hoje);
 
         var cobrancasParaCancelarVencidasA50Dias
                 = cobrancaRepository.findCobrancaComMatriculaAtivaParaSeremCanceladas(hoje);

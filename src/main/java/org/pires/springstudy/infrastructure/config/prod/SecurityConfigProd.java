@@ -57,7 +57,6 @@ public class SecurityConfigProd {
                         // Permite que todos possam fazer login, o de register por enquanto é so pra teste,
                         // mas o certo é deixar so usuarios acessarem p cadastrarem outros usuarios
                         .requestMatchers(HttpMethod.POST, "/v1/usuario/register").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/v1/alunos/cobrancas/cpf").hasRole("SUPER")
                         // Permite que todos possam se cadastrar
                         .anyRequest().authenticated()
                         // Qualquer outra requisiçao na api tera que estar com um usuario autenticado

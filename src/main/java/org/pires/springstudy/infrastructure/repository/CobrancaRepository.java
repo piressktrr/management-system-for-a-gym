@@ -11,7 +11,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,7 +25,6 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
             UUID matriculaId,
             StatusCobranca statusCobranca);
 
-    List<Cobranca> findAllByStatusCobranca(StatusCobranca statusCobranca);
         
     List<Cobranca> findAllByMatriculaPlano_Matricula_Aluno_Cpf(String cpf);
 
@@ -36,15 +34,15 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
     SELECT c FROM Cobranca c JOIN FETCH c.matriculaPlano mp JOIN FETCH mp.matricula m JOIN FETCH m.aluno a
     WHERE c.dataDeVencimento < :dataAtual - 20 DAY AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA' and
     c.id NOT IN (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
-    ORDER BY a.nome DESC
+    ORDER BY a.nome ASC
     """)
-    List<Cobranca> findCobrancaComContratoBloqueado(@Param("dataAtual") LocalDate dataAtual);
+    List<Cobranca> findCobrancaComContratoBloqueadoSemEstaremEmAviso(@Param("dataAtual") LocalDate dataAtual);
 
 
     @Query("""
     SELECT c FROM Cobranca c JOIN FETCH c.matriculaPlano mp JOIN FETCH mp.matricula m JOIN FETCH m.aluno a
     WHERE c.dataDeVencimento < :dataAtual - 50 DAY AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
-    ORDER BY a.nome DESC
+    ORDER BY a.nome ASC
     """)
     List<Cobranca> findCobrancaComMatriculaAtivaParaSeremCanceladas(@Param("dataAtual") LocalDate limite);
 
@@ -88,6 +86,8 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
     WHERE c.dataDeVencimento < :limite AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
 """)
     List<Aluno> findAlunosComContratoBloqueado(@Param("limite") LocalDate limite);
+
+    long countAllByStatusCobranca(StatusCobranca statusCobranca);
 
 }
 

@@ -26,7 +26,7 @@ public interface ContratoRepository extends JpaRepository<Contrato, UUID> {
     WHERE c.dataDeVencimento < :dataAtual - 20 DAY AND c.statusCobranca = 'PENDENTE' and m1.status = 'ATIVA'
     AND c.id IN (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
     )
-    ORDER BY a.nome DESC
+    ORDER BY a.nome ASC
 """)
     List<Contrato> findContratosBloqueadosComAviso(@Param("dataAtual") LocalDate dataAtual);
 
@@ -37,7 +37,7 @@ public interface ContratoRepository extends JpaRepository<Contrato, UUID> {
     WHERE c.dataDeVencimento < :dataAtual - 20 DAY  AND c.statusCobranca = 'PENDENTE' and m1.status = 'ATIVA'
     and c.id not in (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
     )
-    ORDER BY a.nome DESC
+    ORDER BY a.nome ASC
 """)
     List<Contrato> findContratosBloqueadosSemAviso(@Param("dataAtual") LocalDate dataAtual);
 
