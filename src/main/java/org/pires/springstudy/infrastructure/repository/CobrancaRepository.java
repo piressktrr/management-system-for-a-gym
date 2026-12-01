@@ -76,7 +76,7 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
         // com aquele status
     List<Aluno> findAlunosComCobrancaVencida(
             @Param("status") StatusCobranca statusCobranca,
-            @Param("dataAtual") LocalDateTime localDate);
+            @Param("dataAtual") LocalDate localDate);
 
 
 

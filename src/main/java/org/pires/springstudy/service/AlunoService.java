@@ -1,6 +1,7 @@
 package org.pires.springstudy.service;
 
 
+import org.pires.springstudy.dtos.cobranca.CobrancaResponseSearch;
 import org.pires.springstudy.infrastructure.exceptions.DuplicateAlunoException;
 import org.pires.springstudy.infrastructure.exceptions.InvalidRequestException;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
@@ -77,6 +78,32 @@ public class AlunoService {
 
     }
 
+    public AlunoCobrancasResponse searchAlunoByCPFForCobrancas(@RequestParam String cpf) {
+        String cpfLimpo = cpf.replaceAll("\\D", "");
+
+        var aluno = alunoRepository.findByCpf(cpfLimpo)
+                .orElseThrow(() -> new ResourceNotFoundException("Cpf Não cadastrado"));
+
+
+        var cobrancas = cobrancaRepository.findAllByMatriculaPlano_Matricula_Aluno_Cpf(cpfLimpo)
+                .stream()
+                .map(c -> new CobrancaResponseSearch(
+                        c.getDataDeVencimento(),
+                        c.getValorAPagar(),
+                        c.getStatusCobranca()
+                ))
+                .toList();
+
+
+        return new AlunoCobrancasResponse(
+                aluno.getId(),
+                aluno.getNome(),
+                aluno.getSobrenome(),
+                aluno.getSexo(), cobrancas
+        );
+
+    }
+
     public List<AlunoResponse> searchAlunoByName(@RequestParam String nome) {
 
         return alunoRepository.findAllByNome(nome)
@@ -91,19 +118,7 @@ public class AlunoService {
 
     }
 
-    public AlunoCobrancasResponse searchAlunoByCPFForCobrancas(@RequestParam String cpf) {
-        var aluno = alunoRepository.findByCpf(cpf.replaceAll("\\D", ""))
-                .orElseThrow(() -> new ResourceNotFoundException("Cpf Não cadastrado"));
 
-        // talvez seja melhor fazer isso com a busca por nome, por ser menos invasivo
-        var cobrancas = cobrancaRepository.findAllByMatriculaPlano_Matricula_Aluno_Cpf(cpf);
-        return new AlunoCobrancasResponse(
-                aluno.getId(),
-                aluno.getNome(),
-                aluno.getSobrenome(),
-                aluno.getSexo(), cobrancas);
-
-    }
 
     public List<AlunoResponseWithoutID> searchAlunoByStatusCobranca(StatusCobranca statusCobranca) {
 
@@ -117,7 +132,7 @@ public class AlunoService {
 
 
         return cobrancaRepository.findAlunosComCobrancaVencida(
-                        StatusCobranca.PENDENTE, getDataAtual()) // aplica o fuso do horario de brasilia
+                        StatusCobranca.PENDENTE, getDataAtual().toLocalDate()) // aplica o fuso do horario de brasilia
                 .stream()
                 .map(a -> new AlunoResponseWithoutID(a.getNome(), a.getSobrenome(), a.getSexo()))
                 .toList();
