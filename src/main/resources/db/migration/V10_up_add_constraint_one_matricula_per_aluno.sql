@@ -1,2 +1,3 @@
-ALTER TABLE matricula
-    ADD constraint uk_aluno UNIQUE (id_aluno, status);
+CREATE UNIQUE INDEX uq_one_aluno_per_matricula_ativa
+    ON matricula (id_aluno)
+    WHERE status in ('ATIVA')

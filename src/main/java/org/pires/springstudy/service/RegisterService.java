@@ -25,6 +25,7 @@ public class RegisterService {
     private final PlanoService planoService;
     private final CobrancaService cobrancaService;
     private final CobrancaMatriculaService cobrancaMatriculaService;
+    private final static BigDecimal precoCobrancaMatricula = BigDecimal.valueOf(60.0);
 
     public RegisterService(MatriculaService matriculaService, AlunoService alunoService,
                            ContratoService contratoService, MatriculaPlanoService matriculaPlanoService,
@@ -51,7 +52,7 @@ public class RegisterService {
                 plano, matricula);
 
         var cobrancaPlano = cobrancaService.saveCobrancaPlano(matricula_plano);
-        var cobrancaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(matricula, BigDecimal.valueOf(60.00));
+        var cobrancaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(matricula, precoCobrancaMatricula);
 
         return new RegistroResponse(
                 new AlunoResponseWithoutID(

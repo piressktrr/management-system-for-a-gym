@@ -72,7 +72,7 @@ public class MatriculaService {
                 new Matricula(aluno,
                         matriculaRequest.descricaoSaude(),
                         getDataAtual(),
-                        BigDecimal.valueOf(matriculaRequest.valorMatricula()),
+                        matriculaRequest.valorMatricula(),
                         StatusMatricula.ATIVA,
                         "",
                         null)

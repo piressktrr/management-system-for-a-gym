@@ -132,8 +132,8 @@ public class AlunoController {
 
     //-> rematriculas para um aluno ja existente,
     //chama o mesmo service de matricular do register
-    @PostMapping("/{idCobranca}/rematricular")
-    public ResponseEntity<?> rematricularAluno(@PathVariable @Valid RematriculaRegister rematriculaRegister){
+    @PostMapping("/rematricular")
+    public ResponseEntity<?> rematricularAluno(@RequestBody @Valid RematriculaRegister rematriculaRegister){
 
         return new ResponseEntity<>(rematriculaService.rematricularAluno(rematriculaRegister), HttpStatus.OK);
     }

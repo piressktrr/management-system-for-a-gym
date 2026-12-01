@@ -43,7 +43,7 @@ public class RematriculaService {
     private final CobrancaService cobrancaService;
     private final CobrancaMatriculaService cobrancaMatriculaService;
 
-
+    private final static BigDecimal precoRematricula = BigDecimal.valueOf(30.0);
     public RematriculaService(AlunoRepository alunoRepository,
                               MatriculaRepository matriculaRepository,
                               CobrancaRepository cobrancaRepository,
@@ -72,16 +72,13 @@ public class RematriculaService {
         Optional<Plano> plano = Optional.of(planoRepository.findById(rematriculaRegister.planoId())
                 .orElseThrow(() -> new PlanoNotFoundException("plano não encontrado na base de dados!!")));
 
-        List<Matricula> matriculaAntigaAluno = matriculaRepository.findAllMatriculasByAluno(aluno.get().getId())
-                .stream()
-                .filter(m -> !m.getStatus().equals(StatusMatricula.ATIVA))
-                .toList();
+        List<Matricula> matriculaAntigaAluno = matriculaRepository.findAllMatriculasByAluno(aluno.get().getId());
 
 
         List<Cobranca> cobrancas =
                 cobrancaRepository.findAllByMatriculaPlano_Matricula_Aluno_Cpf(aluno.get().getCpf())
                         .stream()
-                        .filter(c -> c.getStatusCobranca().equals(StatusCobranca.PAGA))
+                        .filter(c -> c.getStatusCobranca().equals(StatusCobranca.PENDENTE))
                         .toList();
 
 
@@ -98,7 +95,7 @@ public class RematriculaService {
             }
         });
 
-        if (cobrancas.isEmpty()) {
+        if (!cobrancas.isEmpty()) {
             throw new CobrancaIsPendenteForAluno("de algum modo, há cobranças pendentes para o aluno que está " +
                     "com a matricula cancelada/inativa!");
         }
@@ -106,10 +103,10 @@ public class RematriculaService {
         BigDecimal novaTaxaMatricula = BigDecimal.valueOf(30.0);
 
         Matricula novaMatricula = matriculaService.saveMatricula(
-                new MatriculaRequest("descriçao generica", 30.0),
+                new MatriculaRequest(rematriculaRegister.descricaoSaude(), precoRematricula),
                 aluno.get());
 
-        Contrato novoContrato = contratoService.saveContrato(new ContratoRequest("assinatura generica"),
+        Contrato novoContrato = contratoService.saveContrato(new ContratoRequest(rematriculaRegister.assinaturaAluno()),
                 novaMatricula);
 
         MatriculaPlano novaMatriculaPlano = matriculaPlanoService.saveMatriculaPlano(plano.get(), novaMatricula);
