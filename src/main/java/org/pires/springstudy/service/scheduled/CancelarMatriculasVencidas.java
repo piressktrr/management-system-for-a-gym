@@ -63,10 +63,10 @@ public class CancelarMatriculasVencidas {
                 matriculaService.cancelarMatriculaInadimplencia(cobranca.getMatriculaPlano().getMatricula().getId());
                 log.info("Houve o cancelamento da matricula com ID: {}", cobranca.getMatriculaPlano().getMatricula().getId());
             } catch (Exception e) {
-                log.error("Erro em 3 parametros: {} <->  {} <-> {}",
+                log.error("Erro em 3 parametros: {} <->  {}",
                         e.getMessage(),
                         cobranca.getMatriculaPlano().getMatricula().getId(),
-                        e.getStackTrace());
+                        e);
             }
 
         }

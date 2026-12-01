@@ -23,7 +23,7 @@ public class ContratoService {
 
     private final Clock clock;
 
-    public ContratoService(ContratoRepository contratoRepository,  Clock clock) {
+    public ContratoService(ContratoRepository contratoRepository, Clock clock) {
         this.contratoRepository = contratoRepository;
         this.clock = clock;
     }
@@ -54,6 +54,8 @@ public class ContratoService {
                     ),
                     contratoBloqueadoSemAviso.getDataAssinatura(),
                     contratoBloqueadoSemAviso.getAssinatura(),
+                    contratoBloqueadoSemAviso.getMatricula().getAluno().getNome(),
+                    contratoBloqueadoSemAviso.getMatricula().getAluno().getSobrenome(),
                     false
             ));
         });
@@ -61,21 +63,19 @@ public class ContratoService {
         contratosBloqueadosComAviso.forEach(contratoBloqueadoComAviso -> {
             response.add(new ContratoResponseSearch(
                     new MatriculaContratoResponse(
-                        contratoBloqueadoComAviso.getMatricula().getId(),
-                        contratoBloqueadoComAviso.getMatricula().getStatus()
+                            contratoBloqueadoComAviso.getMatricula().getId(),
+                            contratoBloqueadoComAviso.getMatricula().getStatus()
                     ),
                     contratoBloqueadoComAviso.getDataAssinatura(),
                     contratoBloqueadoComAviso.getAssinatura(),
+                    contratoBloqueadoComAviso.getMatricula().getAluno().getNome(),
+                    contratoBloqueadoComAviso.getMatricula().getAluno().getSobrenome(),
                     true
             ));
         });
 
         return response;
     }
-
-
-
-
 
 
     private LocalDateTime getDataAtual() {

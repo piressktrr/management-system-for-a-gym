@@ -8,5 +8,6 @@ import org.pires.springstudy.infrastructure.entity.Matricula;
 
 import java.time.LocalDateTime;
 
-public record ContratoResponseSearch(MatriculaContratoResponse matricula, LocalDateTime dataAssinatura, String assinatura, boolean avisoRegistrado) {
+public record ContratoResponseSearch(MatriculaContratoResponse matricula, LocalDateTime dataAssinatura,
+                                     String assinatura, String nomeAluno, String sobrenomeAluno, boolean avisoRegistrado) {
 }

@@ -87,7 +87,10 @@ public class AlunoService {
 
         var cobrancas = cobrancaRepository.findAllByMatriculaPlano_Matricula_Aluno_Cpf(cpfLimpo)
                 .stream()
+                .filter(c ->
+                        c.getDataDeVencimento().isBefore(getDataAtual().toLocalDate().minusDays(20)))
                 .map(c -> new CobrancaResponseSearch(
+                        c.getId(),
                         c.getDataDeVencimento(),
                         c.getValorAPagar(),
                         c.getStatusCobranca()
