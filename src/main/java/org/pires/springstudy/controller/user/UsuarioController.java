@@ -1,16 +1,17 @@
 package org.pires.springstudy.controller.user;
 
+
+import org.pires.springstudy.dtos.usuario.UsuarioRequest;
+import org.pires.springstudy.dtos.usuario.UsuarioResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
-import org.pires.springstudy.dtos.request.user.UsuarioRequest;
-import org.pires.springstudy.dtos.response.user.UsuarioResponse;
 import org.pires.springstudy.service.UsuarioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController()
-@RequestMapping("/usuario")
+@RequestMapping("/v1/usuario")
 public class UsuarioController { // logica de crud
 
     private final UsuarioService usuarioService;

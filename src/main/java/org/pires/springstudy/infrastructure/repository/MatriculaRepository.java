@@ -17,7 +17,7 @@ public interface MatriculaRepository extends JpaRepository<Matricula, UUID> {
 
     @Query("""
     SELECT matriculas FROM Matricula matriculas WHERE matriculas.aluno.id = :alunoId
-""")
+    """)
     List<Matricula> findAllMatriculasByAluno(@Param("alunoId")  UUID alunoId);
 
 }

@@ -1,10 +1,11 @@
 package org.pires.springstudy.service;
 
-import org.pires.springstudy.dtos.request.user.UsuarioRequest;
-import org.pires.springstudy.dtos.response.user.UsuarioResponse;
-import org.pires.springstudy.infrastructure.entity.Usuario;
-import org.pires.springstudy.infrastructure.exceptions.ConflictBySaveLoginForUser;
+
+import org.pires.springstudy.infrastructure.exceptions.DuplicateUsuarioException;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
+import org.pires.springstudy.dtos.usuario.UsuarioRequest;
+import org.pires.springstudy.dtos.usuario.UsuarioResponse;
+import org.pires.springstudy.infrastructure.entity.Usuario;
 import org.pires.springstudy.infrastructure.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -45,16 +46,16 @@ public class UsuarioService { // regras de negocio + lógica
         usuarioRepository.deleteUserByIdentificadorLogin(identificadorLogin.toLowerCase());
     }
 
-    public void checkLoginSaveUser(String identificadorLogin) {
+    private void checkLoginSaveUser(String identificadorLogin) {
         // regra de negocio para verificar se o email já existe na hora de cadastrar usuário
         if (checkLoginDataBase(identificadorLogin.toLowerCase())) {
-            throw new ConflictBySaveLoginForUser("Email ja cadastrado para usuario");
+            throw new DuplicateUsuarioException("Email ja cadastrado para usuario");
             // ja ta validando com o handler na minha pasta de exceptions
         }
 
     }
 
-    public boolean checkLoginDataBase(String identificadorLogin) {
+    private boolean checkLoginDataBase(String identificadorLogin) {
         return usuarioRepository.existsByidentificadorLogin(identificadorLogin.toLowerCase());
         // checa para ver se o email ta cadastrado no banco de dados, pode ser usado para outras funções
     }

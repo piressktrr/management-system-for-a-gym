@@ -26,7 +26,7 @@ public class Plano {
 
     @Column(nullable = false, length = 30, unique = true)
     @Enumerated(EnumType.STRING)
-    private TipoPlano tipoPlano; // vou expor isso aqui pra matricula associar o id do planoId
+    private TipoPlano tipoPlano; // vou expor isso aqui pra matricula associar o idCobranca do planoId
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal valorPlano;

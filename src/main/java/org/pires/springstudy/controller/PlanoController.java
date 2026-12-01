@@ -1,9 +1,8 @@
 package org.pires.springstudy.controller;
 
-import org.pires.springstudy.dtos.PlanoResponseSearch;
-import org.pires.springstudy.dtos.response.alunoRegister.AlunoResponse;
-import org.pires.springstudy.dtos.response.alunoRegister.PlanoResponse;
-import org.pires.springstudy.dtos.response.alunoSearch.AlunoResponseSearch;
+
+import org.pires.springstudy.dtos.aluno.AlunoResponse;
+import org.pires.springstudy.dtos.plano.PlanoResponse;
 import org.pires.springstudy.infrastructure.entity.Plano;
 import org.pires.springstudy.service.MatriculaPlanoService;
 import org.pires.springstudy.service.PlanoService;
@@ -15,7 +14,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/planos")
+@RequestMapping("/v1/planos")
 public class PlanoController {
     private final PlanoService planoService;
     private final MatriculaPlanoService matriculaPlanoService;
@@ -27,14 +26,16 @@ public class PlanoController {
 
 
     @GetMapping("/all")
-    public ResponseEntity<List<PlanoResponseSearch>> getPlanos() {
-        return new ResponseEntity<>(planoService.getPlanos(), HttpStatus.FOUND);
+    public ResponseEntity<List<PlanoResponse>> getPlanos() {
+        return new ResponseEntity<>(planoService.getPlanos(), HttpStatus.OK);
 
     }
 
     @GetMapping("/{planoId}/alunos")
-    public ResponseEntity<List<AlunoResponseSearch>> searchAlunosByTipoPlano(@PathVariable("planoId") Long planoId) {
+    public ResponseEntity<List<AlunoResponse>> searchAlunosByTipoPlano(@PathVariable("planoId") Long planoId) {
 
         return new ResponseEntity<>(matriculaPlanoService.findAlunosByPlanoId(planoId), HttpStatus.OK);
     }
+
+
 }
