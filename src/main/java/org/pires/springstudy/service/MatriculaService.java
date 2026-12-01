@@ -1,7 +1,6 @@
 package org.pires.springstudy.service;
 
 
-
 import lombok.extern.slf4j.Slf4j;
 import org.pires.springstudy.infrastructure.exceptions.*;
 import org.pires.springstudy.dtos.aluno.AlunoResponse;
@@ -115,12 +114,13 @@ public class MatriculaService {
             throw new InvalidMatriculaUpdateException("Uma matricula cancelada ou inativa não pode ser alterada");
         }
 
-        if (email.equals(aluno.getEmail()) && alunoRepository.existsByEmailAndIdNot(email, aluno.getId())) {
+        if (!email.equals(aluno.getEmail()) && alunoRepository.existsByEmailAndIdNot(email, aluno.getId())) {
 
             throw new DuplicateAlunoException("Já existe um aluno com essas credenciais!!");
         }
 
-        if (telefone.equals(aluno.getTelefone())) {
+        if (!telefone.equals(aluno.getTelefone()) && alunoRepository.existsByTelefone(telefone)) {
+
             throw new DuplicateAlunoException("Já existe um aluno com essas credenciais!!");
         }
 
@@ -162,22 +162,18 @@ public class MatriculaService {
 
 
     // Coloquei requires new pq com a transaçao do cancelarMatriculas ela vai ser interrompida até acabar essa
-    // mas o mandatory faz um papel parecido, entao provavelmente é uma das duas
     // requires new faz esse transactional todo e pausa o chamador dele para não ocasionar erros, até concluir essa
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW)
     public void cancelarMatriculaInadimplencia(UUID matriculaId) {
-        try {
-            cancelarMatricula(matriculaId,
-                    new CancelamentoMatriculaRequest("Por inadimplência, cobrança sem pagar há mais de 50 dias!!"));
-        } catch (Exception e) {
-            log.info(e.getLocalizedMessage());
 
-        }
+        cancelarMatricula(matriculaId,
+                new CancelamentoMatriculaRequest("Por inadimplência, cobrança sem pagar há mais de 50 dias!!"));
+
     }
 
 
     // Metodo que coordena varias etapas para cancelar uma matricula
-    private void cancelarMatricula(UUID matriculaId, CancelamentoMatriculaRequest cancelamentoMatriculaRequest){
+    private void cancelarMatricula(UUID matriculaId, CancelamentoMatriculaRequest cancelamentoMatriculaRequest) {
         // O service busca  matrícula e usa suas relações para chegar ao aluno (`matricula.getAluno()`),
         // Ao contrato e ao vínculo atual em `MatriculaPlano`.
 
@@ -210,8 +206,6 @@ public class MatriculaService {
                                 "A matrícula não possui contrato para encerrar."));
 
 
-
-
         // Atualiza o vínculo individual do aluno com o plano, sem alterar
         // o registro do plano compartilhado no catálogo.
         matriculaPlano.setDataFim(getDataAtual().toLocalDate());
@@ -229,8 +223,8 @@ public class MatriculaService {
     }
 
 
-    @Transactional(rollbackFor =  Exception.class)
-    public MatriculaAlunoResponse alterarPlanoAluno(UUID matriculaId, long idNovoPlano){
+    @Transactional(rollbackFor = Exception.class)
+    public MatriculaAlunoResponse alterarPlanoAluno(UUID matriculaId, long idNovoPlano) {
 
         var plano = planoRepository.findById(idNovoPlano)
                 .orElseThrow(() -> new PlanoNotFoundException("Recurso do plano não encontrado na base de dados!!"));
@@ -250,12 +244,12 @@ public class MatriculaService {
         if (matriculaPlano.isEmpty()) {
             // [refactor] antes: IllegalCredentialsException
             throw new InvalidPlanoChangeException("Nenhum plano encontrado ja salvo para essa matricula");
-        } else if(cobranca.isEmpty()) {
+        } else if (cobranca.isEmpty()) {
             throw new ResourceNotFoundException("Recursos de várias cobranças nao encontrados para o plano!");
         }
 
         // provavelmente tem como tirar esse monte de if e deixar mais clean
-        if (matricula.getStatus().equals(StatusMatricula.CANCELADA) ) {
+        if (matricula.getStatus().equals(StatusMatricula.CANCELADA)) {
             // [refactor] antes: IllegalCredentialsException
             throw new InvalidPlanoChangeException("A matricula está cancelada, impossivel alterar plano!!");
         }
@@ -277,7 +271,7 @@ public class MatriculaService {
         }
 
         // usando o getLast para pegar a ultima matriculaPlano que provavelmente está ativa
-        if (cobranca.getFirst().getStatusCobranca().equals(StatusCobranca.CANCELADA))  {
+        if (cobranca.getFirst().getStatusCobranca().equals(StatusCobranca.CANCELADA)) {
             throw new InvalidPlanoChangeException("A cobrança está cancelada ou pendente, " +
                     "um plano só pode ser trocado com a cobrança em dia!!");
 
@@ -296,13 +290,12 @@ public class MatriculaService {
         cobranca.getFirst().setValorAPagar(plano.getValorPlano());
 
 
-
         return new MatriculaAlunoResponse(matriculaId,
                 new AlunoResponse(newMatriculaPlano.getMatricula().getAluno().getId(),
                         newMatriculaPlano.getMatricula().getAluno().getNome(),
                         newMatriculaPlano.getMatricula().getAluno().getSobrenome(),
                         newMatriculaPlano.getMatricula().getAluno().getSexo()
-                        ),
+                ),
                 newMatriculaPlano.getMatricula().getDataMatricula(),
                 newMatriculaPlano.getMatricula().getStatus());
 

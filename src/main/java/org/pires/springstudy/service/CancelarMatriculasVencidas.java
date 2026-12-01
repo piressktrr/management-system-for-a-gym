@@ -33,42 +33,47 @@ public class CancelarMatriculasVencidas {
 
     @Scheduled(cron = "0 1 7 * * MON-SUN", zone = "America/Sao_Paulo")
     @Transactional(rollbackFor = Exception.class)
-    public void rotinaDiariaParaVerificacaoDeCancelamentoDeMatriculas(){
-        LocalDate limiteAviso = LocalDate.from(getDataAtual().minusDays(20));
-        LocalDate limiteCancelamentoMatricula = LocalDate.from(getDataAtual().minusDays(50));
+    public void rotinaDiariaParaVerificacaoDeCancelamentoDeMatriculas() {
+        LocalDate hoje = LocalDate.from(getDataAtual());
 
-        var cobrancasComContratoBloqueado
-                = cobrancaRepository.findCobrancaComContratoBloqueado(limiteAviso);
+        // eu preferi fazer 2 querys parecidas no repository e utilizar a aritmetica nativa do hibernate
+        // pq fica menos confuso assim, na minha visão.
+
+        var cobrancasComContratoBloqueadoA20Dias
+                = cobrancaRepository.findCobrancaComContratoBloqueado(hoje);
 
         var cobrancasParaCancelarVencidasA50Dias
-                = cobrancaRepository.findCobrancaComContratoParaSerCancelado(limiteCancelamentoMatricula);
+                = cobrancaRepository.findCobrancaComMatriculaAtivaParaSeremCanceladas(hoje);
 
-        for (Cobranca cobranca : cobrancasComContratoBloqueado) {
-            if (avisoRepository.findAvisoByCobranca(cobranca.getId()).isEmpty()) {
-                avisoRepository.save(Aviso.builder()
-                        .cobranca(cobranca)
-                        .cpfAluno(cobranca.getMatriculaPlano().getMatricula().getAluno().getCpf())
-                        .diaDoAviso(getDataAtual())
-                        .build());
-            }
+        for (Cobranca cobranca : cobrancasComContratoBloqueadoA20Dias) {
+
+            avisoRepository.save(Aviso.builder()
+                    .cobranca(cobranca)
+                    .cpfAluno(cobranca.getMatriculaPlano().getMatricula().getAluno().getCpf())
+                    .diaDoAviso(getDataAtual())
+                    .build());
+
         }
-
 
 
         for (Cobranca cobranca : cobrancasParaCancelarVencidasA50Dias) {
 
             try {
                 matriculaService.cancelarMatriculaInadimplencia(cobranca.getMatriculaPlano().getMatricula().getId());
+                log.info("Houve o cancelamento da matricula com ID: {}", cobranca.getMatriculaPlano().getMatricula().getId());
             } catch (Exception e) {
-                log.info(e.getMessage());
+                log.error("Erro em 3 parametros: {} <->  {} <-> {}",
+                        e.getMessage(),
+                        e.getLocalizedMessage(),
+                        cobranca.getMatriculaPlano().getMatricula().getId());
             }
-            log.info("Houve o cancelamento da matricula com ID: {}", cobranca.getMatriculaPlano().getMatricula().getId());
+
         }
 
 
     }
 
-    private LocalDateTime getDataAtual(){
+    private LocalDateTime getDataAtual() {
         return LocalDateTime.now(clock);
     }
 }

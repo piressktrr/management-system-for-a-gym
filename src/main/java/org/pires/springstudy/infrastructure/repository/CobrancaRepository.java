@@ -76,18 +76,18 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
 
     @Query("""
     SELECT c FROM Cobranca c JOIN FETCH c.matriculaPlano mp JOIN FETCH mp.matricula m JOIN FETCH m.aluno a
-    WHERE c.dataDeVencimento < :limite AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
+    WHERE c.dataDeVencimento < :dataAtual - 20 DAY AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA' and
+    c.id NOT IN (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
     ORDER BY a.nome DESC
-""")
-    List<Cobranca> findCobrancaComContratoBloqueado(@Param("limite") LocalDate limite);
+    """)
+    List<Cobranca> findCobrancaComContratoBloqueado(@Param("dataAtual") LocalDate dataAtual);
 
 
-    // a mesma da de cima, porem o limite a ser passado é 50 dias.
     @Query("""
     SELECT c FROM Cobranca c JOIN FETCH c.matriculaPlano mp JOIN FETCH mp.matricula m JOIN FETCH m.aluno a
-    WHERE c.dataDeVencimento < :limite AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
+    WHERE c.dataDeVencimento < :dataAtual - 50 DAY AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
     ORDER BY a.nome DESC
-""")
-    List<Cobranca> findCobrancaComContratoParaSerCancelado(@Param("limite") LocalDate limite);
+    """)
+    List<Cobranca> findCobrancaComMatriculaAtivaParaSeremCanceladas(@Param("dataAtual") LocalDate limite);
 }
 

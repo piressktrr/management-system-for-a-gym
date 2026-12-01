@@ -72,19 +72,16 @@ public class PagamentoService {
             throw new CobrancaCanceladaException("The cobranca has been cancelada!!");
         }
 
-        if (cobranca.getMatriculaPlano().getDataFim() != null) {
-            // [refactor] antes: IllegalCredentialsException
-            throw new InvalidPaymentException("A data fim da assinatura do plano é diferente de nula, " +
-                    "   logo ele está invalido!");
-        }
-
         // se for dinheiro ou aprovada, salva a proxima cobranca e o pagamento aprovado
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
-            LocalDate proximaCobrancaMensal;
+            LocalDate proximaCobrancaMensal = null;
             Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest);
 
             // se a matricula nao estiver cancelada mas com cobrança pendente ele gera a proxima cobrança
+            if (!cobranca.getMatriculaPlano().getMatricula().getStatus().equals(StatusMatricula.CANCELADA)){
                 proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
+            }
+
 
                 var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
                         proximaCobrancaMensal,
