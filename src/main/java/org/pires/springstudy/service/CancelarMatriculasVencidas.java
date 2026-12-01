@@ -33,7 +33,7 @@ public class CancelarMatriculasVencidas {
 
     @Scheduled(cron = "0 1 7 * * MON-SUN", zone = "America/Sao_Paulo")
     @Transactional(rollbackFor = Exception.class)
-    public void tempoAtual(){
+    public void rotinaDiariaParaVerificacaoDeCancelamentoDeMatriculas(){
         LocalDate limiteAviso = LocalDate.from(getDataAtual().minusDays(20));
         LocalDate limiteCancelamentoMatricula = LocalDate.from(getDataAtual().minusDays(50));
 
@@ -43,21 +43,25 @@ public class CancelarMatriculasVencidas {
         var cobrancasParaCancelarVencidasA50Dias
                 = cobrancaRepository.findCobrancaComContratoParaSerCancelado(limiteCancelamentoMatricula);
 
-        for (int i = 0; i < cobrancasComContratoBloqueado.toArray().length; i++) {
-
-            if (avisoRepository.findAvisoByCobranca(cobrancasComContratoBloqueado.get(i).getId()).isEmpty()) {
+        for (Cobranca cobranca : cobrancasComContratoBloqueado) {
+            if (avisoRepository.findAvisoByCobranca(cobranca.getId()).isEmpty()) {
                 avisoRepository.save(Aviso.builder()
-                        .cobranca(cobrancasComContratoBloqueado.get(i))
-                        .cpfAluno(cobrancasComContratoBloqueado.get(i).getMatriculaPlano().getMatricula().getAluno().getCpf())
+                        .cobranca(cobranca)
+                        .cpfAluno(cobranca.getMatriculaPlano().getMatricula().getAluno().getCpf())
                         .diaDoAviso(getDataAtual())
                         .build());
             }
-
         }
+
+
 
         for (Cobranca cobranca : cobrancasParaCancelarVencidasA50Dias) {
 
-            matriculaService.cancelarMatriculaInadimplencia(cobranca.getMatriculaPlano().getMatricula().getId());
+            try {
+                matriculaService.cancelarMatriculaInadimplencia(cobranca.getMatriculaPlano().getMatricula().getId());
+            } catch (Exception e) {
+                log.info(e.getMessage());
+            }
             log.info("Houve o cancelamento da matricula com ID: {}", cobranca.getMatriculaPlano().getMatricula().getId());
         }
 

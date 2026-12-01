@@ -16,7 +16,7 @@ public interface AvisoRepository extends JpaRepository<Aviso, Long> {
 
     // tirei o optional pq vai dar falhas com muitas cobrancas
     @Query("""
-    SELECT av FROM Aviso av JOIN av.cobranca avc WHERE avc.id NOT IN (SELECT c FROM Cobranca c WHERE c.id = :cobranca)
+    SELECT c FROM Cobranca c WHERE c.id NOT IN (SELECT avc.id FROM Aviso av  JOIN av.cobranca avc)
 """)
     List<Aviso> findAvisoByCobranca(@Param("cobranca") UUID cobranca);
 }

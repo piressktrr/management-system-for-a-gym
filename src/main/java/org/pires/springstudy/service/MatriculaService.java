@@ -111,17 +111,16 @@ public class MatriculaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Aluno não encontrado na matricula")).getAluno();
 
         if (matricula.getStatus() != StatusMatricula.ATIVA) {
-            // [refactor] antes: IllegalArgumentException
+
             throw new InvalidMatriculaUpdateException("Uma matricula cancelada ou inativa não pode ser alterada");
         }
 
-        if (!email.equals(aluno.getEmail()) && alunoRepository.existsByEmailAndIdNot(email, aluno.getId())) {
-            // [refactor] antes: IllegalCredentialsException
+        if (email.equals(aluno.getEmail()) && alunoRepository.existsByEmailAndIdNot(email, aluno.getId())) {
+
             throw new DuplicateAlunoException("Já existe um aluno com essas credenciais!!");
         }
 
-        if (!telefone.equals(aluno.getTelefone())) {
-            // [refactor] antes: IllegalCredentialsException
+        if (telefone.equals(aluno.getTelefone())) {
             throw new DuplicateAlunoException("Já existe um aluno com essas credenciais!!");
         }
 
@@ -172,7 +171,7 @@ public class MatriculaService {
                     new CancelamentoMatriculaRequest("Por inadimplência, cobrança sem pagar há mais de 50 dias!!"));
         } catch (Exception e) {
             log.info(e.getLocalizedMessage());
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+
         }
     }
 
@@ -242,6 +241,9 @@ public class MatriculaService {
         var matriculaPlano =
                 matriculaPlanoRepository.findAllByMatriculaAndDataFimIsNull(matricula);
 
+        if (matriculaPlano.isEmpty()) {
+            throw new ResourceNotFoundException("A lista de matricula-plano do aluno está vazia!!");
+        }
 
         var cobranca = cobrancaRepository.findByMatriculaPlano(matriculaPlano.getLast());
 

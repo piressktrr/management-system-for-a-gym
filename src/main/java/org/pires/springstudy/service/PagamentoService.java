@@ -83,9 +83,7 @@ public class PagamentoService {
             LocalDate proximaCobrancaMensal;
             Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest);
 
-
             // se a matricula nao estiver cancelada mas com cobrança pendente ele gera a proxima cobrança
-            if (!cobranca.getMatriculaPlano().getMatricula().getStatus().equals(StatusMatricula.CANCELADA)) {
                 proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
 
                 var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
@@ -98,18 +96,7 @@ public class PagamentoService {
                         proximaCobrancaMensal,
                         comprovantePagamento.getDataHoraPagamento(),
                         comprovantePagamento.getValorPagamento());
-            } else {
-                // se nao ele so aceita o pagamento
-                var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
-                        null,
-                        pagamento.getDataPagamento(), pagamento.getValor()));
 
-                return new ComprovantePagamentoResponse(
-                        new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
-                        null,
-                        comprovantePagamento.getDataHoraPagamento(),
-                        comprovantePagamento.getValorPagamento());
-            }
         } else {
             // se nao for dinheiro/aprovada, salva o pagamento como recusado
             pagamentoRepository.save(new Pagamento(
