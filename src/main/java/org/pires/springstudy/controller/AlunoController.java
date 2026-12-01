@@ -87,10 +87,11 @@ public class AlunoController {
 
 
     @GetMapping("/search/contratos")
-    public ResponseEntity<?> searchAlunosByContrato(@RequestParam StatusContrato statusContrato) {
+    public ResponseEntity<List<AlunoResponseWithoutID>> searchAlunosByContrato(@RequestParam StatusContrato statusContrato) {
 
         return new ResponseEntity<>(alunoService.searchAlunosByContratoStatus(statusContrato), HttpStatus.OK);
     }
+
 
 
     @GetMapping("/{alunoId}/matriculas")

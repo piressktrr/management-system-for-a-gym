@@ -19,6 +19,26 @@ public interface ContratoRepository extends JpaRepository<Contrato, UUID> {
     // Recupera o contrato que será encerrado junto com a matrícula.
     Optional<Contrato> findByMatricula(Matricula matricula);
 
+    @Query("""
+    SELECT ct from Contrato  ct JOIN ct.matricula m WHERE m.id IN
+    (
+    SELECT m1.id FROM Cobranca c JOIN c.matriculaPlano cmp JOIN cmp.matricula m1
+    WHERE c.dataDeVencimento < :dataAtual - 20 DAY AND c.statusCobranca = 'PENDENTE' and m1.status = 'ATIVA'
+    AND c.id IN (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
+    )
+""")
+    List<Contrato> findContratosBloqueadosComAviso(@Param("dataAtual") LocalDate dataAtual);
+
+    @Query("""
+    SELECT ct from Contrato  ct JOIN ct.matricula m WHERE m.id IN
+    (
+    SELECT m1.id FROM Cobranca c JOIN c.matriculaPlano cmp JOIN cmp.matricula m1
+    WHERE c.dataDeVencimento < :dataAtual - 20 DAY  AND c.statusCobranca = 'PENDENTE' and m1.status = 'ATIVA'
+    and c.id not in (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
+    )
+""")
+    List<Contrato> findContratosBloqueadosSemAviso(@Param("dataAtual") LocalDate dataAtual);
+
     // cancelado anteriormente -> busca de alunos que já foram cancelados e podendo repetir aluno que ta ativo agora
     @Query("""
     SELECT a FROM Contrato c JOIN c.matricula m  JOIN m.aluno a WHERE c.dataEncerramento IS NOT NULL
@@ -46,4 +66,5 @@ public interface ContratoRepository extends JpaRepository<Contrato, UUID> {
     )
 """)
     List<Aluno> findAlunosComContratoAtivo(@Param("limite") LocalDate limite);
+
 }

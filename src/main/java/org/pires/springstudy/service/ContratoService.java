@@ -2,20 +2,30 @@ package org.pires.springstudy.service;
 
 
 import org.pires.springstudy.dtos.contrato.ContratoRequest;
+import org.pires.springstudy.dtos.contrato.ContratoResponse;
+import org.pires.springstudy.dtos.contrato.ContratoResponseSearch;
+import org.pires.springstudy.dtos.matricula.MatriculaContratoResponse;
 import org.pires.springstudy.infrastructure.entity.Contrato;
 import org.pires.springstudy.infrastructure.entity.Matricula;
+import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.ContratoRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class ContratoService {
 
     private final ContratoRepository contratoRepository;
 
-    public ContratoService(ContratoRepository contratoRepository) {
+    private final Clock clock;
+
+    public ContratoService(ContratoRepository contratoRepository,  Clock clock) {
         this.contratoRepository = contratoRepository;
+        this.clock = clock;
     }
 
     public Contrato saveContrato(ContratoRequest contrato, Matricula matricula) {
@@ -28,5 +38,48 @@ public class ContratoService {
                 ));
     }
 
+    public List<ContratoResponseSearch> searchContratosBloqueadoWithAvisoOrNot() {
+        List<ContratoResponseSearch> response = new ArrayList<>();
+
+        List<Contrato> contratosBloqueadosComAviso = contratoRepository.findContratosBloqueadosComAviso
+                (getDataAtual().toLocalDate());
+        List<Contrato> contratosBloqueadosSemAviso = contratoRepository.findContratosBloqueadosSemAviso
+                (getDataAtual().toLocalDate());
+
+        contratosBloqueadosSemAviso.forEach(contratoBloqueadoSemAviso -> {
+            response.add(new ContratoResponseSearch(
+                    new MatriculaContratoResponse(
+                            contratoBloqueadoSemAviso.getMatricula().getId(),
+                            contratoBloqueadoSemAviso.getMatricula().getStatus()
+                    ),
+                    contratoBloqueadoSemAviso.getDataAssinatura(),
+                    contratoBloqueadoSemAviso.getAssinatura(),
+                    false
+            ));
+        });
+
+        contratosBloqueadosComAviso.forEach(contratoBloqueadoComAviso -> {
+            response.add(new ContratoResponseSearch(
+                    new MatriculaContratoResponse(
+                        contratoBloqueadoComAviso.getMatricula().getId(),
+                        contratoBloqueadoComAviso.getMatricula().getStatus()
+                    ),
+                    contratoBloqueadoComAviso.getDataAssinatura(),
+                    contratoBloqueadoComAviso.getAssinatura(),
+                    true
+            ));
+        });
+
+        return response;
+    }
+
+
+
+
+
+
+    private LocalDateTime getDataAtual() {
+        return LocalDateTime.now(clock);
+    }
 
 }

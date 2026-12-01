@@ -64,8 +64,8 @@ public class CancelarMatriculasVencidas {
             } catch (Exception e) {
                 log.error("Erro em 3 parametros: {} <->  {} <-> {}",
                         e.getMessage(),
-                        e.getLocalizedMessage(),
-                        cobranca.getMatriculaPlano().getMatricula().getId());
+                        cobranca.getMatriculaPlano().getMatricula().getId(),
+                        e.getStackTrace());
             }
 
         }

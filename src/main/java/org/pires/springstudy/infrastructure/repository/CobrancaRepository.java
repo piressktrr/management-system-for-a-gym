@@ -18,6 +18,35 @@ import java.util.UUID;
 @Repository
 public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
 
+    // Busca somente pendências da matrícula solicitada, não cobranças de outros alunos.
+    // O nome percorre os campos Java:
+    // `Cobranca.idMatriculaPlano → MatriculaPlano.matricula → Matricula.idCobranca`,
+    // e restringe a consulta às cobranças com o status informado.
+    List<Cobranca> findAllByMatriculaPlano_Matricula_IdAndStatusCobranca(
+            UUID matriculaId,
+            StatusCobranca statusCobranca);
+
+
+    List<Cobranca> findAllByMatriculaPlano_Matricula_Aluno_Cpf(String cpf);
+
+    List<Cobranca> findByMatriculaPlano(MatriculaPlano matriculaPlano);
+
+    @Query("""
+    SELECT c FROM Cobranca c JOIN FETCH c.matriculaPlano mp JOIN FETCH mp.matricula m JOIN FETCH m.aluno a
+    WHERE c.dataDeVencimento < :dataAtual - 20 DAY AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA' and
+    c.id NOT IN (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
+    ORDER BY a.nome DESC
+    """)
+    List<Cobranca> findCobrancaComContratoBloqueado(@Param("dataAtual") LocalDate dataAtual);
+
+
+    @Query("""
+    SELECT c FROM Cobranca c JOIN FETCH c.matriculaPlano mp JOIN FETCH mp.matricula m JOIN FETCH m.aluno a
+    WHERE c.dataDeVencimento < :dataAtual - 50 DAY AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
+    ORDER BY a.nome DESC
+    """)
+    List<Cobranca> findCobrancaComMatriculaAtivaParaSeremCanceladas(@Param("dataAtual") LocalDate limite);
+
     @Query("""
         SELECT DISTINCT a
         FROM Cobranca c
@@ -51,19 +80,6 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
 
 
 
-    // Busca somente pendências da matrícula solicitada, não cobranças de outros alunos.
-    // O nome percorre os campos Java:
-    // `Cobranca.idMatriculaPlano → MatriculaPlano.matricula → Matricula.idCobranca`,
-    // e restringe a consulta às cobranças com o status informado.
-    List<Cobranca> findAllByMatriculaPlano_Matricula_IdAndStatusCobranca(
-            UUID matriculaId,
-            StatusCobranca statusCobranca);
-
-
-    List<Cobranca> findAllByMatriculaPlano_Matricula_Aluno_Cpf(String cpf);
-
-    List<Cobranca> findByMatriculaPlano(MatriculaPlano matriculaPlano);
-
     // busca alunos que tao com o contrato bloqueado, pq o status ta pendente, matricula ativa
     // e sem pagar a 20 dias a cobrança
     @Query("""
@@ -72,22 +88,5 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
 """)
     List<Aluno> findAlunosComContratoBloqueado(@Param("limite") LocalDate limite);
 
-
-
-    @Query("""
-    SELECT c FROM Cobranca c JOIN FETCH c.matriculaPlano mp JOIN FETCH mp.matricula m JOIN FETCH m.aluno a
-    WHERE c.dataDeVencimento < :dataAtual - 20 DAY AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA' and
-    c.id NOT IN (SELECT avc.id FROM Aviso av JOIN av.cobranca avc)
-    ORDER BY a.nome DESC
-    """)
-    List<Cobranca> findCobrancaComContratoBloqueado(@Param("dataAtual") LocalDate dataAtual);
-
-
-    @Query("""
-    SELECT c FROM Cobranca c JOIN FETCH c.matriculaPlano mp JOIN FETCH mp.matricula m JOIN FETCH m.aluno a
-    WHERE c.dataDeVencimento < :dataAtual - 50 DAY AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
-    ORDER BY a.nome DESC
-    """)
-    List<Cobranca> findCobrancaComMatriculaAtivaParaSeremCanceladas(@Param("dataAtual") LocalDate limite);
 }
 

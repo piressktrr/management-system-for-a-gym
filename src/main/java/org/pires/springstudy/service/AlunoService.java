@@ -46,9 +46,7 @@ public class AlunoService {
         this.clock = clock;
     }
 
-    public LocalDateTime getDataAtual() {
-        return LocalDateTime.now(clock);
-    }
+
 
     public Aluno saveAluno(AlunoRequest alunoRequest) {
 
@@ -175,6 +173,8 @@ public class AlunoService {
 
     }
 
+
+
     private Endereco searchByNumComplCep(AlunoRequest alunoRequest, String cepSemCaracteres, String complementoNormalizado) {
 
 
@@ -215,5 +215,9 @@ public class AlunoService {
             throw new DuplicateAlunoException("Erro na hora de salvar aluno, cheque as credenciais e tente novamente!");
 
         }
+    }
+
+    private LocalDateTime getDataAtual() {
+        return LocalDateTime.now(clock);
     }
 }
