@@ -32,6 +32,24 @@ public class Pagamento {
         this.dataPagamento = dataPagamento;
     }
 
+    public Pagamento(Cobranca cobranca, Usuario usuario, MetodoPagamento metodoPagamento, StatusPagamento status, BigDecimal valor, LocalDateTime dataPagamento) {
+        this.cobranca = cobranca;
+        this.usuario = usuario;
+        this.metodoPagamento = metodoPagamento;
+        this.status = status;
+        this.valor = valor;
+        this.dataPagamento = dataPagamento;
+    }
+
+    public Pagamento(CobrancaMatricula cobrancaMatricula, Usuario usuario, MetodoPagamento metodoPagamento, StatusPagamento status, BigDecimal valor, LocalDateTime dataPagamento) {
+        this.cobrancaMatricula = cobrancaMatricula;
+        this.usuario = usuario;
+        this.metodoPagamento = metodoPagamento;
+        this.status = status;
+        this.valor = valor;
+        this.dataPagamento = dataPagamento;
+    }
+
     public Pagamento(Cobranca cobranca, MetodoPagamento metodoPagamento, StatusPagamento status, BigDecimal valor, LocalDateTime dataPagamento) {
         this.cobranca = cobranca;
         this.metodoPagamento = metodoPagamento;
@@ -59,6 +77,11 @@ public class Pagamento {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_cobranca_matricula")
     private CobrancaMatricula cobrancaMatricula;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario", updatable = false)
+    private Usuario usuario;
+
 
     @Column(name = "metodo_pagamento",  nullable = false, length = 30)
     @Enumerated(EnumType.STRING)

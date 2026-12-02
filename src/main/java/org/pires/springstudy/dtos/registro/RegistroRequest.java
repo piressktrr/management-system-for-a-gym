@@ -12,6 +12,5 @@ import jakarta.validation.constraints.NotNull;
 public record RegistroRequest(@Valid @NotNull AlunoRequest aluno,
                               @Valid @NotNull MatriculaRequest matricula,
                               @Valid @NotNull ContratoRequest contrato,
-                              @NotNull PlanoRequest planoId,
-                              @Valid @NotNull MatriculaPlanoRequest matriculaPlano) {
+                              @NotNull PlanoRequest planoId) {
 }

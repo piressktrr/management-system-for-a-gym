@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDateTime;
 
 @Service
 public class RegisterService {
@@ -25,11 +27,15 @@ public class RegisterService {
     private final PlanoService planoService;
     private final CobrancaService cobrancaService;
     private final CobrancaMatriculaService cobrancaMatriculaService;
+    private final Clock clock;
+
+
 
     public RegisterService(MatriculaService matriculaService, AlunoService alunoService,
                            ContratoService contratoService, MatriculaPlanoService matriculaPlanoService,
                            PlanoService planoService, CobrancaService cobrancaService,
-                           CobrancaMatriculaService cobrancaMatriculaService) {
+                           CobrancaMatriculaService cobrancaMatriculaService,
+                           Clock clock) {
         this.matriculaService = matriculaService;
         this.alunoService = alunoService;
         this.contratoService = contratoService;
@@ -37,21 +43,27 @@ public class RegisterService {
         this.planoService = planoService;
         this.cobrancaService = cobrancaService;
         this.cobrancaMatriculaService = cobrancaMatriculaService;
+        this.clock = clock;
     }
+
+
 
     @Transactional(rollbackFor = Exception.class)
     public RegistroResponse saveTransactionalRegister(RegistroRequest registerRequest) {
+        LocalDateTime getDataAtual =  LocalDateTime.now(clock);
 
         var aluno = alunoService.saveAluno(registerRequest.aluno()); // retorno um Aluno invés de um AlunoResumoResponse, para passar ele no saveMatricula
-        var matricula = matriculaService.saveMatricula(registerRequest.matricula(), aluno);
-        var contrato = contratoService.saveContrato(registerRequest.contrato(), matricula);
+        var matricula = matriculaService.saveMatricula(registerRequest.matricula(), aluno, getDataAtual);
+        var contrato = contratoService.saveContrato(registerRequest.contrato(), matricula, getDataAtual);
         var plano = planoService.findById(registerRequest.planoId().id()); // pego o idCobranca do plano passado no json e retorno o do catalogo
 
-        var matricula_plano = matriculaPlanoService.saveMatriculaPlano(registerRequest.matriculaPlano(),
-                plano, matricula);
+        var matricula_plano = matriculaPlanoService.saveMatriculaPlano(
+                plano, matricula, getDataAtual);
 
+        var cobrancaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(matricula, matricula.getValorMatricula(),
+                getDataAtual);
         var cobrancaPlano = cobrancaService.saveCobrancaPlano(matricula_plano);
-        var cobrancaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(matricula, BigDecimal.valueOf(60.00));
+
 
         return new RegistroResponse(
                 new AlunoResponseWithoutID(

@@ -9,6 +9,7 @@ import org.pires.springstudy.infrastructure.entity.Contrato;
 import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.ContratoRepository;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -23,17 +24,23 @@ public class ContratoService {
 
     private final Clock clock;
 
+    private final static String descricaoContratual = "O presente Termo de Matrícula regula a prestação de serviços de " +
+            "atividades físicas pela ACADEMIA GENÉRICA, doravante denominada ACADEMIA, e o ALUNO, " +
+            "devidamente qualificado no " +
+            "ato da matrícula, nos termos da legislação aplicável, especialmente o Código de Defesa do Consumidor " +
+            "(Lei nº 8.078/90), a Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e demais normas pertinentes.";
+
     public ContratoService(ContratoRepository contratoRepository, Clock clock) {
         this.contratoRepository = contratoRepository;
         this.clock = clock;
     }
 
-    public Contrato saveContrato(ContratoRequest contrato, Matricula matricula) {
+    public Contrato saveContrato(ContratoRequest contrato, Matricula matricula, LocalDateTime clock) {
         return contratoRepository.save(
                 new Contrato(
                         matricula,
-                        "Vou pedir pro claude me gerar uma descriçao ficticia para por aqui depois",
-                        LocalDateTime.now(),
+                        descricaoContratual,
+                        clock,
                         contrato.assinatura()
                 ));
     }

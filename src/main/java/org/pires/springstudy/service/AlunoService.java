@@ -90,7 +90,7 @@ public class AlunoService {
                 .stream()
                 .filter(
                         c -> c.getStatusCobranca().equals(StatusCobranca.PENDENTE))
-                .filter(c -> c.getDataDeVencimento().isBefore(getDataAtual().toLocalDate().minusDays(20)))
+                .filter(c -> c.getDataDeVencimento().isBefore(LocalDate.now(clock)))
                 .map(c -> new CobrancaResponseSearch(
                         c.getId(),
                         c.getDataDeVencimento(),
@@ -143,7 +143,7 @@ public class AlunoService {
     }
 
     public List<AlunoResponseWithoutID> searchAlunosByContratoStatus(StatusContrato statusContrato) {
-        LocalDate limite = LocalDate.from(getDataAtual().minusDays(20));
+        LocalDateTime dataAtual = LocalDateTime.now(clock);
         switch (statusContrato) {
             case CANCELADO -> {
                 return contratoRepository.findAlunosComContratoCancelado()
@@ -158,7 +158,7 @@ public class AlunoService {
                 // contrato bloqueado = cobranca pendente ha mais de 20 dias + matricula ativa
 
                 List<Aluno> alunosComContratoBloqueado =
-                        cobrancaRepository.findAlunosComContratoBloqueado(limite);
+                        cobrancaRepository.findAlunosComContratoBloqueado(dataAtual.toLocalDate());
 
 
                 return alunosComContratoBloqueado.stream()
@@ -169,7 +169,7 @@ public class AlunoService {
                         .toList();
             }
             case ATIVO -> {
-                return contratoRepository.findAlunosComContratoAtivo(limite)
+                return contratoRepository.findAlunosComContratoAtivo(dataAtual.toLocalDate())
                         .stream()
                         .map(a -> new AlunoResponseWithoutID(a.getNome(), a.getSobrenome(), a.getSexo()))
                         .toList();

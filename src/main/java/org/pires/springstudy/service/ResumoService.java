@@ -34,7 +34,7 @@ public class ResumoService {
 
     public ResumoResponse consultarResumo() {
         var bloqueados = contratoService.searchContratosBloqueadoWithAvisoOrNot();
-        var ativos = contratoRepository.findAlunosComContratoAtivo(LocalDate.now(clock).minusDays(20));
+        var ativos = contratoRepository.findAlunosComContratoAtivo(LocalDate.now(clock));
         var cobrancasPendentes = cobrancaRepository.countAllByStatusCobranca(StatusCobranca.PENDENTE);
         var alunos = alunoRepository.count();
 

@@ -36,6 +36,10 @@ public class Contrato {
     @Column(nullable = false, updatable = false, columnDefinition = "text")
     private String descricaoContratual;
 
+
+
+
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataAssinatura;
 
