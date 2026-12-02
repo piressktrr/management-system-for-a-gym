@@ -50,6 +50,22 @@ public class Pagamento {
         this.dataPagamento = dataPagamento;
     }
 
+    public Pagamento(Cobranca cobranca, MetodoPagamento metodoPagamento, StatusPagamento status, BigDecimal valor, LocalDateTime dataPagamento) {
+        this.cobranca = cobranca;
+        this.metodoPagamento = metodoPagamento;
+        this.status = status;
+        this.valor = valor;
+        this.dataPagamento = dataPagamento;
+    }
+
+    public Pagamento(CobrancaMatricula cobrancaMatricula, MetodoPagamento metodoPagamento, StatusPagamento status, BigDecimal valor, LocalDateTime dataPagamento) {
+        this.cobrancaMatricula = cobrancaMatricula;
+        this.metodoPagamento = metodoPagamento;
+        this.status = status;
+        this.valor = valor;
+        this.dataPagamento = dataPagamento;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

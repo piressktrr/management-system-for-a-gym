@@ -176,14 +176,12 @@ public class MatriculaService {
     public MatriculaAlunoResponse alterarPlanoAluno(UUID matriculaId, long idNovoPlano) {
         LocalDateTime dataAtual = LocalDateTime.now(clock);
 
-        List<Aluno> listaDeAlunosBloqueados = cobrancaRepository.findAlunosComCobrancaVencida(StatusCobranca.PENDENTE,
-                dataAtual.toLocalDate());
 
         var plano = planoRepository.findById(idNovoPlano)
                 .orElseThrow(() -> new PlanoNotFoundException("Recurso do plano não encontrado na base de dados!!"));
 
         var matricula = matriculaRepository.findById(matriculaId)
-                .orElseThrow(() -> new ResourceNotFoundException("Recurso de matricula não encontrado!"));
+                .orElseThrow(() -> new InvalidPlanoChangeException("Recurso de matricula não encontrado!"));
 
         var matriculaPlano =
                 matriculaPlanoRepository.findAllByMatriculaAndDataFimIsNull(matricula);
@@ -230,11 +228,10 @@ public class MatriculaService {
 
         }
 
-        listaDeAlunosBloqueados.forEach(al -> {
-            if (matricula.getAluno().getId().equals(al.getId())) {
-                throw new ResourceNotFoundException("Aluno está com mensalidade vencida e bloqueado no sistema!!");
-            }
-        });
+        if (cobranca.getFirst().getStatusCobranca().equals(StatusCobranca.PENDENTE)
+                && cobranca.getFirst().getDataDeVencimento().isBefore(LocalDate.now(clock).minusDays(20))) {
+            throw new InvalidPlanoChangeException("A cobrança do aluno está vencida na base de dados!!");
+        }
 
 
         matriculaPlano.getLast().setDataFim(dataAtual.toLocalDate());

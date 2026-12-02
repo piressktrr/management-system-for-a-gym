@@ -15,6 +15,7 @@ import org.pires.springstudy.infrastructure.repository.*;
 import org.pires.springstudy.service.onlylogic.CalculadoraVencimentoCobranca;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,14 +50,10 @@ public class PagamentoService {
 
     @Transactional(rollbackFor = Exception.class, noRollbackFor = PaymentRefusedException.class)
     public ComprovantePagamentoResponse payCobranca(UUID idCobranca, PagamentoRequest pagamentoRequest) {
-        User user = (User)  Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
-        Optional<Usuario> usuario = usuarioRepository.findByIdentificadorLogin(user.getUsername());
 
         // checa a cobranca inteira, se ela ja esta paga ou cancelada, ou se nao existe
         var cobranca = cobrancaRepository.findById(idCobranca)
                 .orElseThrow(() -> new ResourceNotFoundException("Cobranca não existe na base de dados!"));
-
-
 
         if (cobranca.getStatusCobranca() == StatusCobranca.PAGA) {
             throw new CobrancaAlreadyPaidException("The cobranca has been paid!!");
@@ -65,33 +62,41 @@ public class PagamentoService {
             throw new CobrancaCanceladaException("The cobranca has been cancelada!!");
         }
 
+
+
         // se for dinheiro ou aprovada, salva a proxima cobranca e o pagamento aprovado
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
+            Usuario usuario = null;
             LocalDate proximaCobrancaMensal = null;
-            Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest, usuario.get());
+
 
             // se a matricula nao estiver cancelada mas com cobrança pendente ele gera a proxima cobrança
-            if (!cobranca.getMatriculaPlano().getMatricula().getStatus().equals(StatusMatricula.CANCELADA)){
+            if (!cobranca.getMatriculaPlano().getMatricula().getStatus().equals(StatusMatricula.CANCELADA)) {
                 proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
             }
 
+            if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO) {
+                usuario = getUser();
+            }
 
-                var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
-                        proximaCobrancaMensal,
-                        pagamento.getDataPagamento(), pagamento.getValor()));
+            Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest, usuario);
+
+            ComprovantePagamento comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(
+                    pagamento,
+                    proximaCobrancaMensal,
+                    pagamento.getDataPagamento(), pagamento.getValor()));
 
 
-                return new ComprovantePagamentoResponse(
-                        new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
-                        proximaCobrancaMensal,
-                        comprovantePagamento.getDataHoraPagamento(),
-                        comprovantePagamento.getValorPagamento());
+            return new ComprovantePagamentoResponse(
+                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
+                    proximaCobrancaMensal,
+                    comprovantePagamento.getDataHoraPagamento(),
+                    comprovantePagamento.getValorPagamento());
 
         } else {
             // se nao for dinheiro/aprovada, salva o pagamento como recusado
             pagamentoRepository.save(new Pagamento(
                     cobranca,
-                    usuario.get(),
                     pagamentoRequest.metodoPagamento(),
                     StatusPagamento.RECUSADO,
                     cobranca.getValorAPagar(),
@@ -107,6 +112,7 @@ public class PagamentoService {
     @Transactional(rollbackFor = Exception.class, noRollbackFor = PaymentRefusedException.class)
     public ComprovantePagamentoResponse payCobrancaMatricula(UUID idCobranca, PagamentoRequest pagamentoRequest) {
 
+
         // transactional.rollback()
         var cobrancaMatricula = cobrancaMatriculaRepository.findById(idCobranca) // 404 -> pedido certo porem sem recurso
                 .orElseThrow(() -> new ResourceNotFoundException("Cobranca não encontrada na base de dados"));
@@ -119,10 +125,14 @@ public class PagamentoService {
         }
 
 
-
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
 
-            Pagamento pagamento = salvarPagamentoMatriculaAprovado(cobrancaMatricula, pagamentoRequest);
+            Usuario usuario = null;
+            if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO) {
+                usuario = getUser();
+            }
+
+            Pagamento pagamento = salvarPagamentoMatriculaAprovado(cobrancaMatricula, pagamentoRequest, usuario);
 
             var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
                     null,
@@ -151,7 +161,6 @@ public class PagamentoService {
         }
 
 
-
         // transactional.commit()
 
     }
@@ -159,13 +168,14 @@ public class PagamentoService {
     // Métodos privados abaixos são para pagamento aprovado e proxima cobrança
 
 
-    public List<PagamentoHistoricoResponse> buscarHistoricoPagamentos(UUID idAluno){
+    public List<PagamentoHistoricoResponse> buscarHistoricoPagamentos(UUID idAluno) {
 
 
         return pagamentoRepository.findAllPagamentoByAlunoId(idAluno)
                 .stream()
                 .map(p -> new PagamentoHistoricoResponse(
                         p.getCobranca().getTipoCobranca(),
+                        p.getCobrancaMatricula().getTipoCobranca(),
                         p.getMetodoPagamento(),
                         p.getStatus(),
                         p.getValor(),
@@ -177,33 +187,25 @@ public class PagamentoService {
 
     private Pagamento salvarPagamentoPlanoAprovado(Cobranca cobranca, PagamentoRequest pagamentoRequest, Usuario user) {
         cobranca.setStatusCobranca(StatusCobranca.PAGA);
-        if (pagamentoRequest.metodoPagamento().equals(MetodoPagamento.DINHEIRO)) {
-            return pagamentoRepository.save(new Pagamento(
-                    cobranca,
-                    user,
-                    pagamentoRequest.metodoPagamento(),
-                    StatusPagamento.APROVADO,
-                    cobranca.getValorAPagar(),
-                    getDataAtual()));
-        } else if (pagamentoRequest.aprovado()) {
-            user = null;
-            return pagamentoRepository.save(new Pagamento(
-                    cobranca,
-                    user,
-                    pagamentoRequest.metodoPagamento(),
-                    StatusPagamento.APROVADO,
-                    cobranca.getValorAPagar(),
-                    getDataAtual()));
-        }
+
+        return pagamentoRepository.save(new Pagamento(
+                cobranca,
+                user,
+                pagamentoRequest.metodoPagamento(),
+                StatusPagamento.APROVADO,
+                cobranca.getValorAPagar(),
+                getDataAtual()));
+
 
     }
 
     private Pagamento salvarPagamentoMatriculaAprovado(CobrancaMatricula cobrancaMatricula,
-                                                       PagamentoRequest pagamentoRequest) {
+                                                       PagamentoRequest pagamentoRequest, Usuario usuario) {
         cobrancaMatricula.setStatusCobranca(StatusCobranca.PAGA);
 
         return pagamentoRepository.save(new Pagamento(
                 cobrancaMatricula,
+                usuario,
                 pagamentoRequest.metodoPagamento(),
                 StatusPagamento.APROVADO,
                 cobrancaMatricula.getValorAPagar(),
@@ -233,5 +235,18 @@ public class PagamentoService {
         return LocalDateTime.now(clock);
     }
 
+    private Usuario getUser() {
+        User user;
+        Usuario usuario = null;
 
+        user = (User)  Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication())
+                .getPrincipal();
+
+
+        usuario = usuarioRepository.findByIdentificadorLogin(user.getUsername())
+                .orElseThrow(() -> new UsernameNotFoundException("Identificador de usuario não encontrado"));
+
+
+        return usuario;
+    }
 }

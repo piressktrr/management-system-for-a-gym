@@ -34,10 +34,7 @@ public class Contrato {
     private Matricula matricula;
 
     @Column(nullable = false, updatable = false, columnDefinition = "text")
-    private String descricaoContratual = "O presente Termo de Matrícula regula a prestação de serviços de atividades " +
-            "físicas pela ACADEMIA GENÉRICA, doravante denominada ACADEMIA, e o ALUNO, devidamente qualificado no " +
-            "ato da matrícula, nos termos da legislação aplicável, especialmente o Código de Defesa do Consumidor " +
-            "(Lei nº 8.078/90), a Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e demais normas pertinentes.";
+    private String descricaoContratual;
 
 
 

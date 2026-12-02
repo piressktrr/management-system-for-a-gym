@@ -15,7 +15,8 @@ public interface PagamentoRepository extends JpaRepository<Pagamento, UUID> {
 
     @Query("""
     SELECT pagamentos FROM  Pagamento pagamentos
-        JOIN pagamentos.cobranca cobrancas
+        LEFT JOIN pagamentos.cobrancaMatricula cobrancaMatricula
+        LEFT JOIN pagamentos.cobranca cobrancas
         JOIN cobrancas.matriculaPlano matriculas_planos
         JOIN matriculas_planos.matricula matriculas
         JOIN matriculas.aluno alunos

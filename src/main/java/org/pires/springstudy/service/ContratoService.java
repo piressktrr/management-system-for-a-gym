@@ -24,6 +24,12 @@ public class ContratoService {
 
     private final Clock clock;
 
+    private final static String descricaoContratual = "O presente Termo de Matrícula regula a prestação de serviços de " +
+            "atividades físicas pela ACADEMIA GENÉRICA, doravante denominada ACADEMIA, e o ALUNO, " +
+            "devidamente qualificado no " +
+            "ato da matrícula, nos termos da legislação aplicável, especialmente o Código de Defesa do Consumidor " +
+            "(Lei nº 8.078/90), a Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e demais normas pertinentes.";
+
     public ContratoService(ContratoRepository contratoRepository, Clock clock) {
         this.contratoRepository = contratoRepository;
         this.clock = clock;
@@ -33,7 +39,7 @@ public class ContratoService {
         return contratoRepository.save(
                 new Contrato(
                         matricula,
-                        "Vou pedir pro claude me gerar uma descriçao ficticia para por aqui depois",
+                        descricaoContratual,
                         clock,
                         contrato.assinatura()
                 ));
