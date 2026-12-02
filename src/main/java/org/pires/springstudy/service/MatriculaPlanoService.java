@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,11 +27,11 @@ public class MatriculaPlanoService {
         this.clock = clock;
     }
 
-    public MatriculaPlano saveMatriculaPlano(Plano plano, Matricula matricula ) {
+    public MatriculaPlano saveMatriculaPlano(Plano plano, Matricula matricula, LocalDateTime clock ) {
         return matriculaPlanoRepository.save(new MatriculaPlano(
                 matricula,
                 plano,
-                LocalDate.now(clock),
+                clock.toLocalDate(),
                 null
         ));
     }

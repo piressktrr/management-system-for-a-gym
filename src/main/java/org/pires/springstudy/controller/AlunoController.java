@@ -135,7 +135,7 @@ public class AlunoController {
     @PostMapping("/rematricular")
     public ResponseEntity<?> rematricularAluno(@RequestBody @Valid RematriculaRegister rematriculaRegister){
 
-        return new ResponseEntity<>(rematriculaService.rematricularAluno(rematriculaRegister), HttpStatus.OK);
+        return new ResponseEntity<>(rematriculaService.rematricularAluno(rematriculaRegister), HttpStatus.CREATED);
     }
 
 

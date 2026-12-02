@@ -14,10 +14,7 @@ import org.pires.springstudy.dtos.rematricula.RematriculaResponse;
 import org.pires.springstudy.infrastructure.entity.*;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
-import org.pires.springstudy.infrastructure.exceptions.AlunoNotFoundException;
-import org.pires.springstudy.infrastructure.exceptions.CobrancaIsPendenteForAluno;
-import org.pires.springstudy.infrastructure.exceptions.PlanoNotFoundException;
-import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
+import org.pires.springstudy.infrastructure.exceptions.*;
 import org.pires.springstudy.infrastructure.repository.AlunoRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.MatriculaRepository;
@@ -26,9 +23,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class RematriculaService {
@@ -42,8 +40,9 @@ public class RematriculaService {
     private final MatriculaPlanoService matriculaPlanoService;
     private final CobrancaService cobrancaService;
     private final CobrancaMatriculaService cobrancaMatriculaService;
+    private final Clock clock;
 
-    private final static BigDecimal precoRematricula = BigDecimal.valueOf(30.0);
+
     public RematriculaService(AlunoRepository alunoRepository,
                               MatriculaRepository matriculaRepository,
                               CobrancaRepository cobrancaRepository,
@@ -52,7 +51,8 @@ public class RematriculaService {
                               MatriculaPlanoService matriculaPlanoService,
                               CobrancaService cobrancaService,
                               CobrancaMatriculaService cobrancaMatriculaService,
-                              PlanoRepository planoRepository) {
+                              PlanoRepository planoRepository,
+                              Clock clock) {
         this.alunoRepository = alunoRepository;
         this.matriculaRepository = matriculaRepository;
         this.cobrancaRepository = cobrancaRepository;
@@ -62,10 +62,17 @@ public class RematriculaService {
         this.cobrancaService = cobrancaService;
         this.cobrancaMatriculaService = cobrancaMatriculaService;
         this.planoRepository = planoRepository;
+        this.clock = clock;
+    }
+
+    private LocalDateTime getDataAtual() {
+        return LocalDateTime.now(clock);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public RematriculaResponse rematricularAluno(RematriculaRegister rematriculaRegister) {
+        LocalDateTime dataAtual = LocalDateTime.now(clock);
+
         Optional<Aluno> aluno = Optional.of(alunoRepository.findById(rematriculaRegister.alunoId())
                 .orElseThrow(() -> new AlunoNotFoundException("Aluno não foi encontrado na base de dados!!")));
 
@@ -88,9 +95,9 @@ public class RematriculaService {
 
         matriculaAntigaAluno.forEach(matricula -> {
             if (matricula.getStatus().equals(StatusMatricula.ATIVA)) {
-                throw new IllegalArgumentException("Uma matricula está ativa para o aluno, então ele não pode se rematricular!!");
+                throw new IllegalMatriculaException("Uma matricula está ativa para o aluno, então ele não pode se rematricular!!");
             } else if (matricula.getDataDesligamento() == null) {
-                throw new IllegalArgumentException("A data de desligamento está nulo" +
+                throw new IllegalMatriculaException("A data de desligamento está nulo" +
                         " para o aluno, então ele não pode se rematricular!!");
             }
         });
@@ -100,18 +107,19 @@ public class RematriculaService {
                     "com a matricula cancelada/inativa!");
         }
 
-        BigDecimal novaTaxaMatricula = BigDecimal.valueOf(30.0);
 
-        Matricula novaMatricula = matriculaService.saveMatricula(
-                new MatriculaRequest(rematriculaRegister.descricaoSaude(), precoRematricula),
-                aluno.get());
+
+        Matricula novaMatricula = matriculaService.saveRematricula(
+                new MatriculaRequest(rematriculaRegister.descricaoSaude()),
+                aluno.get(), dataAtual);
 
         Contrato novoContrato = contratoService.saveContrato(new ContratoRequest(rematriculaRegister.assinaturaAluno()),
-                novaMatricula);
+                novaMatricula, dataAtual);
 
-        MatriculaPlano novaMatriculaPlano = matriculaPlanoService.saveMatriculaPlano(plano.get(), novaMatricula);
+        MatriculaPlano novaMatriculaPlano = matriculaPlanoService.saveMatriculaPlano(plano.get(), novaMatricula, dataAtual);
+
         var cobrancaMensalidade = cobrancaService.saveCobrancaPlano(novaMatriculaPlano);
-        var cobracaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(novaMatricula, novaTaxaMatricula);
+        var cobrancaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(novaMatricula, novaMatricula.getValorMatricula(), dataAtual);
 
 
 
@@ -137,9 +145,9 @@ public class RematriculaService {
                         novaMatriculaPlano.getDataFim()),
 
                 new CobrancaMatriculaResponse(
-                        cobracaMatricula.getId(),
-                        cobracaMatricula.getTipoCobranca(),
-                        cobracaMatricula.getStatusCobranca()),
+                        cobrancaMatricula.getId(),
+                        cobrancaMatricula.getTipoCobranca(),
+                        cobrancaMatricula.getStatusCobranca()),
                 new CobrancaResponse(
                         cobrancaMensalidade.getId(),
                         cobrancaMensalidade.getTipoCobranca(),

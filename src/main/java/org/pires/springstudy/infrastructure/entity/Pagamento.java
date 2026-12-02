@@ -60,6 +60,9 @@ public class Pagamento {
     @JoinColumn(name = "id_cobranca_matricula")
     private CobrancaMatricula cobrancaMatricula;
 
+
+
+
     @Column(name = "metodo_pagamento",  nullable = false, length = 30)
     @Enumerated(EnumType.STRING)
     private MetodoPagamento metodoPagamento;

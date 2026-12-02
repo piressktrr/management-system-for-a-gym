@@ -9,6 +9,7 @@ import org.pires.springstudy.infrastructure.entity.Contrato;
 import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.ContratoRepository;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -28,12 +29,12 @@ public class ContratoService {
         this.clock = clock;
     }
 
-    public Contrato saveContrato(ContratoRequest contrato, Matricula matricula) {
+    public Contrato saveContrato(ContratoRequest contrato, Matricula matricula, LocalDateTime clock) {
         return contratoRepository.save(
                 new Contrato(
                         matricula,
                         "Vou pedir pro claude me gerar uma descriçao ficticia para por aqui depois",
-                        getDataAtual(),
+                        clock,
                         contrato.assinatura()
                 ));
     }

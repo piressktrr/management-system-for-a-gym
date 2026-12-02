@@ -17,6 +17,7 @@ import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.pires.springstudy.infrastructure.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,20 +66,34 @@ public class MatriculaService {
     }
 
 
+    private final static BigDecimal valorMatricula = BigDecimal.valueOf(60.0);
+    private final static BigDecimal valorRematricula = BigDecimal.valueOf(30.0);
 
-    public Matricula saveMatricula(MatriculaRequest matriculaRequest, Aluno aluno) {
+    public Matricula saveMatricula(MatriculaRequest matriculaRequest, Aluno aluno, LocalDateTime dataRecebida) {
 
         return matriculaRepository.save(
                 new Matricula(aluno,
                         matriculaRequest.descricaoSaude(),
-                        getDataAtual(),
-                        matriculaRequest.valorMatricula(),
+                        dataRecebida,
+                        valorMatricula,
                         StatusMatricula.ATIVA,
                         "",
                         null)
         );
     }
 
+    public Matricula saveRematricula(MatriculaRequest matriculaRequest, Aluno aluno, LocalDateTime dataRecebida) {
+
+        return matriculaRepository.save(
+                new Matricula(aluno,
+                        matriculaRequest.descricaoSaude(),
+                        dataRecebida,
+                        valorRematricula,
+                        StatusMatricula.ATIVA,
+                        "",
+                        null)
+        );
+    }
 
 
 
@@ -119,7 +134,7 @@ public class MatriculaService {
     // A transação garante que todas sejam persistidas juntas ou nenhuma delas.
     @Transactional(rollbackFor = Exception.class)
     public void cancelarMatriculaPedido(UUID matriculaId, CancelamentoMatriculaRequest motivoCancelamentoRequest) {
-
+        LocalDateTime dataAtual = LocalDateTime.now(clock);
         // A regra é baseada em dia de calendário no fuso de Brasília:
         // Vencimento hoje não é dívida vencida; só uma data anterior bloqueia.
 
@@ -130,7 +145,7 @@ public class MatriculaService {
         boolean existeCobrancaVencida =
                 cobrancasPendentes.stream()
                         .map(Cobranca::getDataDeVencimento)
-                        .anyMatch(dataVencimento -> dataVencimento.isBefore(getDataAtual().toLocalDate()));
+                        .anyMatch(dataVencimento -> dataVencimento.isBefore(dataAtual.toLocalDate()));
 
         if (existeCobrancaVencida) {
             throw new InvalidMatriculaCancellationException(
@@ -159,6 +174,7 @@ public class MatriculaService {
 
     @Transactional(rollbackFor = Exception.class)
     public MatriculaAlunoResponse alterarPlanoAluno(UUID matriculaId, long idNovoPlano) {
+        LocalDateTime dataAtual = LocalDateTime.now(clock);
 
         var plano = planoRepository.findById(idNovoPlano)
                 .orElseThrow(() -> new PlanoNotFoundException("Recurso do plano não encontrado na base de dados!!"));
@@ -211,13 +227,13 @@ public class MatriculaService {
 
         }
 
-        matriculaPlano.getLast().setDataFim(LocalDate.now(clock));
+        matriculaPlano.getLast().setDataFim(dataAtual.toLocalDate());
         // aqui entram varias validações, uma dela é checar no service se uma matricula plano tem data fim diferente de nulo
         // ja que varias matriculas planos vao conter o mesmo id de aluno
         // tambem tenho que validar isso, pra buscar sempre a certa
 
         var newMatriculaPlano = new MatriculaPlano(matriculaPlano.getLast().getMatricula(),
-                plano, LocalDate.now(clock), null);
+                plano, dataAtual.toLocalDate(), null);
         matriculaPlanoRepository.save(newMatriculaPlano);
 
         cobranca.getFirst().setMatriculaPlano(newMatriculaPlano);
@@ -256,6 +272,8 @@ public class MatriculaService {
 
     // Metodo que coordena varias etapas para cancelar uma matricula
     private void cancelarMatricula(UUID matriculaId, CancelamentoMatriculaRequest cancelamentoMatriculaRequest) {
+        LocalDateTime dataAgora = LocalDateTime.now(clock);
+
         // O service busca  matrícula e usa suas relações para chegar ao aluno (`matricula.getAluno()`),
         // Ao contrato e ao vínculo atual em `MatriculaPlano`.
 
@@ -290,17 +308,17 @@ public class MatriculaService {
 
         // Atualiza o vínculo individual do aluno com o plano, sem alterar
         // o registro do plano compartilhado no catálogo.
-        matriculaPlano.setDataFim(getDataAtual().toLocalDate());
+        matriculaPlano.setDataFim(dataAgora.toLocalDate());
         matriculaPlanoRepository.save(matriculaPlano);
 
         // Encerra o contrato associado à matrícula.
-        contrato.setDataEncerramento(getDataAtual());
+        contrato.setDataEncerramento(dataAgora);
         contratoRepository.save(contrato);
 
         // Registra o cancelamento na matrícula e preserva seu histórico.
         matricula.setStatus(StatusMatricula.CANCELADA);
         matricula.setMotivoDesligamento(cancelamentoMatriculaRequest.motivoCancelamento());
-        matricula.setDataDesligamento(getDataAtual());
+        matricula.setDataDesligamento(dataAgora);
         matriculaRepository.save(matricula);
     }
 
