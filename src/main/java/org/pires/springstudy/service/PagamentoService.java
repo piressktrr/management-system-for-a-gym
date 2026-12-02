@@ -1,6 +1,9 @@
 package org.pires.springstudy.service;
 
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 import org.pires.springstudy.infrastructure.entity.*;
 import org.pires.springstudy.infrastructure.entity.enums.*;
 import org.pires.springstudy.infrastructure.exceptions.CobrancaAlreadyPaidException;
@@ -22,10 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class PagamentoService {
@@ -37,19 +37,23 @@ public class PagamentoService {
     private final CobrancaMatriculaRepository cobrancaMatriculaRepository;
     private final ComprovantePagamentoRepository comprovantePagamentoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final EntityManager entityManager;
 
-    public PagamentoService(Clock clock, CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository, CobrancaMatriculaRepository cobrancaMatriculaRepository, ComprovantePagamentoRepository comprovantePagamentoRepository, UsuarioRepository usuarioRepository) {
+    public PagamentoService(Clock clock, CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository, CobrancaMatriculaRepository cobrancaMatriculaRepository, ComprovantePagamentoRepository comprovantePagamentoRepository, UsuarioRepository usuarioRepository, EntityManager entityManager) {
         this.clock = clock;
         this.cobrancaRepository = cobrancaRepository;
         this.pagamentoRepository = pagamentoRepository;
         this.cobrancaMatriculaRepository = cobrancaMatriculaRepository;
         this.comprovantePagamentoRepository = comprovantePagamentoRepository;
         this.usuarioRepository = usuarioRepository;
-    }
-    // Ambos métodos abaixo são transactional para darem rollback caso der algum erro e não persistir nada
+        this.entityManager = entityManager;
 
+    }
+
+    // Ambos métodos abaixo são transactional para darem rollback caso der algum erro e não persistir nada
     @Transactional(rollbackFor = Exception.class, noRollbackFor = PaymentRefusedException.class)
     public ComprovantePagamentoResponse payCobranca(UUID idCobranca, PagamentoRequest pagamentoRequest) {
+        LocalDateTime dataAtual = LocalDateTime.now(clock);
 
         // checa a cobranca inteira, se ela ja esta paga ou cancelada, ou se nao existe
         var cobranca = cobrancaRepository.findById(idCobranca)
@@ -63,11 +67,19 @@ public class PagamentoService {
         }
 
 
-
         // se for dinheiro ou aprovada, salva a proxima cobranca e o pagamento aprovado
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
             Usuario usuario = null;
             LocalDate proximaCobrancaMensal = null;
+
+            if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO) {
+                usuario = getUser();
+            }
+
+            Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest, usuario);
+            // realizo o flush com o hibernate para sincronizar a persistencia de pagamento e nao ocasionar 2
+            // pendente para o mesmo plano antes do commit da transação
+            entityManager.flush();
 
 
             // se a matricula nao estiver cancelada mas com cobrança pendente ele gera a proxima cobrança
@@ -75,11 +87,8 @@ public class PagamentoService {
                 proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
             }
 
-            if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO) {
-                usuario = getUser();
-            }
 
-            Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest, usuario);
+
 
             ComprovantePagamento comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(
                     pagamento,
@@ -100,7 +109,7 @@ public class PagamentoService {
                     pagamentoRequest.metodoPagamento(),
                     StatusPagamento.RECUSADO,
                     cobranca.getValorAPagar(),
-                    getDataAtual()));
+                    dataAtual));
 
 
             throw new PaymentRefusedException("Pagamento de cobrança de plano recusado!!");
@@ -108,10 +117,37 @@ public class PagamentoService {
         }
     }
 
+    public List<PagamentoHistoricoResponse> buscarHistoricoPagamentos(UUID idAluno) {
+
+        List<PagamentoHistoricoResponse> pagamentosLimpos = new ArrayList<>();
+
+        pagamentoRepository.findAllPagamentoByAlunoId(idAluno)
+                .forEach(p -> {
+                    if (p.getCobrancaMatricula() != null) {
+                        pagamentosLimpos.add(new PagamentoHistoricoResponse(
+                                p.getCobrancaMatricula().getTipoCobranca(),
+                                p.getMetodoPagamento(),
+                                p.getStatus(),
+                                p.getValor(),
+                                p.getDataPagamento()));
+
+                    } else if (p.getCobranca() != null) {
+                        pagamentosLimpos.add(new PagamentoHistoricoResponse(
+                                p.getCobranca().getTipoCobranca(),
+                                p.getMetodoPagamento(),
+                                p.getStatus(),
+                                p.getValor(),
+                                p.getDataPagamento()));
+                    }
+                });
+
+        return pagamentosLimpos;
+
+    }
 
     @Transactional(rollbackFor = Exception.class, noRollbackFor = PaymentRefusedException.class)
     public ComprovantePagamentoResponse payCobrancaMatricula(UUID idCobranca, PagamentoRequest pagamentoRequest) {
-
+        LocalDateTime dataAtual = LocalDateTime.now(clock);
 
         // transactional.rollback()
         var cobrancaMatricula = cobrancaMatriculaRepository.findById(idCobranca) // 404 -> pedido certo porem sem recurso
@@ -130,9 +166,11 @@ public class PagamentoService {
             Usuario usuario = null;
             if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO) {
                 usuario = getUser();
+
             }
 
             Pagamento pagamento = salvarPagamentoMatriculaAprovado(cobrancaMatricula, pagamentoRequest, usuario);
+
 
             var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
                     null,
@@ -154,7 +192,7 @@ public class PagamentoService {
                     pagamentoRequest.metodoPagamento(),
                     StatusPagamento.RECUSADO,
                     cobrancaMatricula.getValorAPagar(),
-                    getDataAtual()));
+                    dataAtual));
 
 
             throw new PaymentRefusedException("Pagamento de taxa de matricula recusado!!");
@@ -165,27 +203,15 @@ public class PagamentoService {
 
     }
 
+
+
+
     // Métodos privados abaixos são para pagamento aprovado e proxima cobrança
+    private Pagamento salvarPagamentoPlanoAprovado(Cobranca cobranca,
+                                                   PagamentoRequest
+                                                           pagamentoRequest, Usuario user) {
+        LocalDateTime dataAtual = LocalDateTime.now(clock);
 
-
-    public List<PagamentoHistoricoResponse> buscarHistoricoPagamentos(UUID idAluno) {
-
-
-        return pagamentoRepository.findAllPagamentoByAlunoId(idAluno)
-                .stream()
-                .map(p -> new PagamentoHistoricoResponse(
-                        p.getCobranca().getTipoCobranca(),
-                        p.getCobrancaMatricula().getTipoCobranca(),
-                        p.getMetodoPagamento(),
-                        p.getStatus(),
-                        p.getValor(),
-                        p.getDataPagamento()))
-                .toList();
-
-    }
-
-
-    private Pagamento salvarPagamentoPlanoAprovado(Cobranca cobranca, PagamentoRequest pagamentoRequest, Usuario user) {
         cobranca.setStatusCobranca(StatusCobranca.PAGA);
 
         return pagamentoRepository.save(new Pagamento(
@@ -194,13 +220,16 @@ public class PagamentoService {
                 pagamentoRequest.metodoPagamento(),
                 StatusPagamento.APROVADO,
                 cobranca.getValorAPagar(),
-                getDataAtual()));
+                dataAtual));
 
 
     }
 
     private Pagamento salvarPagamentoMatriculaAprovado(CobrancaMatricula cobrancaMatricula,
-                                                       PagamentoRequest pagamentoRequest, Usuario usuario) {
+                                                       PagamentoRequest pagamentoRequest,
+                                                       Usuario usuario) {
+        LocalDateTime  dataAtual = LocalDateTime.now(clock);
+
         cobrancaMatricula.setStatusCobranca(StatusCobranca.PAGA);
 
         return pagamentoRepository.save(new Pagamento(
@@ -209,15 +238,16 @@ public class PagamentoService {
                 pagamentoRequest.metodoPagamento(),
                 StatusPagamento.APROVADO,
                 cobrancaMatricula.getValorAPagar(),
-                getDataAtual()));
+                dataAtual));
     }
 
     private LocalDate salvarProximaCobrancaMensal(Cobranca cobranca) {
+
         LocalDate proxCobranca =
                 CalculadoraVencimentoCobranca.calcularVencimento(
                         cobranca.getMatriculaPlano().getDataInicio(),
                         cobranca.getMatriculaPlano().getPlano().getDuracaoMeses(),
-                        LocalDate.from(getDataAtual()),
+                        LocalDate.now(clock),
                         cobranca.getDataDeVencimento());
 
         cobrancaRepository.save(new Cobranca(
@@ -230,23 +260,13 @@ public class PagamentoService {
         return proxCobranca;
     }
 
-    // chamo um metodo retornando um localdatetime do clock que ta injetado a dependencia do timeconfig
-    private LocalDateTime getDataAtual() {
-        return LocalDateTime.now(clock);
-    }
 
     private Usuario getUser() {
-        User user;
-        Usuario usuario = null;
-
-        user = (User)  Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication())
+        User user = (User) Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication())
                 .getPrincipal();
 
 
-        usuario = usuarioRepository.findByIdentificadorLogin(user.getUsername())
+        return usuarioRepository.findByIdentificadorLogin(user != null ? user.getUsername() : null)
                 .orElseThrow(() -> new UsernameNotFoundException("Identificador de usuario não encontrado"));
-
-
-        return usuario;
     }
 }

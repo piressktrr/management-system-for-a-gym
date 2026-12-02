@@ -10,6 +10,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 
-public record PagamentoHistoricoResponse(TipoCobranca tipoCobranca1, TipoCobranca tipoCobranca2, MetodoPagamento metodoPagamento,
+public record PagamentoHistoricoResponse(TipoCobranca tipoCobranca, MetodoPagamento metodoPagamento,
                                          StatusPagamento status, BigDecimal valor, LocalDateTime dataPagamento) {
 }

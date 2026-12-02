@@ -12,16 +12,22 @@ import java.util.List;
 import java.util.UUID;
 @Repository
 public interface PagamentoRepository extends JpaRepository<Pagamento, UUID> {
-
+// LEFT JOIN PARA PEGAR TUDO DA TABELA ESQUERDA E SÓ OS CORRESPONDENTES DA DIREITA
+    // OR PARA CASO NAO ACHAR COBRANCAS DE MENSALIDADE PROCURAR COBRANCAS MATRICULAS
     @Query("""
-    SELECT pagamentos FROM  Pagamento pagamentos
-        LEFT JOIN pagamentos.cobrancaMatricula cobrancaMatricula
-        LEFT JOIN pagamentos.cobranca cobrancas
-        JOIN cobrancas.matriculaPlano matriculas_planos
-        JOIN matriculas_planos.matricula matriculas
-        JOIN matriculas.aluno alunos
-    WHERE alunos.id = :id
-""")
+                SELECT pagamentos FROM  Pagamento pagamentos
+                    LEFT JOIN pagamentos.cobranca cobrancas
+                    LEFT JOIN cobrancas.matriculaPlano matriculas_planos
+                    LEFT JOIN matriculas_planos.matricula matriculas
+                    LEFT JOIN matriculas.aluno alunos
+                WHERE alunos.id = :id
+                             or pagamentos in
+                (SELECT pagamentos2 FROM Pagamento  pagamentos2
+                LEFT JOIN pagamentos2.cobrancaMatricula cm
+                LEFT JOIN cm.matricula m
+                LEFT JOIN m.aluno a
+                WHERE a.id = :id)
+            """)
     List<Pagamento> findAllPagamentoByAlunoId(@Param("id") UUID id);
 
 
