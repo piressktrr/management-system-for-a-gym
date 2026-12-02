@@ -6,10 +6,7 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import org.pires.springstudy.infrastructure.entity.*;
 import org.pires.springstudy.infrastructure.entity.enums.*;
-import org.pires.springstudy.infrastructure.exceptions.CobrancaAlreadyPaidException;
-import org.pires.springstudy.infrastructure.exceptions.CobrancaCanceladaException;
-import org.pires.springstudy.infrastructure.exceptions.PaymentRefusedException;
-import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
+import org.pires.springstudy.infrastructure.exceptions.*;
 import org.pires.springstudy.dtos.pagamento.ComprovantePagamentoResponse;
 import org.pires.springstudy.dtos.pagamento.PagamentoHistoricoResponse;
 import org.pires.springstudy.dtos.pagamento.PagamentoRequest;
@@ -76,6 +73,7 @@ public class PagamentoService {
                 usuario = getUser();
             }
 
+
             Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest, usuario);
             // realizo o flush com o hibernate para sincronizar a persistencia de pagamento e nao ocasionar 2
             // pendente para o mesmo plano antes do commit da transação
@@ -86,8 +84,6 @@ public class PagamentoService {
             if (!cobranca.getMatriculaPlano().getMatricula().getStatus().equals(StatusMatricula.CANCELADA)) {
                 proximaCobrancaMensal = salvarProximaCobrancaMensal(cobranca);
             }
-
-
 
 
             ComprovantePagamento comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(
@@ -204,8 +200,6 @@ public class PagamentoService {
     }
 
 
-
-
     // Métodos privados abaixos são para pagamento aprovado e proxima cobrança
     private Pagamento salvarPagamentoPlanoAprovado(Cobranca cobranca,
                                                    PagamentoRequest
@@ -228,7 +222,7 @@ public class PagamentoService {
     private Pagamento salvarPagamentoMatriculaAprovado(CobrancaMatricula cobrancaMatricula,
                                                        PagamentoRequest pagamentoRequest,
                                                        Usuario usuario) {
-        LocalDateTime  dataAtual = LocalDateTime.now(clock);
+        LocalDateTime dataAtual = LocalDateTime.now(clock);
 
         cobrancaMatricula.setStatusCobranca(StatusCobranca.PAGA);
 
@@ -262,11 +256,19 @@ public class PagamentoService {
 
 
     private Usuario getUser() {
-        User user = (User) Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication())
-                .getPrincipal();
+
+        User user;
+
+        if (Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication())
+                .getPrincipal() instanceof User) {
+            user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+            return usuarioRepository.findByIdentificadorLogin(user.getUsername())
+                    .orElseThrow(() -> new UsernameNotFoundException("Identificador de usuario não encontrado"));
+        } else {
+            throw new UserNotAuthenticated("Pagamento por dinheiro aprovado exige usuário autenticado!");
+        }
 
 
-        return usuarioRepository.findByIdentificadorLogin(user != null ? user.getUsername() : null)
-                .orElseThrow(() -> new UsernameNotFoundException("Identificador de usuario não encontrado"));
     }
 }
