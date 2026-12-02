@@ -176,6 +176,9 @@ public class MatriculaService {
     public MatriculaAlunoResponse alterarPlanoAluno(UUID matriculaId, long idNovoPlano) {
         LocalDateTime dataAtual = LocalDateTime.now(clock);
 
+        List<Aluno> listaDeAlunosBloqueados = cobrancaRepository.findAlunosComCobrancaVencida(StatusCobranca.PENDENTE,
+                dataAtual.toLocalDate());
+
         var plano = planoRepository.findById(idNovoPlano)
                 .orElseThrow(() -> new PlanoNotFoundException("Recurso do plano não encontrado na base de dados!!"));
 
@@ -227,10 +230,16 @@ public class MatriculaService {
 
         }
 
+        listaDeAlunosBloqueados.forEach(al -> {
+            if (matricula.getAluno().getId().equals(al.getId())) {
+                throw new ResourceNotFoundException("Aluno está com mensalidade vencida e bloqueado no sistema!!");
+            }
+        });
+
+
         matriculaPlano.getLast().setDataFim(dataAtual.toLocalDate());
-        // aqui entram varias validações, uma dela é checar no service se uma matricula plano tem data fim diferente de nulo
-        // ja que varias matriculas planos vao conter o mesmo id de aluno
-        // tambem tenho que validar isso, pra buscar sempre a certa
+
+
 
         var newMatriculaPlano = new MatriculaPlano(matriculaPlano.getLast().getMatricula(),
                 plano, dataAtual.toLocalDate(), null);

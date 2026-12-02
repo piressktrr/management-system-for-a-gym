@@ -83,9 +83,9 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
     // e sem pagar a 20 dias a cobrança
     @Query("""
     SELECT DISTINCT a FROM Cobranca c JOIN c.matriculaPlano mp JOIN mp.matricula m JOIN m.aluno a
-    WHERE c.dataDeVencimento < :limite AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
+    WHERE c.dataDeVencimento < :dataAtual - 20 DAY AND c.statusCobranca = 'PENDENTE' and m.status = 'ATIVA'
 """)
-    List<Aluno> findAlunosComContratoBloqueado(@Param("limite") LocalDate limite);
+    List<Aluno> findAlunosComContratoBloqueado(@Param("dataAtual") LocalDate dataAtual);
 
     long countAllByStatusCobranca(StatusCobranca statusCobranca);
 

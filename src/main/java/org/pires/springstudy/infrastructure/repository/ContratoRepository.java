@@ -64,9 +64,9 @@ public interface ContratoRepository extends JpaRepository<Contrato, UUID> {
     SELECT a FROM Contrato c JOIN c.matricula m JOIN m.aluno a WHERE c.dataEncerramento IS NULL AND a NOT IN
     (
     SELECT a1 FROM Cobranca c1 JOIN c1.matriculaPlano mp1 JOIN mp1.matricula m1 JOIN m1.aluno a1
-    WHERE c1.dataDeVencimento < :limite AND c1.statusCobranca = 'PENDENTE' and m1.status = 'ATIVA'
+    WHERE c1.dataDeVencimento < :dataAtual - 20 DAY AND c1.statusCobranca = 'PENDENTE' and m1.status = 'ATIVA'
     )
 """)
-    List<Aluno> findAlunosComContratoAtivo(@Param("limite") LocalDate limite);
+    List<Aluno> findAlunosComContratoAtivo(@Param("dataAtual") LocalDate dataAtual);
 
 }
