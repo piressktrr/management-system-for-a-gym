@@ -10,7 +10,7 @@ import org.hibernate.annotations.Audited;
 import java.time.LocalDate;
 import java.util.UUID;
 
-@Audited
+
 @Entity
 @Getter
 @Setter

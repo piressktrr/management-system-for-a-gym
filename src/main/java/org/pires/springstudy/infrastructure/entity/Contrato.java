@@ -10,7 +10,7 @@ import org.hibernate.annotations.Audited;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Audited
+
 @Entity
 @Getter
 @Setter // deixei o setter pq é mais facil colocar updatable false do que ao contrario

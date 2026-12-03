@@ -7,6 +7,7 @@ import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.repository.AvisoRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.service.MatriculaService;
+import org.slf4j.MDC;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 // RF18. Rotina diária: cancelar as matrículas com mais de 50 dias de vencimento e registrar os avisos dos contratos que bloquearam.
 @Component
@@ -35,40 +37,45 @@ public class CancelarMatriculasVencidas {
     @Scheduled(cron = "0 1 7 * * MON-SUN", zone = "America/Sao_Paulo")
     @Transactional(rollbackFor = Exception.class)
     public void rotinaDiariaParaVerificacaoDeCancelamentoDeMatriculas() {
-        LocalDate hoje = LocalDate.from(getDataAtual());
+        try {
+            MDC.put("sistema", UUID.randomUUID().toString());
+            LocalDate hoje = LocalDate.from(getDataAtual());
 
-        // eu preferi fazer 2 querys parecidas no repository e utilizar a aritmetica nativa do hibernate
-        // pq fica menos confuso assim, na minha visão.
+            // eu preferi fazer 2 querys parecidas no repository e utilizar a aritmetica nativa do hibernate
+            // pq fica menos confuso assim, na minha visão.
 
-        var cobrancasComContratoBloqueadoA20Dias
-                = cobrancaRepository.findCobrancaComContratoBloqueadoSemEstaremEmAviso(hoje);
+            var cobrancasComContratoBloqueadoA20Dias
+                    = cobrancaRepository.findCobrancaComContratoBloqueadoSemEstaremEmAviso(hoje);
 
-        var cobrancasParaCancelarVencidasA50Dias
-                = cobrancaRepository.findCobrancaComMatriculaAtivaParaSeremCanceladas(hoje);
+            var cobrancasParaCancelarVencidasA50Dias
+                    = cobrancaRepository.findCobrancaComMatriculaAtivaParaSeremCanceladas(hoje);
 
-        for (Cobranca cobranca : cobrancasComContratoBloqueadoA20Dias) {
+            for (Cobranca cobranca : cobrancasComContratoBloqueadoA20Dias) {
 
-            avisoRepository.save(Aviso.builder()
-                    .cobranca(cobranca)
-                    .cpfAluno(cobranca.getMatriculaPlano().getMatricula().getAluno().getCpf())
-                    .diaDoAviso(getDataAtual())
-                    .build());
+                avisoRepository.save(Aviso.builder()
+                        .cobranca(cobranca)
+                        .cpfAluno(cobranca.getMatriculaPlano().getMatricula().getAluno().getCpf())
+                        .diaDoAviso(getDataAtual())
+                        .build());
 
-        }
-
-
-        for (Cobranca cobranca : cobrancasParaCancelarVencidasA50Dias) {
-
-            try {
-                matriculaService.cancelarMatriculaInadimplencia(cobranca.getMatriculaPlano().getMatricula().getId());
-                log.info("Houve o cancelamento da matricula com ID: {}", cobranca.getMatriculaPlano().getMatricula().getId());
-            } catch (Exception e) {
-                log.error("Erro em 3 parametros: {} <->  {}",
-                        e.getMessage(),
-                        cobranca.getMatriculaPlano().getMatricula().getId(),
-                        e);
             }
 
+
+            for (Cobranca cobranca : cobrancasParaCancelarVencidasA50Dias) {
+
+                try {
+                    matriculaService.cancelarMatriculaInadimplencia(cobranca.getMatriculaPlano().getMatricula().getId());
+                    log.info("Houve o cancelamento da matricula com ID: {}", cobranca.getMatriculaPlano().getMatricula().getId());
+                } catch (Exception e) {
+                    log.error("Erro em 3 parametros: {} <->  {}",
+                            e.getMessage(),
+                            cobranca.getMatriculaPlano().getMatricula().getId(),
+                            e);
+                }
+
+            }
+        } finally {
+            MDC.clear();
         }
 
 
