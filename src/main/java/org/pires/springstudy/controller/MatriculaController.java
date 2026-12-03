@@ -1,17 +1,19 @@
 package org.pires.springstudy.controller;
 
+
+import org.pires.springstudy.dtos.matricula.AtualizarMatriculaRequest;
+import org.pires.springstudy.dtos.matricula.CancelamentoMatriculaRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import org.pires.springstudy.dtos.request.MotivoCancelamentoRequest;
-import org.pires.springstudy.dtos.request.alunoSearch.MatriculaAlunoDadosRequest;
 import org.pires.springstudy.service.MatriculaService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/matriculas")
+@RequestMapping("/v1/matriculas")
 public class MatriculaController {
 
     private final MatriculaService matriculaService;
@@ -24,9 +26,10 @@ public class MatriculaController {
 
     @PostMapping("/{matriculaId}/cancelar")
     public ResponseEntity<Void> cancelarMatriculaAluno(@PathVariable UUID matriculaId,
-                                                    @RequestBody @Valid @NotBlank MotivoCancelamentoRequest motivoCancelamento) {
+                                                    @RequestBody @Valid CancelamentoMatriculaRequest motivoCancelamento) {
 
-        matriculaService.cancelarMatricula(matriculaId, motivoCancelamento);
+        matriculaService.cancelarMatriculaPedido(matriculaId, motivoCancelamento);
+
 
 
         // porque o cancelamento foi concluido e não há nada a devolver
@@ -37,7 +40,7 @@ public class MatriculaController {
     @PatchMapping("/{matriculaId}/atualizar")
     public ResponseEntity<Void> alterarMatricula(
             @PathVariable UUID matriculaId,
-            @Valid @RequestBody MatriculaAlunoDadosRequest matriculaAlunoDadosRequest) {
+            @Valid @RequestBody AtualizarMatriculaRequest matriculaAlunoDadosRequest) {
 
         matriculaService.alterarDadosMatricula(matriculaId, matriculaAlunoDadosRequest);
 
@@ -45,4 +48,11 @@ public class MatriculaController {
         // atualização concluida e não há nada a devolver
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{matriculaId}/plano/alterar")
+    public ResponseEntity<?> alterarPlanoDoAluno(@PathVariable UUID matriculaId, @RequestBody long idNovoPlano) {
+        return new ResponseEntity<>(matriculaService.alterarPlanoAluno(matriculaId, idNovoPlano), HttpStatus.OK);
+    }
+
+
 }
