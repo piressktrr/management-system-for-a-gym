@@ -1,8 +1,9 @@
 package org.pires.springstudy.controller.user;
 
+
+import org.pires.springstudy.dtos.auth.LoginRequest;
+import org.pires.springstudy.dtos.auth.LoginResponse;
 import jakarta.validation.Valid;
-import org.pires.springstudy.dtos.request.user.LoginRequest;
-import org.pires.springstudy.dtos.response.user.LoginResponse;
 import org.pires.springstudy.infrastructure.config.JwtUtil;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/v1/auth")
 
 // Sessao, segurança, identidade -> autenticaçao de credenciais, jwt, esqueceu a senha etc.
 public class AuthController {

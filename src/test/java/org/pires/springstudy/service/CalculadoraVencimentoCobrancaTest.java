@@ -2,6 +2,7 @@ package org.pires.springstudy.service;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.pires.springstudy.service.onlylogic.CalculadoraVencimentoCobranca;
 
 import static org.assertj.core.api.Assertions.*;
 import java.time.LocalDate;

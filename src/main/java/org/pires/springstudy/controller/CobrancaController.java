@@ -1,15 +1,18 @@
 package org.pires.springstudy.controller;
 
+
+import org.pires.springstudy.dtos.pagamento.ComprovantePagamentoResponse;
+import org.pires.springstudy.dtos.pagamento.PagamentoRequest;
 import jakarta.validation.Valid;
-import org.pires.springstudy.dtos.ComprovantePagamentoResponse;
-import org.pires.springstudy.dtos.request.PagamentoRequest;
-import org.pires.springstudy.dtos.response.PagamentoResponse;
 import org.pires.springstudy.service.CobrancaService;
 import org.pires.springstudy.service.PagamentoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @RestController

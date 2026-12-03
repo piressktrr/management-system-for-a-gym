@@ -3,27 +3,34 @@ package org.pires.springstudy.infrastructure.repository;
 import org.pires.springstudy.infrastructure.entity.Aluno;
 import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
-import org.pires.springstudy.infrastructure.entity.Plano;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface MatriculaPlanoRepository extends JpaRepository<MatriculaPlano, UUID> {
+
+    // DataFim nula identifica o vínculo de plano que continua ATUAL .
+    List<MatriculaPlano> findAllByMatriculaAndDataFimIsNull(Matricula matricula);
+
+    @Query("""
+    SELECT mp FROM MatriculaPlano mp
+    JOIN mp.matricula m JOIN m.aluno  a WHERE a.id = :id
+
+""")
+    List<MatriculaPlano> findAllMatriculaPlanoByAlunoId(@Param("id") UUID id);
+
     @Query("""
     SELECT DISTINCT a FROM MatriculaPlano mp JOIN mp.matricula m JOIN m.aluno a WHERE mp.plano.id = :planoId AND mp.dataFim IS NULL
     """)
     List<Aluno> findAlunosByPlanoId(@Param("planoId") Long planoId);
 
 
-    // DataFim nula identifica o vínculo de plano que ainda está ATUAL .
-    List<MatriculaPlano> findAllByMatriculaAndDataFimIsNull(Matricula matricula);
 
-    Optional<MatriculaPlano> findByMatricula_Id(UUID matriculaId);
 
 }

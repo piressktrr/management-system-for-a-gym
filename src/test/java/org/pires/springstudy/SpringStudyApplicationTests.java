@@ -3,6 +3,7 @@ package org.pires.springstudy;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -10,6 +11,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 @Testcontainers
+@ActiveProfiles("dev")
 @SpringBootTest
 class SpringStudyApplicationTests {
     // ta rodando sempre e precisa do banco em pé, por isso q quando eu rodo sem o docker ele da erro

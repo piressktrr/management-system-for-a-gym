@@ -15,9 +15,13 @@ import java.util.UUID;
 public interface MatriculaRepository extends JpaRepository<Matricula, UUID> {
     Optional<Matricula> findByAluno_Id(UUID alunoId);
 
+
+
     @Query("""
     SELECT matriculas FROM Matricula matriculas WHERE matriculas.aluno.id = :alunoId
-""")
+    """)
     List<Matricula> findAllMatriculasByAluno(@Param("alunoId")  UUID alunoId);
+
+
 
 }

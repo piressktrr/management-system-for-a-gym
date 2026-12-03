@@ -1,6 +1,7 @@
 package org.pires.springstudy.infrastructure.exceptions;
 
-public class InvalidMatriculaCancellationException extends RuntimeException {
+//  409. Agora herda de BusinessRuleException.
+public class InvalidMatriculaCancellationException extends BusinessRuleException {
     public InvalidMatriculaCancellationException(String message) {
         super(message);
     }
