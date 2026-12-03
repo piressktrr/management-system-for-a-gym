@@ -1,6 +1,7 @@
 package org.pires.springstudy.service;
 
 
+import lombok.extern.slf4j.Slf4j;
 import org.pires.springstudy.dtos.plano.PlanoResponse;
 import org.pires.springstudy.infrastructure.entity.Plano;
 import org.pires.springstudy.infrastructure.exceptions.PlanoNotFoundException;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class PlanoService {
     private final PlanoRepository planoRepository;
@@ -21,6 +23,8 @@ public class PlanoService {
     public List<PlanoResponse> getPlanos() {
 
         var w = planoRepository.findAll();
+
+
 
         return w.stream().map(p -> new PlanoResponse(
                 p.getId(), p.getTipoPlano(), p.getValorPlano(), p.getDuracaoMeses(), p.isPermitePessoaExtra())).toList();

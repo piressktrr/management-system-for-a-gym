@@ -38,7 +38,7 @@ public class CancelarMatriculasVencidas {
     @Transactional(rollbackFor = Exception.class)
     public void rotinaDiariaParaVerificacaoDeCancelamentoDeMatriculas() {
         try {
-            MDC.put("sistema", UUID.randomUUID().toString());
+            MDC.put("usuario", "sistema");
             LocalDate hoje = LocalDate.from(getDataAtual());
 
             // eu preferi fazer 2 querys parecidas no repository e utilizar a aritmetica nativa do hibernate

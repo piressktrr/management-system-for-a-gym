@@ -3,7 +3,7 @@ package org.pires.springstudy.infrastructure.config.dev;
 import jakarta.servlet.DispatcherType;
 import org.pires.springstudy.infrastructure.config.JwtRequestFilter;
 import org.pires.springstudy.infrastructure.config.JwtUtil;
-import org.pires.springstudy.infrastructure.config.RequestIdFilterClass;
+import org.pires.springstudy.infrastructure.config.RequestIdFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -37,7 +37,7 @@ public class SecurityConfigDev {
 
         // cria um novo filtro de requisiçao passando o token JWT e os detalhes do User (ja validados pelo service)
         JwtRequestFilter jwtRequestFilter = new JwtRequestFilter(jwtUtil, userDetailsService);
-        RequestIdFilterClass requestIdFilterClass = new RequestIdFilterClass();
+        RequestIdFilter requestIdFilter = new RequestIdFilter();
         return http.csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configure(http)) // configura a validação de CORS
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
@@ -47,7 +47,7 @@ public class SecurityConfigDev {
 
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // diz que a API é stateless (padrao rest)
                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(requestIdFilterClass, JwtRequestFilter.class)
+                .addFilterBefore(requestIdFilter, JwtRequestFilter.class)
 
                 // Configura o filtro que vai ser passado antes,
                 // No caso o JwtRequestFilter junto com um UserNamePassWordFilter

@@ -1,26 +1,21 @@
 package org.pires.springstudy.infrastructure.config.prod;
 
-import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import org.pires.springstudy.infrastructure.config.JwtRequestFilter;
 import org.pires.springstudy.infrastructure.config.JwtUtil;
+import org.pires.springstudy.infrastructure.config.RequestIdFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.ExceptionTranslationFilter;
-import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
-import java.security.SignatureException;
 
 @Configuration
 @Profile({"prod"})
@@ -45,7 +40,7 @@ public class SecurityConfigProd {
 
         // cria um novo filtro de requisiçao passando o token JWT e os detalhes do User (ja validados pelo service)
         JwtRequestFilter jwtRequestFilter = new JwtRequestFilter(jwtUtil, userDetailsService);
-
+        RequestIdFilter requestIdFilter = new RequestIdFilter();
         return http.csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configure(http))// configura a validação de CORS
 
@@ -78,7 +73,7 @@ public class SecurityConfigProd {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // Configura o filtro que vai ser passado antes,
                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
-
+                .addFilterBefore(requestIdFilter, JwtRequestFilter.class)
                 // No caso o JwtRequestFilter junto com um UserNamePassWordFilter
 
                 .build();

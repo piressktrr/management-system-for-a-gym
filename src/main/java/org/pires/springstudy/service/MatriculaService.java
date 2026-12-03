@@ -229,7 +229,7 @@ public class MatriculaService {
         }
 
         if (cobranca.getFirst().getStatusCobranca().equals(StatusCobranca.PENDENTE)
-                && cobranca.getFirst().getDataDeVencimento().isBefore(LocalDate.now(clock).minusDays(20))) {
+                && cobranca.getFirst().getDataDeVencimento().isBefore(LocalDate.now(clock))) {
             throw new InvalidPlanoChangeException("A cobrança do aluno está vencida na base de dados!!");
         }
 
