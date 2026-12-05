@@ -1,5 +1,8 @@
 package org.pires.springstudy.infrastructure.config.roles;
 
+import lombok.Getter;
+
+@Getter
 public enum UserRole {
     ADMIN("Admin");
 
@@ -8,7 +11,4 @@ public enum UserRole {
         this.role = role;
     }
 
-    public String getRole() {
-        return role;
-    }
 }

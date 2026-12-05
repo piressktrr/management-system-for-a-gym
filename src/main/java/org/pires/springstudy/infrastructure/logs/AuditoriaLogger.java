@@ -18,7 +18,7 @@ public class AuditoriaLogger {
 
 
         AUDITORIA.atInfo().setMessage("-- REGISTRANDO LOG DE AUDITORIA --")
-                .addKeyValue("requestId", UUID.randomUUID().toString())
+                .addKeyValue("requestId", MDC.get("requestId"))
                 .addKeyValue("usuario", MDC.get("usuario"))
                 .addKeyValue("acao", acao)
                 .addKeyValue("entidade", entity.getClass().getSimpleName())

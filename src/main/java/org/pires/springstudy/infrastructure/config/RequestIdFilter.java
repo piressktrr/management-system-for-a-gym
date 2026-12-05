@@ -18,8 +18,8 @@ public class RequestIdFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         UUID uuid = UUID.randomUUID();
         try {
-            MDC.put(uuid.toString(), "requestId");
-            response.setHeader(uuid.toString(), "X-Request-ID");
+            MDC.put("requestId", UUID.randomUUID().toString());
+            response.setHeader("X-Request-ID", uuid.toString());
             filterChain.doFilter(request, response);
         } finally {
             MDC.clear(); // limpa o MDC antes da thread voltar para o tomcat p proxima requisiçao
