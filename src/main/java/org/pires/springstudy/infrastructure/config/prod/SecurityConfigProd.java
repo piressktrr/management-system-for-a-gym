@@ -42,20 +42,30 @@ public class SecurityConfigProd {
         JwtRequestFilter jwtRequestFilter = new JwtRequestFilter(jwtUtil, userDetailsService);
         RequestIdFilter requestIdFilter = new RequestIdFilter();
         return http.csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> cors.configure(http))// configura a validação de CORS
+                // configura a validação de CORS
+                .cors(cors -> cors.configure(http))
 
+                // diz que a API é stateless (padrao rest)
+                .sessionManagement(s -> s
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                // permito que o ERROR e FORWARD não precisam estar autenticados pra fazer tratamento de exceçao
+                // entao o spring vai montar o json e retornar sem ele mesmo barrar
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(DispatcherType.FORWARD,  DispatcherType.ERROR).permitAll()
-                        // permito que o ERROR e FORWARD não precisam estar autenticados pra fazer tratamento de exceçao
-                        // entao o spring vai montar o json e retornar sem ele mesmo barrar
+
+
+                                // Permite que todos possam fazer login, o de register por enquanto é so pra teste,
+                                // mas o certo é deixar so usuarios acessarem p cadastrarem outros usuarios
+                                // Permite que todos possam se cadastrar
                         .requestMatchers(HttpMethod.POST, "/v1/auth/login").permitAll()
-                        // Permite que todos possam fazer login, o de register por enquanto é so pra teste,
-                        // mas o certo é deixar so usuarios acessarem p cadastrarem outros usuarios
-                        .requestMatchers(HttpMethod.POST, "/v1/usuario/register").permitAll()
-                        // Permite que todos possam se cadastrar
-                        .anyRequest().authenticated()
+                                .requestMatchers(HttpMethod.POST, "/v1/usuario/register").hasRole("SUPERADMIN")
+
                         // Qualquer outra requisiçao na api tera que estar com um usuario autenticado
+                        .anyRequest().authenticated()
+
                 )
+
                 .exceptionHandling(ex ->
                         ex.authenticationEntryPoint((_, response,
                                                      authException) ->
@@ -65,17 +75,17 @@ public class SecurityConfigProd {
 
 
 
+
+                // Configura o filtro que vai ser passado antes,
+                // No caso o JwtRequestFilter junto com um UserNamePassWordFilter
+                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
+
+                // Configura o requestIdFilter que vai ser utilizado para pegar IDs de request e colocar no MDC para logs
+                .addFilterBefore(requestIdFilter, JwtRequestFilter.class)
+
+
                 // fazer cadastro de usuario numa migration como adm e depois deixar só para quem for autenticado,
                 // de preferencia com role de admin
-
-                // diz que a API é stateless (padrao rest)
-                .sessionManagement(s -> s
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Configura o filtro que vai ser passado antes,
-                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(requestIdFilter, JwtRequestFilter.class)
-                // No caso o JwtRequestFilter junto com um UserNamePassWordFilter
-
                 .build();
 
     }

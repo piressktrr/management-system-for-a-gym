@@ -1,0 +1,5 @@
+ALTER TABLE usuario
+    ADD role VARCHAR(30);
+
+ALTER TABLE aviso
+    ALTER COLUMN cpf_aluno SET NOT NULL;

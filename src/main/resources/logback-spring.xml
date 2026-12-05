@@ -12,12 +12,16 @@
 
     <!-- 3. Loki: o que vai para o Grafana -->
     <appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+        <logger name ="AUDITORIA">
+            <additivity>false</additivity>
+        </logger>
         <http>
             <url>http://localhost:3100/loki/api/v1/push</url>
         </http>
         <labels>
             app = ${appName}
             level = %level
+            tipo = ${AUDITORIA}
         </labels>
         <structuredMetadata>
             thread = %thread
@@ -29,6 +33,27 @@
             </mdc>
         </message>
     </appender>
+
+    <!-- appender igual ao primeiro para fazer auditoria-->
+    <appender name="LOKI_AUDITORIA" class="com.github.loki4j.logback.Loki4jAppender">
+        <http>
+            <url>http://localhost:3100/loki/api/v1/push</url>
+        </http>
+        <labels>
+            app = ${appName}
+            tipo = auditoria
+        </labels>
+        <message class="com.github.loki4j.logback.JsonLayout">
+            <mdc><enabled>true</enabled></mdc>
+        </message>
+    </appender>
+
+    <!-- NOVO: o canal de auditoria, additivity impede que o log va para root e fique dois logs de loki na aplicaçao -->
+    <logger name="AUDITORIA" level="INFO" additivity="false">
+        <appender-ref ref="LOKI_AUDITORIA"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
 
     <!-- 4. Quem recebe o quê, por perfil -->
     <springProfile name="dev">

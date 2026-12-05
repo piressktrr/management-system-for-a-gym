@@ -11,13 +11,21 @@ import org.pires.springstudy.dtos.pagamento.ComprovantePagamentoResponse;
 import org.pires.springstudy.dtos.pagamento.PagamentoHistoricoResponse;
 import org.pires.springstudy.dtos.pagamento.PagamentoRequest;
 import org.pires.springstudy.dtos.pagamento.PagamentoResponse;
+import org.pires.springstudy.infrastructure.logs.Acao;
+import org.pires.springstudy.infrastructure.logs.AuditoriaLogger;
 import org.pires.springstudy.infrastructure.repository.*;
 import org.pires.springstudy.service.onlylogic.CalculadoraVencimentoCobranca;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -35,8 +43,12 @@ public class PagamentoService {
     private final ComprovantePagamentoRepository comprovantePagamentoRepository;
     private final UsuarioRepository usuarioRepository;
     private final EntityManager entityManager;
+    private final AuditoriaLogger auditoriaLogger;
 
-    public PagamentoService(Clock clock, CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository, CobrancaMatriculaRepository cobrancaMatriculaRepository, ComprovantePagamentoRepository comprovantePagamentoRepository, UsuarioRepository usuarioRepository, EntityManager entityManager) {
+    @Autowired
+    ApplicationEventPublisher applicationEventPublisher;
+
+    public PagamentoService(Clock clock, CobrancaRepository cobrancaRepository, PagamentoRepository pagamentoRepository, CobrancaMatriculaRepository cobrancaMatriculaRepository, ComprovantePagamentoRepository comprovantePagamentoRepository, UsuarioRepository usuarioRepository, EntityManager entityManager, AuditoriaLogger auditoriaLogger) {
         this.clock = clock;
         this.cobrancaRepository = cobrancaRepository;
         this.pagamentoRepository = pagamentoRepository;
@@ -44,8 +56,17 @@ public class PagamentoService {
         this.comprovantePagamentoRepository = comprovantePagamentoRepository;
         this.usuarioRepository = usuarioRepository;
         this.entityManager = entityManager;
+        this.auditoriaLogger = auditoriaLogger;
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void salvarLogs(PagamentoEvent pagamentoEvent) {
+
+        auditoriaLogger.registrarAcao(Acao.PAGAMENTO_APROVADO, pagamentoEvent, pagamentoEvent.hashCode(),
+                pagamentoEvent, pagamentoEvent);
 
     }
+
 
     // Ambos métodos abaixo são transactional para darem rollback caso der algum erro e não persistir nada
     @Transactional(rollbackFor = Exception.class, noRollbackFor = PaymentRefusedException.class)
@@ -91,6 +112,10 @@ public class PagamentoService {
                     proximaCobrancaMensal,
                     pagamento.getDataPagamento(), pagamento.getValor()));
 
+            applicationEventPublisher.publishEvent(
+                    new PagamentoEvent(pagamento)
+
+            );
 
             return new ComprovantePagamentoResponse(
                     new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),

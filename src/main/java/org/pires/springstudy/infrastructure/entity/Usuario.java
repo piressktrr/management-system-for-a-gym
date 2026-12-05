@@ -2,9 +2,10 @@ package org.pires.springstudy.infrastructure.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.Audited;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
+import org.pires.springstudy.infrastructure.config.roles.UserRole;
+import org.pires.springstudy.infrastructure.exceptions.UserNotAuthenticated;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -46,26 +47,24 @@ public class Usuario implements UserDetails {
     @Column(nullable = false)
     private String senha; // senha guardada como hash
 
-
-    //    @Column(nullable = false)
-//    private UserRole role;
-
-//    @Override
-//    public @NullMarked Collection<? extends GrantedAuthority> getAuthorities() {
-//        if (this.role == UserRole.ADMIN) return List.of(new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("ROLE_USER"));
-//        return  List.of(new SimpleGrantedAuthority("ROLE_USER"));
-//    }
-
+    @Column(length = 30)
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
 
     @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+    public @NonNull Collection<? extends GrantedAuthority> getAuthorities() {
+        // colocar a coluna role na entidade usuario
+        if (this.role == UserRole.ADMIN) return List.of(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        else throw new UserNotAuthenticated("usuário não é administrador."); // exceção só de teste.
+
     }
 
     @Override
     public  @NullMarked String getPassword() {
         return senha;
-    } // ver porque a resposta ta retornando o password (senha) e o username (identificador) junto com a senha e o identificador, deixar so um dos dois
+    }
+    // ver porque a resposta ta retornando o password (senha) e o username (identificador)
+    // junto com a senha e o identificador, deixar so um dos dois
 
     @Override
     public  @NullMarked String getUsername() {
