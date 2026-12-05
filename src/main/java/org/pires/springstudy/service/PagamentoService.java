@@ -2,8 +2,6 @@ package org.pires.springstudy.service;
 
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
 import org.pires.springstudy.infrastructure.entity.*;
 import org.pires.springstudy.infrastructure.entity.enums.*;
 import org.pires.springstudy.infrastructure.exceptions.*;
@@ -14,11 +12,10 @@ import org.pires.springstudy.dtos.pagamento.PagamentoResponse;
 import org.pires.springstudy.infrastructure.logs.Acao;
 import org.pires.springstudy.infrastructure.logs.AuditoriaLogger;
 import org.pires.springstudy.infrastructure.repository.*;
+import org.pires.springstudy.infrastructure.entity.events.PagamentoEvent;
 import org.pires.springstudy.service.onlylogic.CalculadoraVencimentoCobranca;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.event.EventListener;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -61,10 +58,24 @@ public class PagamentoService {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void salvarLogs(PagamentoEvent pagamentoEvent) {
+        if (pagamentoEvent.getStatusPagamento().equals(StatusPagamento.APROVADO)) {
+            auditoriaLogger.registrarAcao(Acao.PAGAMENTO_APROVADO, pagamentoEvent, pagamentoEvent.getId(),
+                    "", pagamentoEvent.getCobranca() + " - " + pagamentoEvent.getMetodoPagamento() + " - "
+                            + pagamentoEvent.getStatusPagamento());
+
+        } else if (pagamentoEvent.getStatusPagamento().equals(StatusPagamento.RECUSADO)) {
+            auditoriaLogger.registrarAcao(Acao.PAGAMENTO_RECUSADO, pagamentoEvent, pagamentoEvent.getId(),
+                    "", pagamentoEvent.getCobranca() + " - " + pagamentoEvent.getMetodoPagamento() + " - "
+                            + pagamentoEvent.getStatusPagamento());
+
+        } else if (pagamentoEvent.getMetodoPagamento().equals(MetodoPagamento.DINHEIRO)) {
+
+            auditoriaLogger.registrarAcao(Acao.PAGAMENTO_APROVADO_DINHEIRO, pagamentoEvent, pagamentoEvent.getId(),
+                    "", pagamentoEvent.getCobranca() + " - " + pagamentoEvent.getMetodoPagamento() + " - "
+                            + pagamentoEvent.getStatusPagamento());
+        }
 
 
-        auditoriaLogger.registrarAcao(Acao.PAGAMENTO_APROVADO, pagamentoEvent, pagamentoEvent.getId(),
-                "", pagamentoEvent.getCobranca() + " - " + pagamentoEvent.getMetodoPagamento() + " - " + pagamentoEvent.getStatusPagamento());
 
     }
 
@@ -134,10 +145,12 @@ public class PagamentoService {
                     cobranca.getValorAPagar(),
                     dataAtual));
 
-//            applicationEventPublisher.publishEvent(
-//                    new PagamentoEvent(pagamentoRecusado)
-//
-//            );
+            applicationEventPublisher.publishEvent(
+                    new PagamentoEvent(pagamentoRecusado.getId(), pagamentoRecusado.getCobranca(),
+                            pagamentoRecusado.getValor(), pagamentoRecusado.getMetodoPagamento(),
+                            pagamentoRecusado.getStatus())
+
+            );
 
             throw new PaymentRefusedException("Pagamento de cobrança de plano recusado!!");
 
@@ -196,16 +209,22 @@ public class PagamentoService {
 
             }
 
-            Pagamento pagamento = salvarPagamentoMatriculaAprovado(cobrancaMatricula, pagamentoRequest, usuario);
+            Pagamento pagamentoMatricula = salvarPagamentoMatriculaAprovado(cobrancaMatricula, pagamentoRequest, usuario);
 
 
-            var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamento,
+            var comprovantePagamento = comprovantePagamentoRepository.save(new ComprovantePagamento(pagamentoMatricula,
                     null,
-                    pagamento.getDataPagamento(), pagamento.getValor()));
+                    pagamentoMatricula.getDataPagamento(), pagamentoMatricula.getValor()));
 
+            applicationEventPublisher.publishEvent(
+                    new PagamentoEvent(pagamentoMatricula.getId(), pagamentoMatricula.getCobranca(),
+                            pagamentoMatricula.getValor(), pagamentoMatricula.getMetodoPagamento(),
+                            pagamentoMatricula.getStatus())
+
+            );
 
             return new ComprovantePagamentoResponse(
-                    new PagamentoResponse(pagamento.getMetodoPagamento(), pagamento.getStatus()),
+                    new PagamentoResponse(pagamentoMatricula.getMetodoPagamento(), pagamentoMatricula.getStatus()),
                     null,
                     comprovantePagamento.getDataHoraPagamento(),
                     comprovantePagamento.getValorPagamento()
@@ -214,13 +233,20 @@ public class PagamentoService {
 
         } else {
 
-            pagamentoRepository.save(new Pagamento(
+            var pagamentoMatriculaRecusado = pagamentoRepository.save(new Pagamento(
                     cobrancaMatricula,
                     pagamentoRequest.metodoPagamento(),
                     StatusPagamento.RECUSADO,
                     cobrancaMatricula.getValorAPagar(),
                     dataAtual));
 
+
+            applicationEventPublisher.publishEvent(
+                    new PagamentoEvent(pagamentoMatriculaRecusado.getId(), pagamentoMatriculaRecusado.getCobranca(),
+                            pagamentoMatriculaRecusado.getValor(), pagamentoMatriculaRecusado.getMetodoPagamento(),
+                            pagamentoMatriculaRecusado.getStatus())
+
+            );
 
             throw new PaymentRefusedException("Pagamento de taxa de matricula recusado!!");
         }

@@ -14,13 +14,20 @@ import org.pires.springstudy.dtos.rematricula.RematriculaResponse;
 import org.pires.springstudy.infrastructure.entity.*;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
+import org.pires.springstudy.infrastructure.entity.events.RematriculaEvent;
 import org.pires.springstudy.infrastructure.exceptions.*;
+import org.pires.springstudy.infrastructure.logs.Acao;
+import org.pires.springstudy.infrastructure.logs.AuditoriaLogger;
 import org.pires.springstudy.infrastructure.repository.AlunoRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.MatriculaRepository;
 import org.pires.springstudy.infrastructure.repository.PlanoRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -42,6 +49,10 @@ public class RematriculaService {
     private final CobrancaMatriculaService cobrancaMatriculaService;
     private final Clock clock;
 
+    @Autowired
+    AuditoriaLogger auditoriaLogger;
+    @Autowired
+    ApplicationEventPublisher applicationEventPublisher;
 
     public RematriculaService(AlunoRepository alunoRepository,
                               MatriculaRepository matriculaRepository,
@@ -67,6 +78,17 @@ public class RematriculaService {
 
     private LocalDateTime getDataAtual() {
         return LocalDateTime.now(clock);
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void salvarLogsRematricula(RematriculaEvent rematriculaEvent) {
+        auditoriaLogger.registrarAcao(Acao.REMATRICULA,
+                rematriculaEvent,
+                rematriculaEvent.getId(),
+                "",
+                rematriculaEvent.getMatricula() + " - " +
+                        rematriculaEvent.getPlano() + " - " +
+                        rematriculaEvent.getValorTaxa());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -122,6 +144,11 @@ public class RematriculaService {
         var cobrancaMatricula = cobrancaMatriculaService.saveCobrancaMatricula(novaMatricula, novaMatricula.getValorMatricula(), dataAtual);
 
 
+        applicationEventPublisher.publishEvent(new RematriculaEvent(
+                novaMatricula,
+                novaMatriculaPlano,
+                novaMatricula.getValorMatricula()
+        ));
 
         return new RematriculaResponse(
                 new AlunoResponseWithoutID(

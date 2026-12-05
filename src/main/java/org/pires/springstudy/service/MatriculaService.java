@@ -2,6 +2,8 @@ package org.pires.springstudy.service;
 
 
 import lombok.extern.slf4j.Slf4j;
+import org.pires.springstudy.infrastructure.entity.events.MatriculaCancelamentoEvent;
+import org.pires.springstudy.infrastructure.entity.events.RematriculaEvent;
 import org.pires.springstudy.infrastructure.exceptions.*;
 import org.pires.springstudy.dtos.aluno.AlunoResponse;
 import org.pires.springstudy.dtos.matricula.AtualizarMatriculaRequest;
@@ -15,12 +17,17 @@ import org.pires.springstudy.infrastructure.entity.Matricula;
 import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
+import org.pires.springstudy.infrastructure.logs.Acao;
+import org.pires.springstudy.infrastructure.logs.AuditoriaLogger;
 import org.pires.springstudy.infrastructure.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cglib.core.Local;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import java.math.BigDecimal;
@@ -48,6 +55,12 @@ public class MatriculaService {
     private final AlunoRepository alunoRepository;
 
     private final Clock clock;
+
+    @Autowired
+    ApplicationEventPublisher applicationEventPublisher;
+
+    @Autowired
+    AuditoriaLogger auditoriaLogger;
 
     public MatriculaService(MatriculaRepository matriculaRepository,
                             CobrancaRepository cobrancaRepository,
@@ -93,6 +106,16 @@ public class MatriculaService {
                         "",
                         null)
         );
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void salvarLogsCancelamentoMatricula(MatriculaCancelamentoEvent matriculaCancelamentoEvent) {
+        auditoriaLogger.registrarAcao(Acao.MATRICULA_CANCELADA,
+                matriculaCancelamentoEvent,
+                matriculaCancelamentoEvent.getId(),
+                StatusMatricula.ATIVA,
+                matriculaCancelamentoEvent.getStatusMatricula() + " - " +
+                        matriculaCancelamentoEvent.getDescricaoCancelamento());
     }
 
 
@@ -171,7 +194,6 @@ public class MatriculaService {
 
     }
 
-
     @Transactional(rollbackFor = Exception.class)
     public MatriculaAlunoResponse alterarPlanoAluno(UUID matriculaId, long idNovoPlano) {
         LocalDateTime dataAtual = LocalDateTime.now(clock);
@@ -235,7 +257,6 @@ public class MatriculaService {
 
 
         matriculaPlano.getLast().setDataFim(dataAtual.toLocalDate());
-
 
 
         var newMatriculaPlano = new MatriculaPlano(matriculaPlano.getLast().getMatricula(),

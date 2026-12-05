@@ -1,14 +1,11 @@
-package org.pires.springstudy.service;
+package org.pires.springstudy.infrastructure.entity.events;
 
 import lombok.Getter;
 import org.pires.springstudy.infrastructure.entity.Cobranca;
 import org.pires.springstudy.infrastructure.entity.enums.MetodoPagamento;
 import org.pires.springstudy.infrastructure.entity.enums.StatusPagamento;
-import org.springframework.context.ApplicationEvent;
-import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.util.UUID;
 
 @Getter
