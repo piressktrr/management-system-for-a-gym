@@ -2,6 +2,7 @@ package org.pires.springstudy.service;
 
 
 import lombok.extern.slf4j.Slf4j;
+import org.pires.springstudy.infrastructure.entity.events.MatriculaAlterarDadosEvent;
 import org.pires.springstudy.infrastructure.entity.events.MatriculaCancelamentoEvent;
 import org.pires.springstudy.infrastructure.entity.events.RematriculaEvent;
 import org.pires.springstudy.infrastructure.exceptions.*;
@@ -118,6 +119,16 @@ public class MatriculaService {
                         matriculaCancelamentoEvent.getDescricaoCancelamento());
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void salvarLogsAlterarDadosMatricula(MatriculaAlterarDadosEvent matriculaAlterarDadosEvent) {
+        auditoriaLogger.registrarAcao(Acao.MATRICULA_CANCELADA,
+                matriculaAlterarDadosEvent,
+                matriculaAlterarDadosEvent.getId(),
+                "",
+                matriculaAlterarDadosEvent.getEmail() + " - " +
+                        matriculaAlterarDadosEvent.getTelefone());
+    }
+
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -125,6 +136,11 @@ public class MatriculaService {
         var telefone = matriculaAlunoDadosRequest.telefone().replaceAll("\\D", "");
         var email = matriculaAlunoDadosRequest.email().toLowerCase();
 
+        applicationEventPublisher.publishEvent(new MatriculaAlterarDadosEvent(
+                matriculaId,
+                telefone,
+                email
+        ));
 
         Matricula matricula = matriculaRepository.findById(matriculaId).orElseThrow(() ->
                 new ResourceNotFoundException("Matricula não encontrada"));
@@ -161,6 +177,12 @@ public class MatriculaService {
         // A regra é baseada em dia de calendário no fuso de Brasília:
         // Vencimento hoje não é dívida vencida; só uma data anterior bloqueia.
 
+        applicationEventPublisher.publishEvent(new MatriculaCancelamentoEvent(
+                StatusMatricula.CANCELADA,
+                motivoCancelamentoRequest.motivoCancelamento(),
+                matriculaId
+        ));
+
         var cobrancasPendentes =
                 cobrancaRepository.findAllByMatriculaPlano_Matricula_IdAndStatusCobranca(
                         matriculaId, StatusCobranca.PENDENTE);
@@ -180,6 +202,8 @@ public class MatriculaService {
                 cobranca -> cobranca.setStatusCobranca(StatusCobranca.CANCELADA));
         cobrancaRepository.saveAll(cobrancasPendentes);
 
+
+
         cancelarMatricula(matriculaId, motivoCancelamentoRequest);
     }
 
@@ -188,6 +212,12 @@ public class MatriculaService {
     // requires new faz esse transactional todo e pausa o chamador dele para não ocasionar erros, até concluir essa
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW)
     public void cancelarMatriculaInadimplencia(UUID matriculaId) {
+
+        applicationEventPublisher.publishEvent(new MatriculaCancelamentoEvent(
+                StatusMatricula.CANCELADA,
+                "Inadimplência",
+                matriculaId
+        ));
 
         cancelarMatricula(matriculaId,
                 new CancelamentoMatriculaRequest("Por inadimplência, cobrança sem pagar há mais de 50 dias!!"));
