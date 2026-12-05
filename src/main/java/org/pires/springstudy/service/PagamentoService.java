@@ -62,8 +62,9 @@ public class PagamentoService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void salvarLogs(PagamentoEvent pagamentoEvent) {
 
-        auditoriaLogger.registrarAcao(Acao.PAGAMENTO_APROVADO, pagamentoEvent, pagamentoEvent.hashCode(),
-                pagamentoEvent, pagamentoEvent);
+
+        auditoriaLogger.registrarAcao(Acao.PAGAMENTO_APROVADO, pagamentoEvent, pagamentoEvent.getId(),
+                "", pagamentoEvent.getCobranca() + " - " + pagamentoEvent.getMetodoPagamento() + " - " + pagamentoEvent.getStatusPagamento());
 
     }
 
@@ -113,7 +114,8 @@ public class PagamentoService {
                     pagamento.getDataPagamento(), pagamento.getValor()));
 
             applicationEventPublisher.publishEvent(
-                    new PagamentoEvent(pagamento)
+                    new PagamentoEvent(pagamento.getId(), pagamento.getCobranca(), pagamento.getValor(), pagamento.getMetodoPagamento(),
+                            pagamento.getStatus())
 
             );
 
@@ -125,13 +127,17 @@ public class PagamentoService {
 
         } else {
             // se nao for dinheiro/aprovada, salva o pagamento como recusado
-            pagamentoRepository.save(new Pagamento(
+            var pagamentoRecusado = pagamentoRepository.save(new Pagamento(
                     cobranca,
                     pagamentoRequest.metodoPagamento(),
                     StatusPagamento.RECUSADO,
                     cobranca.getValorAPagar(),
                     dataAtual));
 
+//            applicationEventPublisher.publishEvent(
+//                    new PagamentoEvent(pagamentoRecusado)
+//
+//            );
 
             throw new PaymentRefusedException("Pagamento de cobrança de plano recusado!!");
 
