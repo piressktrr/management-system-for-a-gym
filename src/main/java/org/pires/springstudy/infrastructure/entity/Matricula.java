@@ -41,6 +41,7 @@ public class Matricula {
     @JoinColumn(nullable = false, name = "id_aluno")
     private Aluno aluno;
 
+
     @Column(length = 1000, nullable = false, columnDefinition = "text")
     private String descricaoSaude;
 

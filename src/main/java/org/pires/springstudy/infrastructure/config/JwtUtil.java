@@ -8,6 +8,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Date;
 
 @Service
@@ -16,6 +21,9 @@ public class JwtUtil  {
 
     // interface que gera uma secretkey para a nossa aplicação no servidor, comigo passando um algoritmo de hash
     private final SecretKey secretKey;
+
+    // SecureRandom é thread-safe e caro de criar: uma instância só para a classe toda
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 
 
@@ -34,11 +42,32 @@ public class JwtUtil  {
 
     }
 
+    // refresh token NÃO é JWT: são só 32 bytes aleatórios. Quem diz se ele vale é o banco.
+    public String generateRefreshToken() {
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
 
+        // URL-safe e sem '=' para poder ir em cookie sem problema
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    // SHA-256 é determinístico: o mesmo token sempre gera o mesmo hash, então dá pra fazer WHERE hash_token = ?
+    public String hashRefreshToken(String refreshToken) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256")
+                    .digest(refreshToken.getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 indisponível na JVM", e);
+            // nunca acontece: toda JVM tem SHA-256
+        }
+    }
 
     // token JWT com validade de 1 hora
     public String generateToken(String payload) {
-        // gera um token JWT com as claims, tempo de expiração de uma hora e assinatura da chave secreta do construtor usando a interface q eu injetei as depedencias
+
+        // gera um token JWT com as claims, tempo de expiração de uma hora e assinatura da chave secreta
+        // do construtor usando a interface q eu injetei as depedencias
         return Jwts.builder()
                 .subject(payload)
                 .issuedAt(new Date(System.currentTimeMillis()))
