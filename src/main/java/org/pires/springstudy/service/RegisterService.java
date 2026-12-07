@@ -11,8 +11,16 @@ import org.pires.springstudy.dtos.matricula.MatriculaResponse;
 import org.pires.springstudy.dtos.plano.PlanoResumoResponse;
 import org.pires.springstudy.dtos.registro.RegistroRequest;
 import org.pires.springstudy.dtos.registro.RegistroResponse;
+import org.pires.springstudy.infrastructure.entity.events.AlunoEvent;
+import org.pires.springstudy.infrastructure.entity.events.MatriculaCancelamentoEvent;
+import org.pires.springstudy.infrastructure.logs.Acao;
+import org.pires.springstudy.infrastructure.logs.AuditoriaLogger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -29,7 +37,11 @@ public class RegisterService {
     private final CobrancaMatriculaService cobrancaMatriculaService;
     private final Clock clock;
 
+    @Autowired
+    ApplicationEventPublisher applicationEventPublisher;
 
+    @Autowired
+    AuditoriaLogger auditoriaLogger;
 
     public RegisterService(MatriculaService matriculaService, AlunoService alunoService,
                            ContratoService contratoService, MatriculaPlanoService matriculaPlanoService,
@@ -46,7 +58,16 @@ public class RegisterService {
         this.clock = clock;
     }
 
-
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void salvarLogsRegistroAluno(AlunoEvent alunoEvent) {
+        auditoriaLogger.registrarAcao(
+                Acao.ALUNO_REGISTRADO,
+                "Aluno",
+                alunoEvent.getAlunoId(),
+                "",
+                alunoEvent.getAlunoId() + " - " + alunoEvent.getMatriculaId()
+        );
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public RegistroResponse saveTransactionalRegister(RegistroRequest registerRequest) {
@@ -64,6 +85,12 @@ public class RegisterService {
                 getDataAtual);
         var cobrancaPlano = cobrancaService.saveCobrancaPlano(matricula_plano);
 
+        applicationEventPublisher.publishEvent(
+            new AlunoEvent(
+                    aluno.getId(),
+                    matricula.getId()
+            )
+        );
 
         return new RegistroResponse(
                 new AlunoResponseWithoutID(

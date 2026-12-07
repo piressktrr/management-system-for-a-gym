@@ -53,13 +53,10 @@ public class SecurityConfigProd {
                 // entao o spring vai montar o json e retornar sem ele mesmo barrar
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(DispatcherType.FORWARD,  DispatcherType.ERROR).permitAll()
-
-
-                                // Permite que todos possam fazer login, o de register por enquanto é so pra teste,
-                                // mas o certo é deixar so usuarios acessarem p cadastrarem outros usuarios
-                                // Permite que todos possam se cadastrar
                         .requestMatchers(HttpMethod.POST, "/v1/auth/login").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/v1/usuario/register").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/swagger-ui/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v3/api-docs/**").permitAll()
 
                         // Qualquer outra requisiçao na api tera que estar com um usuario autenticado
                         .anyRequest().authenticated()
@@ -71,10 +68,6 @@ public class SecurityConfigProd {
                                                      authException) ->
                                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "sem token"))
                 )
-
-
-
-
 
                 // Configura o filtro que vai ser passado antes,
                 // No caso o JwtRequestFilter junto com um UserNamePassWordFilter

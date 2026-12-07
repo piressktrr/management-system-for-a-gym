@@ -14,10 +14,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.pires.springstudy.infrastructure.entity.*;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusContrato;
+import org.pires.springstudy.infrastructure.logs.AuditoriaLogger;
 import org.pires.springstudy.infrastructure.repository.AlunoRepository;
 import org.pires.springstudy.infrastructure.repository.CobrancaRepository;
 import org.pires.springstudy.infrastructure.repository.ContratoRepository;
 import org.pires.springstudy.infrastructure.repository.EnderecoRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -35,6 +38,8 @@ public class AlunoService {
     private final CobrancaRepository cobrancaRepository;
     private final ContratoRepository contratoRepository;
     private final Clock clock;
+
+
 
     public AlunoService(AlunoRepository alunoRepository,
                         EnderecoRepository enderecoRepository,

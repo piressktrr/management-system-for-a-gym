@@ -4,6 +4,7 @@ package org.pires.springstudy.service;
 import lombok.extern.slf4j.Slf4j;
 import org.pires.springstudy.infrastructure.entity.events.MatriculaAlterarDadosEvent;
 import org.pires.springstudy.infrastructure.entity.events.MatriculaCancelamentoEvent;
+import org.pires.springstudy.infrastructure.entity.events.PlanoEvent;
 import org.pires.springstudy.infrastructure.entity.events.RematriculaEvent;
 import org.pires.springstudy.infrastructure.exceptions.*;
 import org.pires.springstudy.dtos.aluno.AlunoResponse;
@@ -129,7 +130,14 @@ public class MatriculaService {
                         matriculaAlterarDadosEvent.getTelefone());
     }
 
-
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void salvarLogsAlterarPlanoAluno(PlanoEvent planoEvent) {
+        auditoriaLogger.registrarAcao(Acao.PLANO_ALTERADO,
+                "Plano",
+                planoEvent.getId(),
+                planoEvent.getTipoPlanoAntigo(),
+                planoEvent.getTipoPlanoNovo());
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public void alterarDadosMatricula(UUID matriculaId, AtualizarMatriculaRequest matriculaAlunoDadosRequest) {
@@ -296,6 +304,11 @@ public class MatriculaService {
         cobranca.getFirst().setMatriculaPlano(newMatriculaPlano);
         cobranca.getFirst().setValorAPagar(plano.getValorPlano());
 
+        applicationEventPublisher.publishEvent(new PlanoEvent(
+                newMatriculaPlano.getId(),
+                matriculaPlano.getLast().getPlano().getTipoPlano(),
+                newMatriculaPlano.getPlano().getTipoPlano()
+        ));
 
         return new MatriculaAlunoResponse(matriculaId,
                 new AlunoResponse(newMatriculaPlano.getMatricula().getAluno().getId(),

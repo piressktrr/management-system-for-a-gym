@@ -5,9 +5,16 @@ import org.pires.springstudy.dtos.auth.LoginRequest;
 import org.pires.springstudy.dtos.auth.LoginResponse;
 import jakarta.validation.Valid;
 import org.pires.springstudy.infrastructure.config.JwtUtil;
+import org.pires.springstudy.infrastructure.entity.events.UsuarioEvent;
+import org.pires.springstudy.infrastructure.logs.Acao;
+import org.pires.springstudy.infrastructure.logs.AuditoriaLogger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,12 +29,27 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
 
+    @Autowired
+    AuditoriaLogger auditoriaLogger;
+
+    @Autowired
+    ApplicationEventPublisher applicationEventPublisher;
+
     public AuthController(AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
     }
 
-    // Esse post ta seguindo o principio de responsabilidade única
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void salvarLogsUsuarioRegistro(UsuarioEvent usuarioEvent) {
+        auditoriaLogger.registrarAcao(
+                Acao.USUARIO_REGISTRADO,
+                "Usuario",
+                "",
+                "",
+                "Usuario logado na aplicação: " + usuarioEvent.getLogin());
+    }
+
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest usuario) {
 
@@ -45,6 +67,7 @@ public class AuthController {
         // Aqui eu pego e gero um token com o name (identificadorLogin) desse authentication (autenticaçao criada e validada do login + senha)
         String  JWT = this.jwtUtil.generateToken(authentication.getName());
 
+        applicationEventPublisher.publishEvent(new UsuarioEvent(identificadorLoginPassword.getName()));
 
         return ResponseEntity.ok(new LoginResponse(JWT));
 
