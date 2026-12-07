@@ -125,7 +125,10 @@ public class PagamentoService {
                     pagamento.getDataPagamento(), pagamento.getValor()));
 
             applicationEventPublisher.publishEvent(
-                    new PagamentoEvent(pagamento.getId(), pagamento.getCobranca(), pagamento.getValor(), pagamento.getMetodoPagamento(),
+                    new PagamentoEvent(pagamento.getId(),
+                            pagamento.getCobranca().getTipoCobranca(),
+                            pagamento.getValor(),
+                            pagamento.getMetodoPagamento(),
                             pagamento.getStatus())
 
             );
@@ -146,8 +149,11 @@ public class PagamentoService {
                     dataAtual));
 
             applicationEventPublisher.publishEvent(
-                    new PagamentoEvent(pagamentoRecusado.getId(), pagamentoRecusado.getCobranca(),
-                            pagamentoRecusado.getValor(), pagamentoRecusado.getMetodoPagamento(),
+                    new PagamentoEvent(
+                            pagamentoRecusado.getId(),
+                            pagamentoRecusado.getCobranca().getTipoCobranca(),
+                            pagamentoRecusado.getValor(),
+                            pagamentoRecusado.getMetodoPagamento(),
                             pagamentoRecusado.getStatus())
 
             );
@@ -217,8 +223,11 @@ public class PagamentoService {
                     pagamentoMatricula.getDataPagamento(), pagamentoMatricula.getValor()));
 
             applicationEventPublisher.publishEvent(
-                    new PagamentoEvent(pagamentoMatricula.getId(), pagamentoMatricula.getCobranca(),
-                            pagamentoMatricula.getValor(), pagamentoMatricula.getMetodoPagamento(),
+                    new PagamentoEvent(
+                            pagamentoMatricula.getId(),
+                            pagamentoMatricula.getCobranca().getTipoCobranca(),
+                            pagamentoMatricula.getValor(),
+                            pagamentoMatricula.getMetodoPagamento(),
                             pagamentoMatricula.getStatus())
 
             );
@@ -242,8 +251,11 @@ public class PagamentoService {
 
 
             applicationEventPublisher.publishEvent(
-                    new PagamentoEvent(pagamentoMatriculaRecusado.getId(), pagamentoMatriculaRecusado.getCobranca(),
-                            pagamentoMatriculaRecusado.getValor(), pagamentoMatriculaRecusado.getMetodoPagamento(),
+                    new PagamentoEvent(
+                            pagamentoMatriculaRecusado.getId(),
+                            pagamentoMatriculaRecusado.getCobranca().getTipoCobranca(),
+                            pagamentoMatriculaRecusado.getValor(),
+                            pagamentoMatriculaRecusado.getMetodoPagamento(),
                             pagamentoMatriculaRecusado.getStatus())
 
             );

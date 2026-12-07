@@ -145,8 +145,9 @@ public class RematriculaService {
 
 
         applicationEventPublisher.publishEvent(new RematriculaEvent(
-                novaMatricula,
-                novaMatriculaPlano,
+                novaMatricula.getId(),
+                novaMatricula.getStatus(),
+                novaMatriculaPlano.getPlano().getTipoPlano(),
                 novaMatricula.getValorMatricula()
         ));
 

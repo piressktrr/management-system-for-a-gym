@@ -11,14 +11,14 @@
     </appender>
 
     <!-- 3. Loki: o que vai para o Grafana -->
-    <appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+    <appender name="LOKI_TECNICO" class="com.github.loki4j.logback.Loki4jAppender">
         <http>
             <url>http://localhost:3100/loki/api/v1/push</url>
         </http>
         <labels>
             app = ${appName}
             level = %level
-            tipo = ${AUDITORIA}
+            tipo = tecnico
         </labels>
         <structuredMetadata>
             thread = %thread
@@ -56,14 +56,14 @@
     <springProfile name="dev">
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
-            <appender-ref ref="LOKI"/>
+            <appender-ref ref="LOKI_TECNICO"/>
         </root>
     </springProfile>
 
     <springProfile name="!dev">
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
-            <appender-ref ref="LOKI"/>
+            <appender-ref ref="LOKI_TECNICO"/>
         </root>
     </springProfile>
 </configuration>

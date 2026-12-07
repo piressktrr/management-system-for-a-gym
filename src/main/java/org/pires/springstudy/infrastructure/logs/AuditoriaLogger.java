@@ -14,14 +14,13 @@ public class AuditoriaLogger {
     // logger -> classe responsavel por disparar eventos de logs.
 
 
-    private final Logger AUDITORIA = LoggerFactory.getLogger(AuditoriaLogger.class.getName());
+    private final Logger AUDITORIA = LoggerFactory.getLogger("AUDITORIA");
 
 
     public <Entity, Campo, Id> void registrarAcao(Acao acao, Entity entity, Id id, Campo antes, Campo depois) {
 
 
         AUDITORIA.atInfo().setMessage("-- REGISTRANDO LOG DE AUDITORIA --")
-                .addKeyValue("usuario", MDC.get("usuario"))
                 .addKeyValue("acao", acao)
                 .addKeyValue("entidade", entity.getClass().getSimpleName())
                 .addKeyValue("id", id)
