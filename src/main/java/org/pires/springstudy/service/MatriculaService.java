@@ -112,7 +112,7 @@ public class MatriculaService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void salvarLogsCancelamentoMatricula(MatriculaCancelamentoEvent matriculaCancelamentoEvent) {
         auditoriaLogger.registrarAcao(Acao.MATRICULA_CANCELADA,
-                matriculaCancelamentoEvent,
+                "Matricula",
                 matriculaCancelamentoEvent.getId(),
                 StatusMatricula.ATIVA,
                 matriculaCancelamentoEvent.getStatusMatricula() + " - " +
@@ -121,8 +121,8 @@ public class MatriculaService {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void salvarLogsAlterarDadosMatricula(MatriculaAlterarDadosEvent matriculaAlterarDadosEvent) {
-        auditoriaLogger.registrarAcao(Acao.MATRICULA_CANCELADA,
-                matriculaAlterarDadosEvent,
+        auditoriaLogger.registrarAcao(Acao.MATRICULA_ALTERADA,
+                "Matricula",
                 matriculaAlterarDadosEvent.getId(),
                 "",
                 matriculaAlterarDadosEvent.getEmail() + " - " +

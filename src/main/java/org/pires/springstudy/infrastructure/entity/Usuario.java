@@ -54,8 +54,13 @@ public class Usuario implements UserDetails {
     @Override
     public @NonNull Collection<? extends GrantedAuthority> getAuthorities() {
         // colocar a coluna role na entidade usuario
-        if (this.role == UserRole.ADMIN) return List.of(new SimpleGrantedAuthority("ROLE_ADMIN"));
-        else throw new UserNotAuthenticated("usuário não é administrador."); // exceção só de teste.
+        if (this.role == UserRole.ADMIN) {
+            return List.of(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        } else if (this.role == UserRole.RECEPCIONISTA) {
+            return List.of(new SimpleGrantedAuthority("ROLE_RECEPCIONISTA"));
+        } else {
+            throw new UserNotAuthenticated("Usuário sem ROLE correta."); // exceção só de teste.
+        }
 
     }
 

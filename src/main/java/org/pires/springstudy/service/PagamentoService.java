@@ -59,22 +59,41 @@ public class PagamentoService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void salvarLogs(PagamentoEvent pagamentoEvent) {
         if (pagamentoEvent.getStatusPagamento().equals(StatusPagamento.APROVADO)) {
-            auditoriaLogger.registrarAcao(Acao.PAGAMENTO_APROVADO, pagamentoEvent, pagamentoEvent.getId(),
-                    "", pagamentoEvent.getCobranca() + " - " + pagamentoEvent.getMetodoPagamento() + " - "
-                            + pagamentoEvent.getStatusPagamento());
+            auditoriaLogger.registrarAcao(
+                    Acao.PAGAMENTO_APROVADO,
+                    "Pagamento",
+                    pagamentoEvent.getId(),
+                    "",
+                    pagamentoEvent.getCobranca() +
+                            " - " +
+                            pagamentoEvent.getMetodoPagamento() +
+                            " - " +
+                            pagamentoEvent.getStatusPagamento());
 
         } else if (pagamentoEvent.getStatusPagamento().equals(StatusPagamento.RECUSADO)) {
-            auditoriaLogger.registrarAcao(Acao.PAGAMENTO_RECUSADO, pagamentoEvent, pagamentoEvent.getId(),
-                    "", pagamentoEvent.getCobranca() + " - " + pagamentoEvent.getMetodoPagamento() + " - "
+            auditoriaLogger.registrarAcao(
+                    Acao.PAGAMENTO_RECUSADO,
+                    "Pagamento",
+                    pagamentoEvent.getId(),
+                    "",
+                    pagamentoEvent.getCobranca() +
+                            " - " +
+                            pagamentoEvent.getMetodoPagamento() +
+                            " - "
                             + pagamentoEvent.getStatusPagamento());
 
         } else if (pagamentoEvent.getMetodoPagamento().equals(MetodoPagamento.DINHEIRO)) {
 
-            auditoriaLogger.registrarAcao(Acao.PAGAMENTO_APROVADO_DINHEIRO, pagamentoEvent, pagamentoEvent.getId(),
-                    "", pagamentoEvent.getCobranca() + " - " + pagamentoEvent.getMetodoPagamento() + " - "
-                            + pagamentoEvent.getStatusPagamento());
+            auditoriaLogger.registrarAcao(
+                    Acao.PAGAMENTO_APROVADO_DINHEIRO,
+                    "Pagamento", pagamentoEvent.getId(),
+                    "",
+                    pagamentoEvent.getCobranca() +
+                            " - " +
+                            pagamentoEvent.getMetodoPagamento() +
+                            " - " +
+                            pagamentoEvent.getStatusPagamento());
         }
-
 
 
     }
@@ -83,6 +102,7 @@ public class PagamentoService {
     // Ambos métodos abaixo são transactional para darem rollback caso der algum erro e não persistir nada
     @Transactional(rollbackFor = Exception.class, noRollbackFor = PaymentRefusedException.class)
     public ComprovantePagamentoResponse payCobranca(UUID idCobranca, PagamentoRequest pagamentoRequest) {
+        Usuario usuario = null;
         LocalDateTime dataAtual = LocalDateTime.now(clock);
 
         // checa a cobranca inteira, se ela ja esta paga ou cancelada, ou se nao existe
@@ -96,16 +116,13 @@ public class PagamentoService {
             throw new CobrancaCanceladaException("The cobranca has been cancelada!!");
         }
 
+        if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO) {
+            usuario = getUser();
+        }
 
         // se for dinheiro ou aprovada, salva a proxima cobranca e o pagamento aprovado
         if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO || pagamentoRequest.aprovado()) {
-            Usuario usuario = null;
             LocalDate proximaCobrancaMensal = null;
-
-            if (pagamentoRequest.metodoPagamento() == MetodoPagamento.DINHEIRO) {
-                usuario = getUser();
-            }
-
 
             Pagamento pagamento = salvarPagamentoPlanoAprovado(cobranca, pagamentoRequest, usuario);
             // realizo o flush com o hibernate para sincronizar a persistencia de pagamento e nao ocasionar 2

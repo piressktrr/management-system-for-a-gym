@@ -31,6 +31,7 @@ public class AuthorizationConfig implements UserDetailsService {
         return User
                 .withUsername(usuario.getIdentificadorLogin())
                 .password(usuario.getSenha())
+                .authorities(usuario.getAuthorities())
                 .build();
     }
 }

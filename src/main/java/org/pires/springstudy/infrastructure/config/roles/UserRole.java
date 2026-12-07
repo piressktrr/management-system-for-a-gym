@@ -4,7 +4,9 @@ import lombok.Getter;
 
 @Getter
 public enum UserRole {
-    ADMIN("Admin");
+    ADMIN("Admin"),
+    RECEPCIONISTA("Recepcionista");
+
 
     private String role;
     UserRole(String role) {
