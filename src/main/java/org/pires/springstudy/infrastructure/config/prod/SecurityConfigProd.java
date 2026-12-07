@@ -59,7 +59,7 @@ public class SecurityConfigProd {
                                 // mas o certo é deixar so usuarios acessarem p cadastrarem outros usuarios
                                 // Permite que todos possam se cadastrar
                         .requestMatchers(HttpMethod.POST, "/v1/auth/login").permitAll()
-                                .requestMatchers(HttpMethod.POST, "/v1/usuario/register").hasRole("SUPERADMIN")
+                                .requestMatchers(HttpMethod.POST, "/v1/usuario/register").hasRole("ADMIN")
 
                         // Qualquer outra requisiçao na api tera que estar com um usuario autenticado
                         .anyRequest().authenticated()

@@ -11,14 +11,16 @@ import java.util.UUID;
 public class AuditoriaLogger {
 
     // logs = eventos, esse auditoria registra tudo e joga pros appenders (loki) que vão jogar pro logback e pro loki + grafana
-    private final Logger AUDITORIA = LoggerFactory.getLogger(AuditoriaLogger.class);
+    // logger -> classe responsavel por disparar eventos de logs.
+
+
+    private final Logger AUDITORIA = LoggerFactory.getLogger(AuditoriaLogger.class.getName());
 
 
     public <Entity, Campo, Id> void registrarAcao(Acao acao, Entity entity, Id id, Campo antes, Campo depois) {
 
 
         AUDITORIA.atInfo().setMessage("-- REGISTRANDO LOG DE AUDITORIA --")
-                .addKeyValue("requestId", MDC.get("requestId"))
                 .addKeyValue("usuario", MDC.get("usuario"))
                 .addKeyValue("acao", acao)
                 .addKeyValue("entidade", entity.getClass().getSimpleName())

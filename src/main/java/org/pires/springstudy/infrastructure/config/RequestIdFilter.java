@@ -17,9 +17,10 @@ public class RequestIdFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         UUID uuid = UUID.randomUUID();
+
         try {
-            MDC.put("requestId", UUID.randomUUID().toString());
-            response.setHeader("X-Request-ID", uuid.toString());
+            MDC.put(String.valueOf(uuid), "requestId");
+            response.setHeader(uuid.toString(), "X-Request-ID");
             filterChain.doFilter(request, response);
         } finally {
             MDC.clear(); // limpa o MDC antes da thread voltar para o tomcat p proxima requisiçao

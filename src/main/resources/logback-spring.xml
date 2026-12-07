@@ -3,10 +3,10 @@
     <springProperty name="appName" source="spring.application.name"/>
     <contextName>${appName}</contextName>
 
-    <!-- 2. Console: o que você vê no terminal -->
+    <!-- 2. Console: o que você vê no terminal, x{requestId} pega o id de request do MDC -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} %X{requestId} - %msg%n</pattern>
+            <pattern>%d{HH:mm:ss.SSS} %t %-5level %logger{36} [%X{requestId}] - %msg%n</pattern>
         </encoder>
     </appender>
 
