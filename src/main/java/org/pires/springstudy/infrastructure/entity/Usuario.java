@@ -23,13 +23,13 @@ import java.util.UUID;
 @Entity
 @Table(name = "usuario")
 public class Usuario implements UserDetails {
-    public Usuario(String nome, String sobrenome, String identificadorLogin, String senha) {
+    public Usuario(String nome, String sobrenome, String identificadorLogin, String senha, UserRole role) {
         this.nome = nome;
         this.sobrenome = sobrenome;
         this.identificadorLogin = identificadorLogin;
         this.senha = senha;
+        this.role = role;
     }
-
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

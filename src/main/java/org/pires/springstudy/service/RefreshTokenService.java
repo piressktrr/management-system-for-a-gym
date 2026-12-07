@@ -49,6 +49,13 @@ public class RefreshTokenService {
         return criar(usuario, LocalDateTime.now(clock));
     }
 
+
+
+
+
+
+
+
     // noRollbackFor: no caso de reuso, o revogarTodosDoUsuario PRECISA ser gravado mesmo lançando a exceção.
     // Sem isso, a exceção desfaria a revogação e o atacante continuaria com os tokens ativos.
 
@@ -74,6 +81,10 @@ public class RefreshTokenService {
         return new Rotacao(atual.getUsuario().getIdentificadorLogin(), novoRefreshToken);
     }
 
+
+
+
+
     // Logout é idempotente: token inexistente ou já revogado não é erro, o resultado final é o mesmo
     // (sessão encerrada). Por isso não usa buscar(), que lança exceção.
     @Transactional
@@ -84,6 +95,10 @@ public class RefreshTokenService {
         refreshTokenRepository.findByHashToken(jwtUtil.hashRefreshToken(refreshTokenPuro))
                 .ifPresent(RefreshToken::revogar);
     }
+
+
+
+
 
     private RefreshToken buscar(String refreshTokenPuro) {
         if (refreshTokenPuro == null || refreshTokenPuro.isBlank()) {

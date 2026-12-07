@@ -1,6 +1,7 @@
 package org.pires.springstudy.service;
 
 
+import org.pires.springstudy.infrastructure.config.roles.UserRole;
 import org.pires.springstudy.infrastructure.entity.events.MatriculaAlterarDadosEvent;
 import org.pires.springstudy.infrastructure.entity.events.UsuarioEvent;
 import org.pires.springstudy.infrastructure.exceptions.DuplicateUsuarioException;
@@ -59,7 +60,8 @@ public class UsuarioService { // regras de negocio + lógica
                         usuarioRequest.nome(),
                         usuarioRequest.sobrenome(),
                         usuarioRequest.identificadorLogin().toLowerCase(),
-                        passwordEncoder.encode(usuarioRequest.senha())));
+                        passwordEncoder.encode(usuarioRequest.senha()),
+                        UserRole.RECEPCIONISTA));
 
         applicationEventPublisher.publishEvent(
                 new UsuarioEvent(

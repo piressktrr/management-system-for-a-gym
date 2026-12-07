@@ -58,7 +58,7 @@ public class PagamentoService {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void salvarLogs(PagamentoEvent pagamentoEvent) {
-        if (pagamentoEvent.getStatusPagamento().equals(StatusPagamento.APROVADO)) {
+        if (pagamentoEvent.getMetodoPagamento().equals(MetodoPagamento.DINHEIRO)) {
             auditoriaLogger.registrarAcao(
                     Acao.PAGAMENTO_APROVADO,
                     "Pagamento",
@@ -82,17 +82,18 @@ public class PagamentoService {
                             " - "
                             + pagamentoEvent.getStatusPagamento());
 
-        } else if (pagamentoEvent.getMetodoPagamento().equals(MetodoPagamento.DINHEIRO)) {
-
+        } else if (pagamentoEvent.getStatusPagamento().equals(StatusPagamento.APROVADO)) {
             auditoriaLogger.registrarAcao(
-                    Acao.PAGAMENTO_APROVADO_DINHEIRO,
-                    "Pagamento", pagamentoEvent.getId(),
+                    Acao.PAGAMENTO_APROVADO,
+                    "Pagamento",
+                    pagamentoEvent.getId(),
                     "",
                     pagamentoEvent.getCobranca() +
                             " - " +
                             pagamentoEvent.getMetodoPagamento() +
                             " - " +
                             pagamentoEvent.getStatusPagamento());
+
         }
 
 
@@ -242,7 +243,7 @@ public class PagamentoService {
             applicationEventPublisher.publishEvent(
                     new PagamentoEvent(
                             pagamentoMatricula.getId(),
-                            pagamentoMatricula.getCobranca().getTipoCobranca(),
+                            pagamentoMatricula.getCobrancaMatricula().getTipoCobranca(),
                             pagamentoMatricula.getValor(),
                             pagamentoMatricula.getMetodoPagamento(),
                             pagamentoMatricula.getStatus())
@@ -270,7 +271,7 @@ public class PagamentoService {
             applicationEventPublisher.publishEvent(
                     new PagamentoEvent(
                             pagamentoMatriculaRecusado.getId(),
-                            pagamentoMatriculaRecusado.getCobranca().getTipoCobranca(),
+                            pagamentoMatriculaRecusado.getCobrancaMatricula().getTipoCobranca(),
                             pagamentoMatriculaRecusado.getValor(),
                             pagamentoMatriculaRecusado.getMetodoPagamento(),
                             pagamentoMatriculaRecusado.getStatus())

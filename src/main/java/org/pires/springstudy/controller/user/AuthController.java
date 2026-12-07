@@ -118,6 +118,13 @@ public class AuthController {
                 .body(new LoginResponse(novoAccess));
     }
 
+
+
+
+
+
+
+
     // Encerra a sessão. Revoga o refresh no banco e manda o navegador apagar o cookie.
     // Sempre responde 204, mesmo sem cookie ou com token já revogado: logout é idempotente.
     // O access token atual continua válido até expirar; por isso ele deve ser curto.
@@ -132,6 +139,11 @@ public class AuthController {
                 .header(HttpHeaders.SET_COOKIE, cookieRefresh("", Duration.ZERO).toString())
                 .build();
     }
+
+
+
+
+
 
     private ResponseCookie cookieRefresh(String valor, Duration maxAge) {
         return ResponseCookie.from(COOKIE_REFRESH, valor)

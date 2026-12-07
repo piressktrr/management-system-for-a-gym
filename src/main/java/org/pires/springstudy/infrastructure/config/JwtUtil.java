@@ -71,7 +71,7 @@ public class JwtUtil  {
         return Jwts.builder()
                 .subject(payload)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // token valido por 1 hora
+                .expiration(new Date(System.currentTimeMillis() + 1000 * 90)) // token valido por 1 hora
                 .signWith(secretKey)
                 .compact();
     }

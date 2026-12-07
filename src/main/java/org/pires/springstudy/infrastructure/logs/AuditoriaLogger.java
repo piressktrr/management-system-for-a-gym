@@ -22,7 +22,7 @@ public class AuditoriaLogger {
 
         AUDITORIA.atInfo().setMessage("-- REGISTRANDO LOG DE AUDITORIA --")
                 .addKeyValue("acao", acao)
-                .addKeyValue("entidade", entity.getClass().getSimpleName())
+                .addKeyValue("entidade", entity)
                 .addKeyValue("id", id)
                 .addKeyValue("campos_antes", antes)
                 .addKeyValue("campos_alterados_depois", depois)

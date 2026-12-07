@@ -32,7 +32,7 @@ import java.util.Map;
 //      ResourceNotFoundException  -> 404 (AlunoNotFound, PlanoNotFound herdam dela)
 //      BusinessRuleException      -> 409 (Duplicate*, Cobranca*, Invalid* herdam dela)
 //      InvalidRequestException    -> 400
-//      PaymentRefusedException    -> 422
+//      PaymentRefusedException    -> 406
 //    Exceção nova que herdar de uma base já sai com o status certo, sem mexer aqui.
 //
 // 2. Corpo da resposta em ProblemDetail (padrão RFC 9457 que o Spring já suporta), em vez de String:
