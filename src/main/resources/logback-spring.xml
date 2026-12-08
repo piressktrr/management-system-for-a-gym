@@ -1,0 +1,69 @@
+<configuration>
+    <!-- 1. Variáveis vindas do Spring -->
+    <springProperty name="appName" source="spring.application.name"/>
+    <contextName>${appName}</contextName>
+
+    <!-- 2. Console: o que você vê no terminal, x{requestId} pega o id de request do MDC -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %t %-5level %logger{36} [%X{requestId}] - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 3. Loki: o que vai para o Grafana -->
+    <appender name="LOKI_TECNICO" class="com.github.loki4j.logback.Loki4jAppender">
+        <http>
+            <url>http://localhost:3100/loki/api/v1/push</url>
+        </http>
+        <labels>
+            app = ${appName}
+            level = %level
+            tipo = tecnico
+        </labels>
+        <structuredMetadata>
+            thread = %thread
+            class = %logger
+        </structuredMetadata>
+        <message class="com.github.loki4j.logback.JsonLayout">
+            <mdc>
+                <enabled>true</enabled>
+            </mdc>
+        </message>
+    </appender>
+
+    <!-- appender igual ao primeiro para fazer auditoria-->
+    <appender name="LOKI_AUDITORIA" class="com.github.loki4j.logback.Loki4jAppender">
+        <http>
+            <url>http://localhost:3100/loki/api/v1/push</url>
+        </http>
+        <labels>
+            app = ${appName}
+            tipo = auditoria
+        </labels>
+        <message class="com.github.loki4j.logback.JsonLayout">
+            <mdc><enabled>true</enabled></mdc>
+        </message>
+    </appender>
+
+    <!-- NOVO: o canal de auditoria, additivity impede que o log va para root e fique dois logs de loki na aplicaçao -->
+    <logger name="AUDITORIA" level="INFO" additivity="false">
+        <appender-ref ref="LOKI_AUDITORIA"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+
+    <!-- 4. Quem recebe o quê, por perfil -->
+    <springProfile name="dev">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="LOKI_TECNICO"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="!dev">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="LOKI_TECNICO"/>
+        </root>
+    </springProfile>
+</configuration>

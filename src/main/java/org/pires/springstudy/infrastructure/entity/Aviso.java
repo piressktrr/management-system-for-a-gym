@@ -2,7 +2,7 @@ package org.pires.springstudy.infrastructure.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.Fetch;
+import org.pires.springstudy.financy.entity.Cobranca;
 
 import java.time.LocalDateTime;
 

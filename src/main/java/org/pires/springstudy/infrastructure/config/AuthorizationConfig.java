@@ -1,8 +1,8 @@
 package org.pires.springstudy.infrastructure.config;
 
 import org.jspecify.annotations.NullMarked;
-import org.pires.springstudy.infrastructure.entity.Usuario;
-import org.pires.springstudy.infrastructure.repository.UsuarioRepository;
+import org.pires.springstudy.user.entity.Usuario;
+import org.pires.springstudy.user.repository.UsuarioRepository;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -31,6 +31,7 @@ public class AuthorizationConfig implements UserDetailsService {
         return User
                 .withUsername(usuario.getIdentificadorLogin())
                 .password(usuario.getSenha())
+                .authorities(usuario.getAuthorities())
                 .build();
     }
 }

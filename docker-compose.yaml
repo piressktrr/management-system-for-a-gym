@@ -17,6 +17,31 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  grafana:
+    image: grafana/grafana:13.3.2
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      - GF_SERVER_ROOT_URL=http://localhost:3000/ # root de onde eu vou acessar o grafana
+      - GF_PLUGINS_PREINSTALL=grafana-clock-panel # plugin de relogio painel do grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-storage:/var/lib/grafana
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: loki
+    restart: unless-stopped
+
+    ports:
+      - "3100:3100"
+    volumes:
+      - loki-storage:/loki # o programa é gravado aqui, em uma area gerenciada pelo docker
+      - ./loki-config.yaml:/etc/loki/local-config.yaml # APONTA PARA A CONFIG DO LOKI
+    command: -config.file=/etc/loki/local-config.yaml
+
 
 volumes:
   gym_data_v2:
+  grafana-storage: {}
+  loki-storage:
