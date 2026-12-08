@@ -12,6 +12,14 @@ Feito sozinho como projeto de estudo, do levantamento de requisitos ao CI, em ce
 
 ---
 
+## Arquitetura
+
+![Diagrama de arquitetura](docs/architecture.svg)
+
+Detalhes em [architecture.md](architecture.md) (em inglês).
+
+---
+
 ## Tecnologias
 
 **Núcleo**
