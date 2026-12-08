@@ -1,9 +1,6 @@
 package org.pires.springstudy.infrastructure.entity.events;
 
 import lombok.Getter;
-import org.pires.springstudy.infrastructure.entity.Matricula;
-import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
-import org.pires.springstudy.infrastructure.entity.Plano;
 import org.pires.springstudy.infrastructure.entity.enums.StatusMatricula;
 import org.pires.springstudy.infrastructure.entity.enums.TipoPlano;
 

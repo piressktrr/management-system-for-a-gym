@@ -7,11 +7,12 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.pires.springstudy.infrastructure.config.JwtUtil;
-import org.pires.springstudy.infrastructure.entity.RefreshToken;
-import org.pires.springstudy.infrastructure.entity.Usuario;
+import org.pires.springstudy.user.entity.RefreshToken;
+import org.pires.springstudy.user.entity.Usuario;
 import org.pires.springstudy.infrastructure.exceptions.InvalidRefreshTokenException;
-import org.pires.springstudy.infrastructure.repository.RefreshTokenRepository;
-import org.pires.springstudy.infrastructure.repository.UsuarioRepository;
+import org.pires.springstudy.user.repository.RefreshTokenRepository;
+import org.pires.springstudy.user.repository.UsuarioRepository;
+import org.pires.springstudy.user.service.RefreshTokenService;
 
 import java.time.Clock;
 import java.time.LocalDateTime;

@@ -1,7 +1,6 @@
 package org.pires.springstudy.infrastructure.entity.events;
 
 import lombok.Getter;
-import org.pires.springstudy.infrastructure.entity.MatriculaPlano;
 
 import java.util.UUID;
 
