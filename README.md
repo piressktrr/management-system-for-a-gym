@@ -11,6 +11,13 @@ REST API for a gym's front desk: student registration, enrollments, plans, contr
 Built solo as a study project, from requirements gathering to CI, in about **2 months (Oct–Dec 2026, 148 commits)**.
 
 ---
+## Architecture
+
+![Architecture diagram](docs/architecture.svg)
+
+Details in [architecture.md](architecture.md).
+
+--- 
 
 ## Tech stack
 
