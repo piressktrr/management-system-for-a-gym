@@ -1,26 +1,21 @@
 package org.pires.springstudy.infrastructure.config.prod;
 
-import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import org.pires.springstudy.infrastructure.config.JwtRequestFilter;
 import org.pires.springstudy.infrastructure.config.JwtUtil;
+import org.pires.springstudy.infrastructure.config.RequestIdFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.ExceptionTranslationFilter;
-import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
-import java.security.SignatureException;
 
 @Configuration
 @Profile({"prod"})
@@ -45,42 +40,47 @@ public class SecurityConfigProd {
 
         // cria um novo filtro de requisiçao passando o token JWT e os detalhes do User (ja validados pelo service)
         JwtRequestFilter jwtRequestFilter = new JwtRequestFilter(jwtUtil, userDetailsService);
-
+        RequestIdFilter requestIdFilter = new RequestIdFilter();
         return http.csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> cors.configure(http))// configura a validação de CORS
+                // configura a validação de CORS
+                .cors(cors -> cors.configure(http))
 
+                // diz que a API é stateless (padrao rest)
+                .sessionManagement(s -> s
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                // permito que o ERROR e FORWARD não precisam estar autenticados pra fazer tratamento de exceçao
+                // entao o spring vai montar o json e retornar sem ele mesmo barrar
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(DispatcherType.FORWARD,  DispatcherType.ERROR).permitAll()
-                        // permito que o ERROR e FORWARD não precisam estar autenticados pra fazer tratamento de exceçao
-                        // entao o spring vai montar o json e retornar sem ele mesmo barrar
-                        .requestMatchers(HttpMethod.POST, "/v1/auth/login").permitAll()
-                        // Permite que todos possam fazer login, o de register por enquanto é so pra teste,
-                        // mas o certo é deixar so usuarios acessarem p cadastrarem outros usuarios
-                        .requestMatchers(HttpMethod.POST, "/v1/usuario/register").permitAll()
-                        // Permite que todos possam se cadastrar
-                        .anyRequest().authenticated()
+                        // ATENÇÃO: o matcher NÃO inclui o context-path (/api). O Spring compara o caminho
+                        // depois do context-path, então "/api/v1/auth/login" nunca casava e o login dava 401.
+                        // login, refresh e logout não exigem access token: no refresh/logout a identidade é o cookie
+                        .requestMatchers(HttpMethod.POST, "/v1/auth/login", "/v1/auth/refresh", "/v1/auth/logout").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/v1/usuario/register").hasRole("ADMIN")
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+
                         // Qualquer outra requisiçao na api tera que estar com um usuario autenticado
+                        .anyRequest().authenticated()
+
                 )
+
                 .exceptionHandling(ex ->
                         ex.authenticationEntryPoint((_, response,
                                                      authException) ->
                                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "sem token"))
                 )
 
+                // Configura o filtro que vai ser passado antes,
+                // No caso o JwtRequestFilter junto com um UserNamePassWordFilter
+                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
 
+                // Configura o requestIdFilter que vai ser utilizado para pegar IDs de request e colocar no MDC para logs
+                .addFilterBefore(requestIdFilter, JwtRequestFilter.class)
 
 
                 // fazer cadastro de usuario numa migration como adm e depois deixar só para quem for autenticado,
                 // de preferencia com role de admin
-
-                // diz que a API é stateless (padrao rest)
-                .sessionManagement(s -> s
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Configura o filtro que vai ser passado antes,
-                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
-
-                // No caso o JwtRequestFilter junto com um UserNamePassWordFilter
-
                 .build();
 
     }

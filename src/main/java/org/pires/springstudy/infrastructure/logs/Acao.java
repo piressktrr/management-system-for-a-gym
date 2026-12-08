@@ -1,0 +1,16 @@
+package org.pires.springstudy.infrastructure.logs;
+
+public enum Acao {
+    PAGAMENTO_APROVADO_DINHEIRO,
+    PAGAMENTO_APROVADO,
+    PAGAMENTO_RECUSADO,
+    MATRICULA_CANCELADA,
+    REMATRICULA,
+    PLANO_ALTERADO,
+    MATRICULA_ALTERADA,
+    ALUNO_REGISTRADO,
+    USUARIO_REGISTRADO,
+    LOGIN_SUCESSO,
+    LOGIN_FALHA;
+
+}

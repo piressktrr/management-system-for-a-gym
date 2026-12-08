@@ -2,6 +2,7 @@ package org.pires.springstudy.infrastructure.exceptions.handler;
 
 import org.jspecify.annotations.NonNull;
 import org.pires.springstudy.infrastructure.exceptions.BusinessRuleException;
+import org.pires.springstudy.infrastructure.exceptions.InvalidRefreshTokenException;
 import org.pires.springstudy.infrastructure.exceptions.InvalidRequestException;
 import org.pires.springstudy.infrastructure.exceptions.PaymentRefusedException;
 import org.pires.springstudy.infrastructure.exceptions.ResourceNotFoundException;
@@ -27,11 +28,11 @@ import java.util.Map;
 
 //
 //
-// 1. Um handler por FAMÍLIA, não um por classe. Cada base de exceção é um status HTTP:
+// 1. Um handler por familia. Cada base de exceção é um status HTTP:
 //      ResourceNotFoundException  -> 404 (AlunoNotFound, PlanoNotFound herdam dela)
 //      BusinessRuleException      -> 409 (Duplicate*, Cobranca*, Invalid* herdam dela)
 //      InvalidRequestException    -> 400
-//      PaymentRefusedException    -> 422
+//      PaymentRefusedException    -> 406
 //    Exceção nova que herdar de uma base já sai com o status certo, sem mexer aqui.
 //
 // 2. Corpo da resposta em ProblemDetail (padrão RFC 9457 que o Spring já suporta), em vez de String:
@@ -68,6 +69,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(PaymentRefusedException.class)
     public ProblemDetail handlePaymentRefused(PaymentRefusedException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_ACCEPTABLE, e.getMessage());
+    }
+
+    // 401: refresh token inválido. A mensagem é genérica de propósito: não diz se expirou, se foi revogado
+    // ou se nunca existiu, para não dar pista a quem está testando tokens roubados.
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ProblemDetail handleInvalidRefreshToken(InvalidRefreshTokenException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Sessão inválida ou expirada. Faça login novamente.");
     }
 
     // 409: constraint do banco violada (UNIQUE, CHECK, FK). Rede de segurança caso uma validação

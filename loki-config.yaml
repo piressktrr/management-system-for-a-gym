@@ -1,0 +1,45 @@
+# Configuração do Loki para rodar localmente, com tudo guardado no disco do container (volume loki-storage).
+
+# Sem autenticação: um único "inquilino" (tenant). Correto para uso local; em produção o Loki ficaria atrás de um proxy com login.
+auth_enabled: false
+
+server:
+  http_listen_port: 3100   # porta para onde a aplicação envia (push) e de onde o Grafana lê
+
+common:
+  path_prefix: /loki        # pasta base de tudo que o Loki grava (é o volume montado no compose)
+  replication_factor: 1     # uma cópia de cada dado: só existe uma instância
+  ring:                     # o "ring" coordena várias instâncias; com uma só, fica em memória
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: inmemory
+
+# Como os dados são organizados no disco. Não mude depois que houver dados: se mudar, crie uma entrada nova com outro "from".
+schema_config:
+  configs:
+    - from: 2020-10-24      # data a partir da qual este esquema vale; no passado para cobrir todos os dados já gravados
+      store: tsdb           # formato do índice (o atual e recomendado)
+      object_store: filesystem
+      schema: v13           # versão do esquema; a v13 é a que suporta structured metadata
+      index:
+        prefix: index_
+        period: 24h         # um arquivo de índice por dia; a retenção EXIGE 24h com tsdb
+
+storage_config:
+  filesystem:
+    directory: /loki/chunks # onde ficam os blocos (chunks) com o texto dos logs
+
+# O compactor junta os índices e é ele quem APAGA o que passou da retenção.
+compactor:
+  working_directory: /loki/compactor
+  compaction_interval: 10m        # de quanto em quanto tempo ele roda
+  retention_enabled: true         # sem isto, retention_period é ignorado e nada é apagado
+  retention_delete_delay: 2h      # espera antes de apagar de fato (margem para desistir)
+  delete_request_store: filesystem
+
+limits_config:
+  retention_period: 168h          # padrão: 7 dias, vale para os logs técnicos
+  retention_stream:               # exceções ao padrão, escolhidas pelas etiquetas
+    - selector: '{tipo="auditoria"}'
+      priority: 1
+      period: 43800h              # 5 anos para a auditoria (RNF01); múltiplo de 24h
