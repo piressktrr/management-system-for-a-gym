@@ -8,7 +8,7 @@
 
 REST API for a gym's front desk: student registration, enrollments, plans, contracts, billing, payments, a daily delinquency routine and an audit trail of everything the receptionist changes.
 
-Built solo as a study project, from requirements gathering to CI, in about **2 months (Oct–Dec 2026, 148 commits)**.
+Built solo as a study project, from requirements gathering to CI, in about **2 months (Oct–Dec 2026, 158 commits)**.
 
 ---
 ## Architecture
