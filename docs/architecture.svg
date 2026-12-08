@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 800" width="100%" font-family="'Comic Sans MS','Comic Neue','Segoe Print',cursive" font-size="11" fill="#1e1e1e">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1e1e1e" stroke-width="1.5"/>
+    </marker>
+    <style>
+      .b{stroke:#1e1e1e;stroke-width:1.3}
+      .w{fill:#ffffff}
+      .g{fill:#b2f2bb}
+      .y{fill:#ffec99}
+      .yl{fill:#fff9db}
+      .bl{fill:#a5d8ff}
+      .dk{fill:#a5c4e4}
+      .r{fill:#ffc9c9}
+      .p{fill:#d0d7ff}
+      .br{fill:#eaddd7}
+      .ol{fill:#e3f59d}
+      .lg{fill:#ebfbee}
+      .ln{fill:none;stroke:#1e1e1e;stroke-width:1.3;marker-end:url(#a)}
+      .t{font-size:15}
+      .s{font-size:8.3}
+      .c{text-anchor:middle}
+    </style>
+  </defs>
+  <rect width="1360" height="800" fill="#ffffff"/>
+
+  <!-- Profiles -->
+  <text x="320" y="28" class="t c">Profiles</text>
+  <rect x="250" y="40" width="150" height="50" rx="10" class="b g"/>
+  <rect x="268" y="56" width="50" height="22" rx="5" class="b g"/><text x="293" y="71" class="s c">dev</text>
+  <rect x="330" y="56" width="50" height="22" rx="5" class="b g"/><text x="355" y="71" class="s c">prod</text>
+  <path d="M400,80 L620,285" class="ln"/>
+
+  <!-- Swagger + client -->
+  <rect x="55" y="240" width="100" height="40" rx="10" class="b g"/><text x="105" y="265" class="c" font-size="13">Swagger UI</text>
+  <path d="M105,280 L105,318" class="ln"/>
+  <rect x="35" y="320" width="140" height="70" rx="12" class="b p"/>
+  <text x="105" y="350" class="c" font-size="13">Navegador</text>
+  <text x="105" y="368" class="c s">/ Postman</text>
+
+  <!-- Request -->
+  <rect x="245" y="190" width="105" height="160" rx="10" class="b w"/>
+  <text x="297" y="215" class="c" font-size="13">Request</text>
+  <rect x="255" y="228" width="86" height="22" rx="5" class="b g"/><text x="298" y="243" class="s c">Headers (JWT)</text>
+  <rect x="255" y="258" width="86" height="22" rx="5" class="b g"/><text x="298" y="273" class="s c">Cookie refresh</text>
+  <rect x="255" y="288" width="86" height="22" rx="5" class="b g"/><text x="298" y="303" class="s c">Body (JSON)</text>
+  <rect x="255" y="318" width="86" height="22" rx="5" class="b g"/><text x="298" y="333" class="s c">Method + URL</text>
+
+  <!-- Response -->
+  <rect x="245" y="395" width="105" height="160" rx="10" class="b w"/>
+  <text x="297" y="420" class="c" font-size="13">Response</text>
+  <rect x="255" y="433" width="86" height="22" rx="5" class="b g"/><text x="298" y="448" class="s c">X-Request-ID</text>
+  <rect x="255" y="463" width="86" height="22" rx="5" class="b g"/><text x="298" y="478" class="s c">Set-Cookie</text>
+  <rect x="255" y="493" width="86" height="22" rx="5" class="b g"/><text x="298" y="508" class="s c">Status</text>
+  <rect x="255" y="523" width="86" height="22" rx="5" class="b g"/><text x="298" y="538" class="s c">Body / Problem</text>
+
+  <path d="M175,345 L248,280" class="ln"/>
+  <path d="M248,470 L178,380" class="ln"/>
+  <path d="M350,270 L383,280" class="ln"/>
+  <path d="M383,470 L352,475" class="ln"/>
+
+  <!-- Spring Security -->
+  <text x="455" y="225" class="c t">Spring Security</text>
+  <rect x="385" y="240" width="140" height="320" rx="12" class="b w"/>
+  <rect x="389" y="252" width="132" height="34" rx="6" class="b g"/><text x="455" y="273" class="s c">SecurityFilterChain</text>
+  <rect x="389" y="294" width="132" height="34" rx="6" class="b g"/><text x="455" y="309" class="s c">RequestIdFilter</text><text x="455" y="321" class="s c">(MDC requestId)</text>
+  <rect x="389" y="336" width="132" height="34" rx="6" class="b g"/><text x="455" y="351" class="s c">JwtRequestFilter</text><text x="455" y="363" class="s c">(MDC usuario)</text>
+  <rect x="389" y="378" width="132" height="34" rx="6" class="b g"/><text x="455" y="393" class="s c">JwtUtil</text><text x="455" y="405" class="s c">JWT + hash refresh</text>
+  <rect x="389" y="420" width="132" height="40" rx="6" class="b g"/><text x="455" y="436" class="s c">AuthorizationConfig</text><text x="455" y="449" class="s c">(UserDetailsService)</text>
+  <rect x="389" y="468" width="132" height="34" rx="6" class="b g"/><text x="455" y="483" class="s c">UsernamePassword</text><text x="455" y="495" class="s c">AuthenticationFilter</text>
+  <rect x="389" y="510" width="132" height="40" rx="6" class="b g"/><text x="455" y="526" class="s c">BCrypt + Roles</text><text x="455" y="539" class="s c">ADMIN · RECEPÇÃO</text>
+
+  <path d="M525,355 L623,360" class="ln"/>
+  <path d="M623,410 L527,410" class="ln"/>
+
+  <!-- Global exception handler -->
+  <text x="545" y="58" class="c" font-size="11">Exceções de negócio</text>
+  <text x="545" y="72" class="c" font-size="11">herdam destas bases</text>
+  <path d="M665,110 L600,80" class="ln"/>
+  <rect x="665" y="50" width="265" height="180" rx="14" class="b yl"/>
+  <text x="797" y="72" class="c" font-size="13">GlobalExceptionHandler</text>
+  <text x="797" y="87" class="c s">ProblemDetail (RFC 9457)</text>
+  <rect x="677" y="97" width="118" height="30" rx="6" class="b y"/><text x="736" y="116" class="s c">ResourceNotFound 404</text>
+  <rect x="803" y="97" width="118" height="30" rx="6" class="b y"/><text x="862" y="116" class="s c">InvalidRequest 400</text>
+  <rect x="677" y="135" width="118" height="30" rx="6" class="b y"/><text x="736" y="154" class="s c">BusinessRule 409</text>
+  <rect x="803" y="135" width="118" height="30" rx="6" class="b y"/><text x="862" y="154" class="s c">InvalidRefreshToken 401</text>
+  <rect x="677" y="173" width="118" height="30" rx="6" class="b y"/><text x="736" y="192" class="s c">PaymentRefused 406</text>
+  <rect x="803" y="173" width="118" height="30" rx="6" class="b y"/><text x="862" y="192" class="s c">DataIntegrity 409</text>
+  <path d="M790,232 L790,283" class="ln"/>
+  <path d="M810,285 L810,234" class="ln"/>
+
+  <!-- Spring Data JPA -->
+  <rect x="965" y="150" width="105" height="50" rx="10" class="b g"/>
+  <text x="1017" y="172" class="c" font-size="12">Spring Data JPA</text><text x="1017" y="188" class="c s">+ Hibernate</text>
+  <path d="M990,200 L880,300" class="ln"/>
+  <path d="M1020,200 L1000,300" class="ln"/>
+
+  <!-- Application -->
+  <rect x="600" y="285" width="490" height="345" rx="12" class="b w"/>
+  <text x="845" y="278" class="c s">Spring Boot 4.1 · Java 25 · pacotes por domínio: student · matricula · financy · user · resume</text>
+
+  <rect x="612" y="300" width="85" height="150" rx="10" class="b w"/>
+  <text x="654" y="320" class="c" font-size="12">Controllers</text>
+  <rect x="615" y="345" width="79" height="26" rx="5" class="b g"/><text x="654" y="362" class="s c">Request DTO</text>
+  <rect x="615" y="397" width="79" height="26" rx="5" class="b g"/><text x="654" y="414" class="s c">Response DTO</text>
+
+  <rect x="712" y="300" width="80" height="150" rx="10" class="b g"/>
+  <text x="752" y="370" class="c" font-size="12">Bean</text><text x="752" y="386" class="c" font-size="12">Validation</text>
+
+  <rect x="808" y="300" width="100" height="160" rx="10" class="b w"/>
+  <text x="858" y="320" class="c" font-size="12">Services</text>
+  <rect x="811" y="330" width="94" height="24" rx="5" class="b g"/><text x="858" y="346" class="s c">@Transactional</text>
+  <rect x="811" y="360" width="94" height="24" rx="5" class="b g"/><text x="858" y="376" class="s c">Events</text>
+  <rect x="811" y="390" width="94" height="24" rx="5" class="b g"/><text x="858" y="406" class="s c">@Scheduled</text>
+  <rect x="811" y="420" width="94" height="30" rx="5" class="b g"/><text x="858" y="433" class="s c">Clock</text><text x="858" y="445" class="s c">Brasília</text>
+
+  <rect x="925" y="300" width="100" height="150" rx="10" class="b w"/>
+  <text x="975" y="320" class="c" font-size="12">Repository</text>
+  <rect x="929" y="345" width="92" height="26" rx="5" class="b g"/><text x="975" y="362" class="s c">@Query (JPQL)</text>
+  <rect x="929" y="385" width="92" height="34" rx="5" class="b g"/><text x="975" y="400" class="s c">Envers</text><text x="975" y="412" class="s c">@Audited</text>
+
+  <path d="M690,358 L710,358" class="ln"/>
+  <path d="M792,370 L806,370" class="ln"/>
+  <path d="M806,400 L794,400" class="ln"/>
+  <path d="M710,410 L690,410" class="ln"/>
+  <path d="M908,360 L923,360" class="ln"/>
+  <path d="M923,405 L910,405" class="ln"/>
+
+  <!-- Tests -->
+  <rect x="612" y="480" width="230" height="135" rx="10" class="b lg"/>
+  <text x="727" y="498" class="c s">JUnit 5 + Mockito + AssertJ</text>
+  <rect x="625" y="510" width="95" height="90" rx="10" class="b g"/><text x="672" y="550" class="c" font-size="12">Testes</text><text x="672" y="566" class="c" font-size="12">Unitários</text>
+  <rect x="733" y="510" width="95" height="90" rx="10" class="b g"/><text x="780" y="550" class="c" font-size="12">Testes de</text><text x="780" y="566" class="c" font-size="12">Integração</text>
+
+  <!-- Logging / audit / bootstrap -->
+  <rect x="860" y="480" width="105" height="50" rx="10" class="b ol"/><text x="912" y="501" class="c" font-size="11">Logback +</text><text x="912" y="518" class="c" font-size="12">loki4j</text>
+  <rect x="860" y="545" width="105" height="70" rx="10" class="b ol"/><text x="912" y="566" class="c" font-size="10">AuditoriaLogger</text><text x="912" y="582" class="c s">canal AUDITORIA</text><text x="912" y="596" class="c s">AFTER_COMMIT</text>
+  <rect x="978" y="480" width="100" height="60" rx="10" class="b g"/><text x="1028" y="500" class="c s">FirstAdmin</text><text x="1028" y="513" class="c s">AppRunner</text><text x="1028" y="528" class="c s">(.env → ADMIN)</text>
+  <rect x="978" y="555" width="100" height="60" rx="10" class="b g"/><text x="1028" y="578" class="c s">springdoc</text><text x="1028" y="592" class="c s">OpenAPI</text>
+  <path d="M845,462 L885,478" class="ln"/>
+  <path d="M865,462 L895,543" class="ln"/>
+  <path d="M965,505 L1123,505" class="ln"/>
+  <path d="M965,585 L1123,530" class="ln"/>
+
+  <!-- Docker -->
+  <rect x="1110" y="290" width="225" height="290" rx="14" class="b dk"/>
+  <text x="1222" y="312" class="c t" fill="#1e3a5f">Docker</text>
+  <rect x="1122" y="325" width="90" height="105" rx="10" class="b bl"/>
+  <ellipse cx="1167" cy="347" rx="25" ry="7" class="b w"/>
+  <path d="M1142,347 L1142,395 A25,7 0 0 0 1192,395 L1192,347" class="b w"/>
+  <text x="1167" y="420" class="c s">PostgreSQL 17</text>
+  <rect x="1225" y="325" width="98" height="105" rx="10" class="b y"/><text x="1274" y="382" class="c" font-size="12">Grafana</text>
+  <rect x="1122" y="445" width="90" height="120" rx="10" class="b y"/><text x="1167" y="495" class="c" font-size="10">Grafana Loki</text><text x="1167" y="512" class="c s">7 dias técnico</text><text x="1167" y="526" class="c s">5 anos audit.</text>
+  <rect x="1225" y="445" width="98" height="120" rx="10" class="b bl"/><text x="1274" y="502" class="c" font-size="10">Testcontainers</text><text x="1274" y="518" class="c s">postgres:17</text>
+  <path d="M1025,375 L1120,375" class="ln"/>
+  <path d="M1120,400 L1027,400" class="ln"/>
+  <path d="M1212,470 L1240,432" class="ln"/>
+
+  <!-- Flyway -->
+  <rect x="1122" y="190" width="90" height="48" rx="10" class="b r"/><text x="1167" y="212" class="c" font-size="13">Flyway</text><text x="1167" y="228" class="c s">V1…V13</text>
+  <path d="M1167,238 L1167,335" class="ln"/>
+
+  <!-- CI -->
+  <rect x="250" y="690" width="105" height="40" rx="10" class="b br"/><text x="302" y="715" class="c" font-size="12">Developer</text>
+  <rect x="405" y="690" width="95" height="40" rx="10" class="b br"/><text x="452" y="715" class="c" font-size="12">GitHub</text>
+  <rect x="545" y="680" width="200" height="50" rx="10" class="b br"/><text x="645" y="702" class="c" font-size="13">GitHub Actions CI</text><text x="645" y="718" class="c s">mvnw package (com testes)</text>
+  <path d="M355,710 L403,710" class="ln"/>
+  <path d="M500,710 L543,708" class="ln"/>
+  <path d="M700,680 L760,617" class="ln"/>
+  <path d="M1274,565 C1240,720 900,760 740,620" class="ln"/>
+</svg>
