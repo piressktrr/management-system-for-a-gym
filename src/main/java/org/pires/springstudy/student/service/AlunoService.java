@@ -14,7 +14,6 @@ import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusContrato;
 import org.pires.springstudy.student.repository.AlunoRepository;
 import org.pires.springstudy.financy.repository.CobrancaRepository;
-import org.pires.springstudy.matricula.repository.ContratoRepository;
 import org.pires.springstudy.student.repository.EnderecoRepository;
 import org.pires.springstudy.student.entity.Aluno;
 import org.pires.springstudy.student.entity.Endereco;
@@ -34,7 +33,6 @@ public class AlunoService {
     private final AlunoRepository alunoRepository;
     private final EnderecoRepository enderecoRepository;
     private final CobrancaRepository cobrancaRepository;
-    private final ContratoRepository contratoRepository;
     private final Clock clock;
 
 
@@ -42,12 +40,10 @@ public class AlunoService {
     public AlunoService(AlunoRepository alunoRepository,
                         EnderecoRepository enderecoRepository,
                         CobrancaRepository cobrancaRepository,
-                        ContratoRepository contratoRepository,
                         Clock clock) {
         this.alunoRepository = alunoRepository;
         this.enderecoRepository = enderecoRepository;
         this.cobrancaRepository = cobrancaRepository;
-        this.contratoRepository = contratoRepository;
         this.clock = clock;
     }
 
@@ -140,7 +136,7 @@ public class AlunoService {
 
     public List<AlunoResponseWithoutID> searchAlunoByStatusCobranca(StatusCobranca statusCobranca) {
 
-        return cobrancaRepository.findAlunosByStatusCobranca(statusCobranca)
+        return alunoRepository.findAlunosByStatusCobranca(statusCobranca)
                 .stream()
                 .map(a -> new AlunoResponseWithoutID(a.getNome(), a.getSobrenome(), a.getSexo()))
                 .toList();
@@ -149,7 +145,7 @@ public class AlunoService {
     public List<AlunoResponseWithoutID> searchAlunoByCobrancaVencida() {
 
 
-        return cobrancaRepository.findAlunosComCobrancaVencida(
+        return alunoRepository.findAlunosComCobrancaVencida(
                         StatusCobranca.PENDENTE, getDataAtual().toLocalDate()) // aplica o fuso do horario de brasilia
                 .stream()
                 .map(a -> new AlunoResponseWithoutID(a.getNome(), a.getSobrenome(), a.getSexo()))
@@ -160,7 +156,7 @@ public class AlunoService {
         LocalDateTime dataAtual = LocalDateTime.now(clock);
         switch (statusContrato) {
             case CANCELADO -> {
-                return contratoRepository.findAlunosComContratoCancelado()
+                return alunoRepository.findAlunosComContratoCancelado()
                         .stream()
                         .map(c ->
                                 new AlunoResponseWithoutID(c.getNome(),
@@ -172,7 +168,7 @@ public class AlunoService {
                 // contrato bloqueado = cobranca pendente ha mais de 20 dias + matricula ativa
 
                 List<Aluno> alunosComContratoBloqueado =
-                        cobrancaRepository.findAlunosComContratoBloqueado(dataAtual.toLocalDate());
+                        alunoRepository.findAlunosComContratoBloqueado(dataAtual.toLocalDate());
 
 
                 return alunosComContratoBloqueado.stream()
@@ -183,13 +179,13 @@ public class AlunoService {
                         .toList();
             }
             case ATIVO -> {
-                return contratoRepository.findAlunosComContratoAtivo(dataAtual.toLocalDate())
+                return alunoRepository.findAlunosComContratoAtivo(dataAtual.toLocalDate())
                         .stream()
                         .map(a -> new AlunoResponseWithoutID(a.getNome(), a.getSobrenome(), a.getSexo()))
                         .toList();
             }
             case HISTORICO_CANCELADO -> {
-                return contratoRepository.findAlunosComCancelamentoNoHistorico()
+                return alunoRepository.findAlunosComCancelamentoNoHistorico()
                         .stream()
                         .map(a -> new AlunoResponseWithoutID(a.getNome(), a.getSobrenome(), a.getSexo()))
                         .toList();

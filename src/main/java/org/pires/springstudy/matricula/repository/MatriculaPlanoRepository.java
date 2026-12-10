@@ -1,6 +1,5 @@
 package org.pires.springstudy.matricula.repository;
 
-import org.pires.springstudy.student.entity.Aluno;
 import org.pires.springstudy.matricula.entity.Matricula;
 import org.pires.springstudy.matricula.entity.MatriculaPlano;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,11 +22,6 @@ public interface MatriculaPlanoRepository extends JpaRepository<MatriculaPlano, 
 
 """)
     List<MatriculaPlano> findAllMatriculaPlanoByAlunoId(@Param("id") UUID id);
-
-    @Query("""
-    SELECT DISTINCT a FROM MatriculaPlano mp JOIN mp.matricula m JOIN m.aluno a WHERE mp.plano.id = :planoId AND mp.dataFim IS NULL
-    """)
-    List<Aluno> findAlunosByPlanoId(@Param("planoId") Long planoId);
 
 
 

@@ -7,6 +7,7 @@ import org.pires.springstudy.matricula.entity.Matricula;
 import org.pires.springstudy.matricula.entity.MatriculaPlano;
 import org.pires.springstudy.matricula.entity.Plano;
 import org.pires.springstudy.matricula.repository.MatriculaPlanoRepository;
+import org.pires.springstudy.student.repository.AlunoRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -18,10 +19,12 @@ import java.util.UUID;
 public class MatriculaPlanoService {
 
     private final MatriculaPlanoRepository matriculaPlanoRepository;
+    private final AlunoRepository alunoRepository;
     private final Clock clock;
 
-    public MatriculaPlanoService(MatriculaPlanoRepository matriculaPlanoRepository, Clock clock) {
+    public MatriculaPlanoService(MatriculaPlanoRepository matriculaPlanoRepository, AlunoRepository alunoRepository, Clock clock) {
         this.matriculaPlanoRepository = matriculaPlanoRepository;
+        this.alunoRepository = alunoRepository;
         this.clock = clock;
     }
 
@@ -37,7 +40,7 @@ public class MatriculaPlanoService {
 
     public List<AlunoResponse> findAlunosByPlanoId(Long planoId) {
 
-        return matriculaPlanoRepository.findAlunosByPlanoId(planoId).stream()
+        return alunoRepository.findAlunosByPlanoId(planoId).stream()
                 .map(a -> new AlunoResponse(a.getId(), a.getNome(), a.getSobrenome(), a.getSexo()))
                 .toList();
 

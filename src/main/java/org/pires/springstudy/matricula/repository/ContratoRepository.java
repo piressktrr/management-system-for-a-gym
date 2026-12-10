@@ -1,6 +1,5 @@
 package org.pires.springstudy.matricula.repository;
 
-import org.pires.springstudy.student.entity.Aluno;
 import org.pires.springstudy.matricula.entity.Contrato;
 import org.pires.springstudy.matricula.entity.Matricula;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -40,32 +39,5 @@ public interface ContratoRepository extends JpaRepository<Contrato, UUID> {
 """)
     List<Contrato> findContratosBloqueadosSemAviso(@Param("dataAtual") LocalDate dataAtual);
 
-    // cancelado anteriormente -> busca de alunos que já foram cancelados e podendo repetir aluno que ta ativo agora
-    @Query("""
-    SELECT a FROM Contrato c JOIN c.matricula m  JOIN m.aluno a WHERE c.dataEncerramento IS NOT NULL
-""")
-    List<Aluno> findAlunosComCancelamentoNoHistorico();
-
-    // cancelado AGORA = data de encerramento diferente de nulo e aluno nao tem contrato ativo AGORA
-    // (por causa da rematricula)
-    @Query("""
-    SELECT DISTINCT a FROM Contrato c JOIN c.matricula m JOIN m.aluno a WHERE c.dataEncerramento IS NOT NULl AND
-    a NOT IN
-    
-    (SELECT a1 from Contrato c1 JOIN c1.matricula m1 JOIN m1.aluno a1 WHERE c1.dataEncerramento IS NULL )
-""")
-    List<Aluno> findAlunosComContratoCancelado();
-
-
-    // ativo = contrato com data de encerramento nula e aluno não esta na BLOQUEADO
-    // (20 dias com cobrança pendente e matricula ativa)
-    @Query("""
-    SELECT a FROM Contrato c JOIN c.matricula m JOIN m.aluno a WHERE c.dataEncerramento IS NULL AND a NOT IN
-    (
-    SELECT a1 FROM Cobranca c1 JOIN c1.matriculaPlano mp1 JOIN mp1.matricula m1 JOIN m1.aluno a1
-    WHERE c1.dataDeVencimento < :dataAtual - 20 DAY AND c1.statusCobranca = 'PENDENTE' and m1.status = 'ATIVA'
-    )
-""")
-    List<Aluno> findAlunosComContratoAtivo(@Param("dataAtual") LocalDate dataAtual);
 
 }
