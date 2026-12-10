@@ -32,7 +32,7 @@ Each domain has its own `controller`, `dto`, `entity`, `repository` and `service
 
 1. **`RequestIdFilter`** generates a UUID, puts it in the MDC (`requestId`) and returns it in the `X-Request-ID` header. Every log line from this request carries the ID.
 2. **`JwtRequestFilter`** reads `Authorization: Bearer <jwt>`, validates it with `JwtUtil`, loads the user via `AuthorizationConfig` (`UserDetailsService`) with its roles, fills the `SecurityContext` and adds `usuario` to the MDC.
-3. **`SecurityFilterChain`** (`prod`) checks the route: `login`, `refresh`, `logout` and Swagger are public; `POST /v1/usuario/register` requires `ADMIN`; everything else requires authentication.
+3. **`SecurityFilterChain`** (`prod`) checks the route: `login`, `refresh`, `logout` and Swagger are public; `POST /v1/usuarios` requires `ADMIN`; everything else requires authentication.
 4. **Controller** receives a DTO validated by **Bean Validation** (`@Valid`), calls the service and returns a response DTO. Entities never leave the service layer.
 5. **Service** runs the business rules in a **`@Transactional`** method, using repositories, the injected **`Clock`** and domain events.
 6. **Repository** (Spring Data JPA) reads and writes PostgreSQL; complex queries use `@Query` (JPQL).

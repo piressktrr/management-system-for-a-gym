@@ -17,7 +17,7 @@ public class ResumoController {
         this.resumoService = resumoService;
     }
 
-    @GetMapping("/consulta")
+    @GetMapping
     public ResponseEntity<ResumoResponse> consultarQntAlunosContratosAtivosBloqueadosCobrancasPendente(){
 
         return new ResponseEntity<>(resumoService.consultarResumo(), HttpStatus.OK);

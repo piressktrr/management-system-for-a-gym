@@ -25,6 +25,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -81,18 +82,18 @@ public class AlunoService {
 
     }
 
-    public AlunoCobrancasResponse searchAlunoByCPFForCobrancas(@RequestParam String cpf) {
-        String cpfLimpo = cpf.replaceAll("\\D", "");
+    // GET /alunos/{alunoId}/dividas: cobranças pendentes com vencimento já passado
+    public AlunoCobrancasResponse searchDividasByAlunoId(UUID alunoId) {
 
-        var aluno = alunoRepository.findByCpf(cpfLimpo)
-                .orElseThrow(() -> new ResourceNotFoundException("Cpf Não cadastrado"));
+        var aluno = alunoRepository.findById(alunoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Aluno não encontrado"));
 
-        // cobrancas pendentes e sem pagar a 20 dias
-        var cobrancas = cobrancaRepository.findAllByMatriculaPlano_Matricula_Aluno_Cpf(cpfLimpo)
+        LocalDate hoje = LocalDate.now(clock);
+
+        var cobrancas = cobrancaRepository.findAllByMatriculaPlano_Matricula_Aluno_Id(alunoId)
                 .stream()
-                .filter(
-                        c -> c.getStatusCobranca().equals(StatusCobranca.PENDENTE))
-                .filter(c -> c.getDataDeVencimento().isBefore(LocalDate.now(clock)))
+                .filter(c -> c.getStatusCobranca().equals(StatusCobranca.PENDENTE))
+                .filter(c -> c.getDataDeVencimento().isBefore(hoje))
                 .map(c -> new CobrancaResponseSearch(
                         c.getId(),
                         c.getDataDeVencimento(),
@@ -101,14 +102,25 @@ public class AlunoService {
                 ))
                 .toList();
 
-
         return new AlunoCobrancasResponse(
                 aluno.getId(),
                 aluno.getNome(),
                 aluno.getSobrenome(),
                 aluno.getSexo(), cobrancas
         );
+    }
 
+    // GET /alunos?cpf= : lista com 0 ou 1 aluno (filtro de coleção devolve lista, nunca 404)
+    public List<AlunoResponse> searchAlunoByCpf(String cpf) {
+        String cpfLimpo = cpf.replaceAll("\\D", "");
+
+        return alunoRepository.findByCpf(cpfLimpo)
+                .map(aluno -> List.of(new AlunoResponse(
+                        aluno.getId(),
+                        aluno.getNome(),
+                        aluno.getSobrenome(),
+                        aluno.getSexo())))
+                .orElse(List.of());
     }
 
     public List<AlunoResponse> searchAlunoByName(@RequestParam String nome) {
@@ -182,15 +194,12 @@ public class AlunoService {
                         .map(a -> new AlunoResponseWithoutID(a.getNome(), a.getSobrenome(), a.getSexo()))
                         .toList();
             }
-            // [refactor] antes: IllegalCredentialsException (o filtro de status é que é inválido -> 400)
+
+
             case null, default -> throw new InvalidRequestException("Insira credenciais validas para o contrato!!");
 
         }
 
-
-        // checar se essa logica aqui ta correta e ja implementar as 2RFS que ele ta falando e anotar tudo no caderninho
-        // pedir para o claude arrumar as classe de dto pq isso dai eh boilerplate + arrumar todas as exceções no
-        // exception handler e criar novas exceptions onde é necessário
 
     }
 

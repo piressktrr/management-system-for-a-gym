@@ -24,7 +24,8 @@ public class PlanoController {
     }
 
 
-    @GetMapping("/all")
+    // GET na coleção já devolve todos.
+    @GetMapping
     public ResponseEntity<List<PlanoResponse>> getPlanos() {
         return new ResponseEntity<>(planoService.getPlanos(), HttpStatus.OK);
 

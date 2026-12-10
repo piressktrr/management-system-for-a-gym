@@ -1,6 +1,8 @@
 package org.pires.springstudy.user.service;
 
 
+import java.util.UUID;
+import java.util.List;
 import org.pires.springstudy.infrastructure.config.roles.UserRole;
 import org.pires.springstudy.infrastructure.entity.events.UsuarioEvent;
 import org.pires.springstudy.infrastructure.exceptions.DuplicateUsuarioException;
@@ -68,19 +70,21 @@ public class UsuarioService { // regras de negocio + lógica
                 )
         );
 
-        return new UsuarioResponse(response.getNome(), response.getSobrenome(), response.getIdentificadorLogin()); // colocar pra retornar so as credenciais importantes
+        return new UsuarioResponse(response.getId(), response.getNome(), response.getSobrenome(), response.getIdentificadorLogin()); // colocar pra retornar so as credenciais importantes
     }
 
-    public UsuarioResponse findUserByEmail(@RequestParam String identificadorLogin) {
+    public List<UsuarioResponse> findUsersByEmail(String identificadorLogin) {
 
-        Usuario usuario = usuarioRepository.findByIdentificadorLogin(identificadorLogin.toLowerCase())
-                .orElseThrow(() -> new ResourceNotFoundException("Identificador not found: " + identificadorLogin));
-
-        return new UsuarioResponse(usuario.getNome(), usuario.getSobrenome(), usuario.getIdentificadorLogin());
+        return usuarioRepository.findByIdentificadorLogin(identificadorLogin.toLowerCase())
+                .map(u -> List.of(new UsuarioResponse(u.getId(), u.getNome(), u.getSobrenome(), u.getIdentificadorLogin())))
+                .orElse(List.of());
     }
 
-    public void deleteUserByEmail(String identificadorLogin) {
-        usuarioRepository.deleteUserByIdentificadorLogin(identificadorLogin.toLowerCase());
+    public void deleteUserById(UUID id) {
+        if (!usuarioRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Usuário não encontrado");
+        }
+        usuarioRepository.deleteById(id);
     }
 
     private void checkLoginSaveUser(String identificadorLogin) {

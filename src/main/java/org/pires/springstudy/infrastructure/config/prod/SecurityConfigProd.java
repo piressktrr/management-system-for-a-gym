@@ -53,11 +53,9 @@ public class SecurityConfigProd {
                 // entao o spring vai montar o json e retornar sem ele mesmo barrar
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(DispatcherType.FORWARD,  DispatcherType.ERROR).permitAll()
-                        // ATENÇÃO: o matcher NÃO inclui o context-path (/api). O Spring compara o caminho
-                        // depois do context-path, então "/api/v1/auth/login" nunca casava e o login dava 401.
                         // login, refresh e logout não exigem access token: no refresh/logout a identidade é o cookie
                         .requestMatchers(HttpMethod.POST, "/v1/auth/login", "/v1/auth/refresh", "/v1/auth/logout").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/v1/usuario/register").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/v1/usuarios").hasRole("ADMIN")
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
 
                         // Qualquer outra requisiçao na api tera que estar com um usuario autenticado

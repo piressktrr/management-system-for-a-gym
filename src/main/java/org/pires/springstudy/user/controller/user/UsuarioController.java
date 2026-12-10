@@ -10,8 +10,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@RestController()
-@RequestMapping("/v1/usuario")
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/v1/usuarios")
 public class UsuarioController { // logica de crud
 
     private final UsuarioService usuarioService;
@@ -20,34 +23,22 @@ public class UsuarioController { // logica de crud
     }
 
 
-    @PostMapping("/register")
-    public ResponseEntity<UsuarioResponse> saveUser(@RequestBody UsuarioRequest usuarioRequest) {
+    @PostMapping
+    public ResponseEntity<UsuarioResponse> saveUser(@Valid @RequestBody UsuarioRequest usuarioRequest) {
 
         return new ResponseEntity<>(usuarioService.saveUser(usuarioRequest), HttpStatus.CREATED);
-        //  retorna um ok (status code 200) desse post p/ salvar usuario que eu estou fazendo
-    }
-
-    @GetMapping("/search")
-    public ResponseEntity<UsuarioResponse> searchUserByEmail(@RequestParam("email") @Valid @Email String identificadorLogin){
-        /// parametro (RequestParam)
-
-        return ResponseEntity.ok(usuarioService.findUserByEmail(identificadorLogin));
-    }
-
-    @DeleteMapping("/{email}")
-    public ResponseEntity<Void> deleteUserByEmail(@PathVariable("email") @Valid @Email String identificadorLogin){
-        /// variavel (PathVariable)
-        usuarioService.deleteUserByEmail(identificadorLogin);
-        return ResponseEntity.ok().build();
     }
 
 
+    @GetMapping(params = "email")
+    public ResponseEntity<List<UsuarioResponse>> searchUserByEmail(@RequestParam("email") @Valid @Email String identificadorLogin){
 
-//    @GetMapping
-//    public ResponseEntity<List<Usuario>> getAllUsers() {
-//        List<Usuario> users = this.usuarioService.getAllUsers();
-//
-//        return ResponseEntity.ok(users);
-//    }
+        return ResponseEntity.ok(usuarioService.findUsersByEmail(identificadorLogin));
+    }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable UUID id){
+        usuarioService.deleteUserById(id);
+        return ResponseEntity.noContent().build();
+    }
 }

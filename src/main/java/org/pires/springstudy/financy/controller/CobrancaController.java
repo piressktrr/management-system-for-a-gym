@@ -24,18 +24,11 @@ public class CobrancaController {
     }
 
 
-    @PostMapping("{id}/pagamentos")
+    @PostMapping("/{id}/pagamentos")
     public ResponseEntity<ComprovantePagamentoResponse> payCobranca(@PathVariable UUID id,
                                                                     @RequestBody @Valid PagamentoRequest pagamentoRequest) {
         // to pensando em passar o cpf ou nome e ja ver as cobranças q o aluno tem pra pagar
 
         return new ResponseEntity<>(pagamentoService.payCobranca(id, pagamentoRequest), HttpStatus.CREATED);
-    }
-
-    @PostMapping("{id}/pagamentos/matriculas")
-    public ResponseEntity<ComprovantePagamentoResponse> payCobrancaMatricula(@PathVariable UUID id,
-                                                                  @RequestBody @Valid PagamentoRequest pagamentoRequest)
-    {
-        return new ResponseEntity<>(pagamentoService.payCobrancaMatricula(id, pagamentoRequest), HttpStatus.CREATED);
     }
 }

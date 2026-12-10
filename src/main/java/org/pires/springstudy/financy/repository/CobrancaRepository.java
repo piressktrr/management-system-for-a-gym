@@ -28,6 +28,8 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, UUID> {
         
     List<Cobranca> findAllByMatriculaPlano_Matricula_Aluno_Cpf(String cpf);
 
+    List<Cobranca> findAllByMatriculaPlano_Matricula_Aluno_Id(UUID alunoId);
+
     List<Cobranca> findByMatriculaPlano(MatriculaPlano matriculaPlano);
 
     @Query("""

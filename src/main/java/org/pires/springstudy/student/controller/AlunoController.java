@@ -16,6 +16,8 @@ import org.pires.springstudy.student.dto.registro.RegistroResponse;
 import jakarta.validation.Valid;
 import org.hibernate.validator.constraints.br.CPF;
 import org.pires.springstudy.matricula.dto.rematricula.RematriculaRegister;
+import org.pires.springstudy.matricula.dto.rematricula.RematriculaRequest;
+import org.pires.springstudy.matricula.dto.rematricula.RematriculaResponse;
 import org.pires.springstudy.infrastructure.entity.enums.StatusCobranca;
 import org.pires.springstudy.infrastructure.entity.enums.StatusContrato;
 import org.pires.springstudy.student.service.AlunoService;
@@ -58,60 +60,52 @@ public class AlunoController {
         this.rematriculaService = rematriculaService;
     }
 
-    @PostMapping("/register")
+    @PostMapping
     public ResponseEntity<RegistroResponse> saveRegisterAluno(@Valid @RequestBody RegistroRequest registerRequest) {
 
         return new ResponseEntity<>(registerService.saveTransactionalRegister(registerRequest),
                 HttpStatus.CREATED);
-
-
     }
 
-    @GetMapping("/search/nome")
+
+    @GetMapping(params = "nome")
     public ResponseEntity<List<AlunoResponse>> searchAlunosByName(@RequestParam("nome") String nome) {
 
         return new ResponseEntity<>(alunoService.searchAlunoByName(nome), HttpStatus.OK);
     }
 
-    @GetMapping("/dividas/cpf")
-    public ResponseEntity<AlunoCobrancasResponse> searchAlunoByCPFForCobrancas(@RequestParam("cpf")
-                                                                                             @Valid @CPF String cpf) {
 
-        return new ResponseEntity<>(alunoService.searchAlunoByCPFForCobrancas(cpf), HttpStatus.OK);
+    @GetMapping(params = "cpf")
+    public ResponseEntity<List<AlunoResponse>> searchAlunoByCpf(@RequestParam("cpf") @Valid @CPF String cpf) {
+
+        return new ResponseEntity<>(alunoService.searchAlunoByCpf(cpf), HttpStatus.OK);
     }
 
 
-//    @GetMapping("/cobrancas/cpf")
-//    public ResponseEntity<AlunoCobrancasResponse> searchAlunoByCPFForCobrancas(@RequestParam("cpf")
-//                                                                               @Valid @CPF String cpf) {
-//
-//        return new ResponseEntity<>(alunoService.searchAlunoByCPFForCobrancas(cpf), HttpStatus.OK);
-//    }
-
-
-    @GetMapping("/cobrancas/status")
-    // busca alunos por status da cobranca e por cobranca vencida = true ou false (se for true ignora os status da cobranca)
+    @GetMapping(params = "statusCobranca")
     public ResponseEntity<List<AlunoResponseWithoutID>> searchAlunosByStatusCobranca(
-            // name define o nome do parametro a ser bindado
-            @RequestParam(name = "statusCobranca", required = false) StatusCobranca statusCobranca,
-            @RequestParam(name = "cobrancaVencida", defaultValue = "false", required = false) boolean cobrancaVencida) {
+            @RequestParam(name = "statusCobranca") StatusCobranca statusCobranca) {
 
-        if (!cobrancaVencida) {
-            return new ResponseEntity<>(alunoService.searchAlunoByStatusCobranca(statusCobranca), HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>(alunoService.searchAlunoByCobrancaVencida(), HttpStatus.OK);
-        }
-
+        return new ResponseEntity<>(alunoService.searchAlunoByStatusCobranca(statusCobranca), HttpStatus.OK);
     }
 
+    @GetMapping(params = "cobrancaVencida=true")
+    public ResponseEntity<List<AlunoResponseWithoutID>> searchAlunosComCobrancaVencida() {
 
-    @GetMapping("/search/contratos")
+        return new ResponseEntity<>(alunoService.searchAlunoByCobrancaVencida(), HttpStatus.OK);
+    }
+
+    @GetMapping(params = "statusContrato")
     public ResponseEntity<List<AlunoResponseWithoutID>> searchAlunosByContrato(@RequestParam StatusContrato statusContrato) {
 
         return new ResponseEntity<>(alunoService.searchAlunosByContratoStatus(statusContrato), HttpStatus.OK);
     }
 
+    @GetMapping("/{alunoId}/dividas")
+    public ResponseEntity<AlunoCobrancasResponse> searchDividasByAluno(@PathVariable UUID alunoId) {
 
+        return new ResponseEntity<>(alunoService.searchDividasByAlunoId(alunoId), HttpStatus.OK);
+    }
 
     @GetMapping("/{alunoId}/matriculas")
     public ResponseEntity<List<MatriculaAlunoResponse>> searchAllMatriculasByAluno(@PathVariable UUID alunoId) {
@@ -119,26 +113,25 @@ public class AlunoController {
         return new ResponseEntity<>(matriculaService.searchAllMatriculasByAluno(alunoId), HttpStatus.OK);
     }
 
-    @GetMapping("/{alunoId}/pagamentos") // testar esse endpoint amanha
+    @GetMapping("/{alunoId}/pagamentos")
     public ResponseEntity<List<PagamentoHistoricoResponse>> consultarPagamentos(@PathVariable UUID alunoId) {
 
         return new ResponseEntity<>(pagamentoService.buscarHistoricoPagamentos(alunoId), HttpStatus.OK);
-
     }
 
-    @GetMapping("/{alunoId}/planos") // testar esse endpoint amanha
+    @GetMapping("/{alunoId}/planos")
     public ResponseEntity<List<PlanoHistoricoResponse>> consultarPlanos(@PathVariable UUID alunoId) {
 
-
         return new ResponseEntity<>(matriculaPlanoService.searchPlanosByAluno(alunoId), HttpStatus.OK);
-
     }
 
+    // Rematricular = criar uma matrícula nova para um aluno que já existe.
+    @PostMapping("/{alunoId}/matriculas")
+    public ResponseEntity<RematriculaResponse> rematricularAluno(@PathVariable UUID alunoId,
+                                                                @RequestBody @Valid RematriculaRequest request) {
 
-    //-> rematriculas para um aluno ja existente,
-    //chama o mesmo service de matricular do register
-    @PostMapping("/rematricular")
-    public ResponseEntity<?> rematricularAluno(@RequestBody @Valid RematriculaRegister rematriculaRegister){
+        var rematriculaRegister = new RematriculaRegister(alunoId, request.planoId(),
+                request.assinaturaAluno(), request.descricaoSaude());
 
         return new ResponseEntity<>(rematriculaService.rematricularAluno(rematriculaRegister), HttpStatus.CREATED);
     }

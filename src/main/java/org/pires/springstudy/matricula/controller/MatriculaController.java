@@ -4,6 +4,8 @@ package org.pires.springstudy.matricula.controller;
 import org.pires.springstudy.matricula.dto.matricula.AtualizarMatriculaRequest;
 import org.pires.springstudy.matricula.dto.matricula.CancelamentoMatriculaRequest;
 import jakarta.validation.Valid;
+import org.pires.springstudy.matricula.dto.matricula.MatriculaAlunoResponse;
+import org.pires.springstudy.matricula.dto.plano.AlterarPlanoRequest;
 import org.pires.springstudy.matricula.service.MatriculaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +25,8 @@ public class MatriculaController {
 
 
 
-    @PostMapping("/{matriculaId}/cancelar")
+    // O cancelamento vira um recurso (tem motivo e data).
+    @PostMapping("/{matriculaId}/cancelamento")
     public ResponseEntity<Void> cancelarMatriculaAluno(@PathVariable UUID matriculaId,
                                                     @RequestBody @Valid CancelamentoMatriculaRequest motivoCancelamento) {
 
@@ -36,7 +39,8 @@ public class MatriculaController {
 
     }
 
-    @PatchMapping("/{matriculaId}/atualizar")
+    // PATCH no próprio recurso já significa "alterar parte dele".
+    @PatchMapping("/{matriculaId}")
     public ResponseEntity<Void> alterarMatricula(
             @PathVariable UUID matriculaId,
             @Valid @RequestBody AtualizarMatriculaRequest matriculaAlunoDadosRequest) {
@@ -48,9 +52,11 @@ public class MatriculaController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{matriculaId}/plano/alterar")
-    public ResponseEntity<?> alterarPlanoDoAluno(@PathVariable UUID matriculaId, @RequestBody long idNovoPlano) {
-        return new ResponseEntity<>(matriculaService.alterarPlanoAluno(matriculaId, idNovoPlano), HttpStatus.OK);
+    // Trocar de plano cria um novo matricula_plano no histórico da matrícula.
+    @PostMapping("/{matriculaId}/planos")
+    public ResponseEntity<MatriculaAlunoResponse> alterarPlanoDoAluno(@PathVariable UUID matriculaId,
+                                                                      @RequestBody @Valid AlterarPlanoRequest request) {
+        return new ResponseEntity<>(matriculaService.alterarPlanoAluno(matriculaId, request.idPlano()), HttpStatus.OK);
     }
 
 
