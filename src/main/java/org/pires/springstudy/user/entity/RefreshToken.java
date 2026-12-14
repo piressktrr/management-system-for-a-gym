@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.cglib.core.Local;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -41,17 +42,15 @@ public class RefreshToken
         this.dataExpiracao = dataExpiracao;
     }
 
-    public void revogar() {
-        LocalDateTime now = LocalDateTime.now(Clock.system(ZoneId.of("America/Sao_Paulo")));
+    public void revogar(LocalDateTime agora) {
+
         if (this.revogadoEm == null) {
-            this.revogadoEm = now;
+            this.revogadoEm = agora;
         }
     }
 
-    public boolean isAtivo() {
-        LocalDateTime now = LocalDateTime.now(Clock.system(ZoneId.of("America/Sao_Paulo")));
+    public boolean isAtivo(LocalDateTime agora) {
 
-
-        return revogadoEm == null && now.isBefore(dataExpiracao);
+        return revogadoEm == null && agora.isBefore(dataExpiracao);
     }
 }

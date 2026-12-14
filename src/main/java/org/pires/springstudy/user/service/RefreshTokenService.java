@@ -71,12 +71,12 @@ public class RefreshTokenService {
             refreshTokenRepository.revogarTodosDoUsuario(atual.getUsuario().getId(), agora);
             throw new InvalidRefreshTokenException("Refresh token reutilizado");
         }
-        if (!atual.isAtivo()) {
+        if (!atual.isAtivo(agora)) {
             throw new InvalidRefreshTokenException("Refresh token expirado");
         }
 
         // rotação: o token usado agora morre, e nasce outro. Assim cada refresh serve uma única vez.
-        atual.revogar(); // a entidade está gerenciada: o UPDATE sai no commit, sem save()
+        atual.revogar(agora); // a entidade está gerenciada: o UPDATE sai no commit, sem save()
         String novoRefreshToken = criar(atual.getUsuario(), agora);
         return new Rotacao(atual.getUsuario().getIdentificadorLogin(), novoRefreshToken);
     }
@@ -93,7 +93,7 @@ public class RefreshTokenService {
             return;
         }
         refreshTokenRepository.findByHashToken(jwtUtil.hashRefreshToken(refreshTokenPuro))
-                .ifPresent(RefreshToken::revogar);
+                .ifPresent(refreshToken -> { refreshToken.revogar(LocalDateTime.now(clock));});
     }
 
 

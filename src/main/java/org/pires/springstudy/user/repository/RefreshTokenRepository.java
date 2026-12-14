@@ -1,7 +1,9 @@
 package org.pires.springstudy.user.repository;
 
+import jakarta.persistence.LockModeType;
 import org.pires.springstudy.user.entity.RefreshToken;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,6 +18,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
 
     // a busca é sempre pelo hash: o token puro nunca é gravado
     // JOIN FETCH traz o usuário junto, porque o controller precisa do login dele para gerar o access token
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM RefreshToken r JOIN FETCH r.usuario WHERE r.hashToken = :hash")
     Optional<RefreshToken> findByHashToken(@Param("hash") String hash);
 
