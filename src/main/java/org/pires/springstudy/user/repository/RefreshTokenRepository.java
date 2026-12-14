@@ -22,5 +22,5 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     // revoga todos os tokens ainda ativos de um usuário (usado quando detecta reuso de token revogado)
     @Modifying
     @Query("UPDATE RefreshToken r SET r.revogadoEm = :agora WHERE r.usuario.id = :idUsuario AND r.revogadoEm IS NULL")
-    int revogarTodosDoUsuario(@Param("idUsuario") UUID idUsuario, @Param("agora") LocalDateTime agora);
+    void revogarTodosDoUsuario(@Param("idUsuario") UUID idUsuario, @Param("agora") LocalDateTime agora);
 }
